@@ -170,6 +170,14 @@ until they come back. The four-part method, short:
   drag turns and snaps it, never into a part); `%TEMP%` clean.
 * **G6** — his look on the device (deployed for it).
 
+### 4.4 His word on F-G1 and F-G2 (2026-12-01): *"F-G1 and F-G2: do as you recommend"*
+
+→ `PROXY_AND_COLLISION_RULES.md` §8 item 6 (the two amendments as decided). The plan: R2 (`part_checks.ts` `checkProxyFaces`) skips a RIM FILLET's
+samples (within w of the face's rim, its real surface within τ, turning under 85°); R1b's rim (`proxy_cover.ts`) accepts another ANCHORED cap's rim.
+Vectors red first, each with its control both ways (a deep round edge, a face turned in, a face over an opening still R2; a floating cap pair, a rim
+off both still R1b); the real-file vectors re-pinned (E01 / E02's R2 and R1b gone, E03's and E17's R2 kept); then the gate on the slice — **exit 0
+expected with no new drawing** (G4 closes); verify; deploy.
+
 ## 5. The rules that bind `GM13`
 
 * Docs before build; root cause before patch; one owner per thing — no smoothing or undo layer over the logic; a failed build: question the spec

@@ -226,6 +226,15 @@ step 60° and B6's 30° apart, read where they live.
    happens as the assembly gets assembled: how the proxy surface of the assembly evolves and how to append the faces"* → §3bis.
 5. **The resting-face candidates — the LARGEST faces**: the proxy's faces of at least a quarter of its largest face's area (the share ¼ as the face map's, a constant
    of its own — ✅ DECIDED 2026-11-24, his *"do 1, 2 and 3 and 5 as you recommend"*).
+6. ⭐ **(2026-12-01, his word: *"F-G1 and F-G2: do as you recommend"* — found by `GM13` G4, [`SCENE_2_REWORK.md`](SCENE_2_REWORK.md) §4.3 – §4.4)**
+   * **F-G1 — A RIM FILLET NARROWER THAN w, READ BY ITS DISTANCE.** A bevel or fillet at a proxy face's rim narrower than w is absorbed by the face
+     (R3); R2 reads it by its DISTANCE, not its angle: a sample within w of the face's rim whose real surface lies within τ of it (its nearest point)
+     and turns less than `RIM_FILLET_MAX_DEG` (85°: a fillet turns from the face toward its neighbour, never past it) is the fillet — not judged by
+     the span. ⛔ Still read: a fillet deeper than τ (a large round edge — its own facets, R4), a face turned in (±180°), a face over an opening or a
+     side (±90°), every sample farther than w from the rim.
+   * **F-G2 — A CAP MAY MEET A CAP.** Where the mouths of two hollows meet (a tub's top and a channel's end), a cap's rim may lie on ANOTHER cap's
+     rim, within the flush — both caps ANCHORED (each with part of its rim on real edges). ⛔ Still read: a cap with no real edge under its rim
+     (caps resting only on caps), a rim off both.
 
 ## 9. The checks — as built
 
