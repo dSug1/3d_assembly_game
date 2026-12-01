@@ -577,7 +577,7 @@ the generator's test: it proves that what was generated obeys the rules (§10), 
 | B3 the landing per stage (the game's L2 on the `.glb`); B5 the coverage list | `scripts/surface/check_where_each_part_lands.ts` (S7, 2026-11-24) | the one command | information (exit 0 read; his Q3) | — (a failure once the playability brief names the faces a later part needs) |
 | B6 the thresholds | R4's angles (packet 1); the piece's size and the share's margins — `check_where_each_part_lands.ts` (S9, 2026-11-24) | the one command | information (margins PROPOSED) | — |
 | the Blender build's own checks (`../../30_OBJECTS_3D/spec/PART_AUTHORING.md` §4.2: the seats, the way in, collision simplicity, the proxy sanity …) | `Assets/Blender/scripts/build_<scene>.py` | every build run, inside Blender | PRINTED — a failure does not stop the run | an exit code ≠ 0 on a FAIL |
-| ⭐ THE ONE COMMAND — the export gate (§11.2 item 1) | `scripts/surface/check_scene.ts` | by hand (the build script does not call it yet: §11.2 item 2) | exit 0 / 1 / 2, the worst of its checks | the build script calling it |
+| ⭐ THE ONE COMMAND — the export gate (§11.2 item 1) | `scripts/surface/check_scene.ts` | by hand; ⭐ `build_engine.py` calls it after its export since 2026-12-01 (§11.2 item 2, on the scene's slice) | exit 0 / 1 / 2, the worst of its checks | the build script calling it |
 | the plan's rules on the level data (W5); the headless proof (W6) | vectors; the probes | `npm run verify`; the probes by hand | vectors red / green | the probes run by the loop |
 
 ### 11.2 The part-drawing loop — what it lacks (the first to build)
@@ -589,7 +589,9 @@ the generator's test: it proves that what was generated obeys the rules (§10), 
    own (its only stop: `--rev` before the export). ⭐ **Its helper BUILT 2026-11-23 night**: `Assets/Blender/scripts/scene_gate.py` — `run_gate(glb)`
    runs the one command and returns its verdict (plain Python: Blender's or any; tested alone — a missing file 2, `Scene_2` 1). ⏳ The call in a
    build script itself: `import scene_gate; code = scene_gate.run_gate(glb); sys.exit(code) if code else None` after the export — not added to
-   `build_engine.py` (not run in Blender here; the next scene's build script carries it).
+   `build_engine.py` (not run in Blender here; the next scene's build script carries it). ⭐ **ADDED 2026-12-01 night** (`GM13` G2 —
+   [`SCENE_2_REWORK.md`](../../30_OBJECTS_3D/spec/SCENE_2_REWORK.md) §4.2 D-G8): `build_engine.py` step 10 runs `scene_gate.run_gate(GLB, parts)` on
+   the scene's SLICE (`src/content/scene2_parts.json`; `check_scene.ts --parts`) and exits on anything but 0.
 3. **A GENERATOR that applies the rules**: the proxy and collision rules are WRITTEN (`PROXY_AND_COLLISION_RULES.md`; §10.2's status), none
    APPLIED — no script draws a proxy or a collision piece by them yet.
 4. ✅ **The Blender side reads the game's constants from the game's files** (`units.ts`, never retyped — B6's rule), so the two sides cannot disagree.

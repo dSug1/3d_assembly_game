@@ -458,6 +458,9 @@ try {
     const place = await arr(`(() => { const st = window.__st; const o = st.world.objects.get("E01"); const fl = [...st.world.objects].filter(([, b]) => b.frozen === true).map(([id]) => id);
       const m = st.asmWorldMap; return { frozen: o?.frozen ?? null, committed: st.goalCommit.has("E01"), key: m ? m.key.split("#")[0] : null, facets: m ? m.map.facets.length : 0, frozenIds: fl }; })()`);
     check("s2: the plinth is a place — E01 not frozen, committed, in the face map (D-G1)", place.frozen !== true && place.committed && /E01/.test(String(place.key)) && place.facets > 0 && !place.frozenIds.includes("E01"), JSON.stringify(place));
+    // ⭐ (2026-12-01, GM13 G5 — SCENE_2_REWORK.md §4.2 D-G5) P2 DRIVES on Scene_2 at `landingScene2` 1: the drive's held part as its collision pieces (E02's 15)
+    const p2 = await arr(`(() => { const st = window.__st; const d = st.landingDrive; return { on: st.cfg.landingScene2, drives: st.cfg.landingDrives, held: d ? d.held.length : null, keyed: d ? d.key !== "" : false }; })()`);
+    check("s2: P2 drives on Scene_2 — the held part as its 15 collision pieces (D-G5)", p2.on === 1 && p2.held === 15 && p2.keyed, JSON.stringify(p2));
     if (held === "E02") {
       const c = await centrePx();
       const q0 = await arr("window.__z.q()");
