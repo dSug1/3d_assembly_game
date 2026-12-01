@@ -212,13 +212,18 @@ describe("⭐⭐ V4b — the module AT 1 on a stub frame: the readout into `st.l
     expect(st.landing!.shown!.readout).toEqual(fresh.st.landing!.shown!.readout);
   });
 
-  it("⭐ (§13.4 D1) `Scene_1` ONLY: on another scene at 1 nothing is prepared, no readout, the line says so", () => {
+  it("⭐ (§13.4 D1) `Scene_1` ONLY: on another scene at 1 nothing is prepared, no readout, the line says so — ⭐ (2026-12-01, GM13 D-G5) `Scene_2` at `landingScene2` 0 too", () => {
     const { st, src } = make();
-    (st as { sceneSpec: { id: string } }).sceneSpec = { id: "Scene_2" };
+    (st as { sceneSpec: { id: string } }).sceneSpec = { id: "Scene_0" };
     landingReadoutFrame(st, at(11, 40), at(11, 40), src);
     expect(st.landing!.shown).toBeNull();
     expect(st.landing!.prepared.size).toBe(0);
     expect(landingLine(st)).toBe("— (Scene_1 only)");
+    (st as { sceneSpec: { id: string } }).sceneSpec = { id: "Scene_2" };
+    (st.cfg as { landingScene2: number }).landingScene2 = 0;
+    landingReadoutFrame(st, at(11, 40), at(11, 40), src);
+    expect(st.landing!.prepared.size).toBe(0);
+    expect(landingLine(st)).toBe("— (Scene_1; Scene_2 at landingScene2 1)");
   });
 
   it("no piece held / the piece placed / no gizmo: no readout (`—`), nothing prepared", () => {

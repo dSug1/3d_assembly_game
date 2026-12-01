@@ -54,7 +54,7 @@ describe("⭐⭐⭐ V2 — one planted defect each reads exactly its rule", () =
 });
 
 describe("⭐⭐ V3 — `Scene_2`'s quick parts (not rebuilt here — its findings for the future workflows)", () => {
-  it("the plinth's piece short of its render; the crankshaft's pieces 3 – 5.6 mm out of its webs; a piston's pieces 9 – 15 mm out (its skirt filled) and its render up to 29 mm outside them; E17", () => {
+  it("(the plinth redrawn, GM13 G3: its piece true to its render) the crankshaft's pieces 3 – 5.6 mm out of its webs; a piston's pieces 9 – 15 mm out (its skirt filled) and its render up to 29 mm outside them; E17", () => {
     const bytes = new Uint8Array(readFileSync(new URL("../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine.glb", import.meta.url)));
     const j = glbJson(bytes);
     if (!("json" in j)) throw new Error(j.refusal);
@@ -65,5 +65,6 @@ describe("⭐⭐ V3 — `Scene_2`'s quick parts (not rebuilt here — its findin
     expect(f.map((x) => `${x.rule}${x.info ? "(info)" : ""} ${x.part} ${x.node}`)).toEqual(PINNED);
   }, 120_000);
 });
-const PINNED = ["REST(info) E01 its proxy", "C-R2 E01 its pieces", "REST(info) E03 its proxy", ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k) => `C-R2 E03 UCX_E03_${String(k).padStart(2, "0")}`),
+// ⭐ (2026-12-01, GM13 G3 D-G10) the plinth redrawn: its piece true to its render (− "C-R2 E01 its pieces")
+const PINNED = ["REST(info) E01 its proxy", "REST(info) E03 its proxy", ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k) => `C-R2 E03 UCX_E03_${String(k).padStart(2, "0")}`),
   "REST E07 its proxy", "C-R2 E07 its pieces", "C-R2 E07 UCX_E07_00", "C-R2 E07 UCX_E07_01", "REST(info) E17 its proxy", "C-R2 E17 its pieces", "C-R2 E17 UCX_E17_00"];

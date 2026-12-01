@@ -612,7 +612,11 @@ the undo, the A roll and click, the face tap, the touch twist, the close-in step
 anchor against the drawn one (`drift`, 0.00 mm at rest). Good: `ZONE PROBE: ALL PASS`. ⚠ Never set `st.approach` by hand before a zone gesture: the
 solver does not follow a hand-set approach (a 6 m drift, the step back then refused) — move it with `approachMove`, or reload. ⭐ (2026-11-26) The roll
 and twist scenarios divide their inputs by `pieceRollGain` (one stop at any gain) and check the twist's roll = the gain × the fingers' twist; the far
-drag is sized by the turn's gains (≈ 65° at any gain). `Scene_2` is index 3: `ONLY=s2 bash scripts/probes/zone_batch.sh 3` (index 2 is the painting's demo, no piece held).
+drag is sized by the turn's gains (≈ 65° at any gain). `Scene_2` is index 3: `ONLY=s2 bash scripts/probes/zone_batch.sh 3` (⇢ 2026-12-01, `GM13` G0b: `s2` takes E02 held from boot — the slice, no
+introduction, no episode — and `pick_probe.mjs`, `seat_probe.mjs` are PARKED with the commented-out pick-up) (index 2 is the painting's demo, no piece held).
+⭐ (2026-12-01, `GM13` G1 / G5 — `SCENE_2_REWORK.md` §4.2) `s2` also reads THE PLINTH A PLACE (E01 not frozen, committed, the face map built from it:
+D-G1) and P2 DRIVING on `Scene_2` (the drive's held part its 15 collision pieces: D-G5). The export gate on a scene's slice:
+`npx vite-node scripts/surface/check_scene.ts -- <glb> --parts=E01,E02` (≈ 30 s on `Scene_2`'s slice; D-G7).
 ⭐ (2026-11-26, `PIECE_TURN.md` §9.2) `ONLY=turnroll`: a drag turns the piece, a second finger lands — the pose unchanged at the landing (no snap),
 the twist rolls about the face's normal; the second lifts — snapped, and the first finger turns the piece again; its lift — snapped, ONE history
 step; then the same with A pressed and released during a mouse drag. The twist scenario reads its stop as the pose's turn (≈ 90°), not the roll count.

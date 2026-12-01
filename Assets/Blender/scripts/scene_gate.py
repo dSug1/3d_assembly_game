@@ -4,6 +4,7 @@ A build script (build_<scene>.py) calls it right after it writes the .glb and ST
 
     import scene_gate                      # this folder is the build script's own (Assets/Blender/scripts)
     code = scene_gate.run_gate(glb_path)   # the game's checks on the exported file (scripts/surface/check_scene.ts)
+    code = scene_gate.run_gate(glb_path, parts=["E01", "E02"])   # (2026-12-01, GM13 D-G7) the SCENE'S SLICE only (the game's catalogSlice)
     if code != 0:
         sys.exit(code)                     # 1: a check FAILED - fix the scene, never the game; 2: NOT READ
 
@@ -23,8 +24,9 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 GATE = os.path.join("scripts", "surface", "check_scene.ts")
 
 
-def run_gate(glb, plan=None, repo=REPO):
-    """The gate's verdict on `glb` (a path; relative to the current folder or absolute): 0 PASS, 1 FAIL, 2 NOT READ."""
+def run_gate(glb, plan=None, repo=REPO, parts=None):
+    """The gate's verdict on `glb` (a path; relative to the current folder or absolute): 0 PASS, 1 FAIL, 2 NOT READ. `parts`: the scene's slice
+    (a list of part ids - the checks read the catalogue as the game slices it; None: the whole file)."""
     glb = os.path.abspath(glb)
     if not os.path.isfile(glb):
         print("THE SCENE'S EXPORT GATE: NOT READ - no .glb at " + glb)
@@ -32,7 +34,7 @@ def run_gate(glb, plan=None, repo=REPO):
     if shutil.which("npx") is None:
         print("THE SCENE'S EXPORT GATE: NOT READ - Node's npx is not on the PATH (install Node; the checks are the game's TypeScript)")
         return 2
-    cmd = ["npx", "vite-node", GATE, "--", glb] + ([os.path.abspath(plan)] if plan else [])
+    cmd = ["npx", "vite-node", GATE, "--", glb] + ([os.path.abspath(plan)] if plan else []) + (["--parts=" + ",".join(parts)] if parts else [])
     try:
         r = subprocess.run(cmd, cwd=repo, shell=(os.name == "nt"))
     except OSError as e:
@@ -43,6 +45,9 @@ def run_gate(glb, plan=None, repo=REPO):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("usage: python scene_gate.py <scene.glb> [<plan.json>]")
+        print("usage: python scene_gate.py <scene.glb> [<plan.json>] [--parts=E01,E02]")
         sys.exit(2)
-    sys.exit(run_gate(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None))
+    rest = sys.argv[2:]
+    plan = next((a for a in rest if a.endswith(".json")), None)
+    parts = next((a[len("--parts="):].split(",") for a in rest if a.startswith("--parts=")), None)
+    sys.exit(run_gate(sys.argv[1], plan, parts=parts))

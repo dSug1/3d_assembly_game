@@ -1,4 +1,4 @@
-// ⭐⭐⭐ (2026-11-25, IN14 — `Claude/10_INPUT_TOUCH/spec/PIECE_TURN.md` §7 P2 – P6) THE PIECE ZONE, SMOKE-TESTED headless on `Scene_1` (and `Scene_2`'s pick):
+// ⭐⭐⭐ (2026-11-25, IN14 — `Claude/10_INPUT_TOUCH/spec/PIECE_TURN.md` §7 P2 – P6) THE PIECE ZONE, SMOKE-TESTED headless on `Scene_1` (and `Scene_2`'s held part):
 // the drag in the zone turns the piece and the release snaps it onto a direction; the camera stays; the undo puts it back; A + drag rolls to a stop; the
 // face tap rests the tapped face onto the last quad; close in the piece STEPS BACK, turns, comes back in — never into a part; the touch twist rolls.
 // Real time (not the virtual clock): a smoke test, not a replay. Prints one CHECK line per check; exit 1 on a FAIL.
@@ -437,20 +437,30 @@ try {
     check("lost: the next drag outside the zone orbits", Math.abs(yaw1 - yaw0) > 1e-3, `yaw ${yaw0.toFixed(4)} → ${yaw1.toFixed(4)}; ${JSON.stringify(await S())}`);
   }
 
-  // ── 8. Scene_2: a part picked, then turned in the zone ──
+  // ── 8. Scene_2: the lower case HELD FROM BOOT (⭐ 2026-12-01, GM13-G0b — SCENE_2_REWORK.md §4.1 D-S6, D-S8: no tap pick — the pick-up is commented
+  // out), the slice E01 + E02 alone, no introduction; then turned in the zone ──
   if (run("s2") && sceneIndex === 3) {
+    let held = null;
+    for (let t = 0; t < 10000; t += 250) {
+      held = await ev("window.__st.greenBox ? window.__st.greenBox.name : null");
+      if (held === "E02") break;
+      await sleep(250);
+    }
     await sleep(1000);
-    const p2 = await arr(`(() => { const st = window.__st; const ms = st.scene.meshes.filter((m) => st.modelBrowse.has(m) && m.name.startsWith("E02") && m.isEnabled()); if (!ms.length) return null;
-      let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const m of ms) { m.computeWorldMatrix(true); const b = m.getBoundingInfo().boundingBox; for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], b.minimumWorld.asArray()[k]); hi[k] = Math.max(hi[k], b.maximumWorld.asArray()[k]); } }
-      return window.__z.project([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]); })()`);
-    console.log(`s2: E02 on the glass ${JSON.stringify(p2)}`);
-    await mouse("mouseMoved", p2[0], p2[1], 0);
-    await mouse("mousePressed", p2[0], p2[1], 1);
-    await sleep(50);
-    await mouse("mouseReleased", p2[0], p2[1], 0);
-    await sleep(2500);
-    const held = await ev("window.__st.greenBox ? window.__st.greenBox.name : null");
-    check("s2: the part picked", held === "E02", `held ${held}; ${JSON.stringify(await S())}`);
+    const boot = await arr(`(() => { const st = window.__st; return { bodies: st.scene.meshes.filter((m) => m.metadata?.modelBody === true).map((m) => m.name).sort(),
+      anim: String(st.modelAnimNote ?? ""), episodes: st.episodes?.total ?? null, v: String(st.lastVerdict ?? "").slice(0, 120) }; })()`);
+    check("s2: the slice — E01 + E02 alone are bodies", JSON.stringify(boot.bodies) === JSON.stringify(["E01", "E02"]), JSON.stringify(boot));
+    check("s2: no introduction (no boot animation)", !/boot animation/.test(boot.anim), JSON.stringify(boot));
+    check("s2: E02 held from boot (no tap)", held === "E02", `held ${held}; ${JSON.stringify(await S())}`);
+    check("s2: the boot hold charged no episode", boot.episodes === 0, JSON.stringify(boot));
+    // ⭐ (2026-12-01, GM13 G1 — SCENE_2_REWORK.md §4.2 D-G1) THE PLINTH IS A PLACE in the game: the anchor a body NOT frozen (`makeModelBodies`), committed
+    // at its goal from boot — the face map is built from it (its key names it), the gizmo on it; only the Floor (a scene body) frozen
+    const place = await arr(`(() => { const st = window.__st; const o = st.world.objects.get("E01"); const fl = [...st.world.objects].filter(([, b]) => b.frozen === true).map(([id]) => id);
+      const m = st.asmWorldMap; return { frozen: o?.frozen ?? null, committed: st.goalCommit.has("E01"), key: m ? m.key.split("#")[0] : null, facets: m ? m.map.facets.length : 0, frozenIds: fl }; })()`);
+    check("s2: the plinth is a place — E01 not frozen, committed, in the face map (D-G1)", place.frozen !== true && place.committed && /E01/.test(String(place.key)) && place.facets > 0 && !place.frozenIds.includes("E01"), JSON.stringify(place));
+    // ⭐ (2026-12-01, GM13 G5 — SCENE_2_REWORK.md §4.2 D-G5) P2 DRIVES on Scene_2 at `landingScene2` 1: the drive's held part as its collision pieces (E02's 15)
+    const p2 = await arr(`(() => { const st = window.__st; const d = st.landingDrive; return { on: st.cfg.landingScene2, drives: st.cfg.landingDrives, held: d ? d.held.length : null, keyed: d ? d.key !== "" : false }; })()`);
+    check("s2: P2 drives on Scene_2 — the held part as its 15 collision pieces (D-G5)", p2.on === 1 && p2.held === 15 && p2.keyed, JSON.stringify(p2));
     if (held === "E02") {
       const c = await centrePx();
       const q0 = await arr("window.__z.q()");

@@ -1,6 +1,6 @@
 # `Scene_2` — THE REWORK (queue row `GM13`): its parts redrawn by the rules, and the decisions that come with it — THE PLAN, for a new worktree
 
-> **STATUS** · ⏳ **PLANNED 2026-11-25, NOTHING BUILT** — written on his word *"Capture the GM13 works in md files for later implementation in a new
+> **STATUS** · ⏳ **G0b BUILT 2026-12-01; G1 – G5 BUILT 2026-12-01 night (§4.3, my defaults §4.2 — his review owed; G4's gate FAILS on two rule conflicts for his word, F-G1, F-G2)** · first **PLANNED 2026-11-25** — written on his word *"Capture the GM13 works in md files for later implementation in a new
 > worktree"*, when the orbit's surface work closed its `Scene_1` phase (`RND7`, LIVE `8204f25`). Its dossier: [`GM13.md`](../../00_CORE/queue_notes/GM13.md).
 > **OWNS** · what must change in `Scene_2` (the file, the build script, the few game rules tied to it) so it plays with the orbit on charts and the
 > surface (P2), in the order to do it, with its gates. **READ IF** · you start `GM13`.
@@ -96,6 +96,79 @@ its first-in-line pointer observer — the tap on the held part, the double tap 
 * **Gates**: `npm run verify` with the new vectors red first (the slice, the default, the browse glide gone, the boot hold); the replay BIT FOR BIT
   on `Scene_1`, `Scene_0`, `Scene_0bis` against the branch's start (nothing of theirs may move); `zone_batch.sh` all pass on `Scene_1` and the new
   `Scene_2`; then his look on the device.
+* **As built and gated (2026-12-01, `072c0f3a`)**: 17 files, +340 / −234. D-S1 `scene_2.ts`'s model line; D-S2 `gestureConfig.ts`; D-S3 the press
+  and frame blocks (`pointer_wiring.ts`, `render_loop.ts`), the state, `browseTargetOnPress` / `browseGlideAt` (`goal_lock.ts`), `browseArriveMm`
+  (menu 151 → 150; `modelBrowse` kept: the model's render meshes); D-S4 six `// ⛔ GM13-G0b` blocks in `ModelPlay` (the put down, the cycle, the
+  pick by a tap, the idle blend, `IDLE_MS`, `partsNear` / `pickParts`), line-commented; D-S5 `due: now`; D-S6 `bootPart()` + `pick(…, boot)` once
+  (`bootHeld`). 16 vectors (`tests/scene2_simplified.test.ts`, `scene_2` / `menu_layout` fixed; `browse_centre` cut to `modelBrowse`;
+  `config_override`'s sample key now `idleCatchMm`) RED against `d3e9ee84` (16 FAIL). `npm run verify` 210 files, **2659** vectors; the replay at the
+  defaults against the branch's start: `Scene_1`, `Scene_0`, `Scene_0bis` — 2 794 frames each, EVERY frame identical; `zone_batch.sh` all pass on
+  `Scene_1` and on `Scene_2` (bodies E01 + E02 alone, no introduction, E02 held from boot, 0 episodes, the zone's drag turns it and snaps it, never
+  into a part). ⏳ His look on the device (not deployed — his word). Next: G0's baseline (`check_scene.ts` on today's `.glb`), then G1.
+
+### 4.2 G1 — the study, DECIDED BY DEFAULT (2026-12-01 night, his word *"go ahead and build all the G's. I will go to bed and test tomorrow morning. update the md files, deploy."*)
+
+No question asked (he is asleep): each decision below is MY DEFAULT, built tonight, ⏳ **for his review** — each one says what the build does and
+what to change if he decides otherwise. ⭐ The scope is the scene as G0b left it: **E01 + E02** (the slice); the parts outside it keep §2's findings
+until they come back. The four-part method, short:
+
+* **The rules** — the proxy and collision rules as decided (`PROXY_AND_COLLISION_RULES.md` §7.3, §8: ρ 3.5, w 10, the flush 0.25, τ / τc 1.5, the
+  hexagon, the caps, one face a node, the share ¼); the floor is not a part; `Scene_1` does not move.
+* **The obstacles and the fallbacks** — the one command reads the WHOLE file (17 parts: it can never pass while 15 lie outside the scene) → it reads
+  the scene's slice, as the game does (D-G7); a rounded corner cannot be BOTH ≤ τc from its pieces and on a w-wide, ≥ 30°-apart facet set unless the
+  facets straddle the arc (D-G10); the build with its contact bake is slow → an iteration export without the bake (D-G9).
+* **The design from prior art** — the voxel checks already built (S6) are the oracle; the proxies are generated in `build_engine.py` from the SAME
+  simplified outline as the pieces (R6), each face its own node (R7); a flush cap per mouth (R1b) — the mould-visibility rule of the checks.
+* **The audit** — each packet's gate is the one command on the slice (`check_scene.ts`, exit 0), then the game's gates (verify, the replay bit for
+  bit, the zone probe).
+
+| # | his decision (§3) | MY DEFAULT, built | if he decides otherwise |
+|---|---|---|---|
+| D-G1 | 1 — the frozen plinth | ⭐ **Found in the game** (the zone probe's new `s2` check, 2026-12-01): the plinth is NOT frozen in the game — the model's parts become bodies without `frozen` (`makeModelBodies`), the anchor committed at its goal from boot: the face map IS built from it (6 facets), the held piece collides with it; only the Floor (a scene body) is frozen. The skip lived in the OFFLINE checks only (B5's reason `frozen`, B3's game face map): they now follow the game — an anchor's faces are places (option (b) as the game already reads it). The catalogue's `frozen` keeps its one meaning: the ANCHOR (pre-placed, never picked, the slice's anchor) | (a) — a frozen part read by a flag of its own: a rule in the checks, nothing in the game |
+| D-G2 | 2 — the ways in that start at no place | E02's one way in (onto the plinth's top) starts at a place by D-G1. The other nine (E06, the pistons, the heads) are outside the slice: deferred with their parts; C5 stays PROPOSED | — |
+| D-G3 | 3 — the plunge | no part of the slice plunges (E02's ghost serves E03, outside it): deferred with E03 | — |
+| D-G4 | 4 — sealed and buried faces | no case in the slice: deferred | — |
+| D-G5 | 5 — P2 on `Scene_2` | built (G5): the readout reads a model part's COLLISION PIECES, each its own convex body (no longer its whole mesh hulled — the reason `READOUT_SCENE` was `Scene_1` alone), the held part its pieces; behind a switch `landingScene2` — **1 by default** (his test tomorrow plays it), **0 = LIVE** (`Scene_2` without P2); `Scene_1` untouched, bit for bit; the cost per stage read (C2: stage 2, E02's 15 pieces over the plinth's) | 0 by default |
+| D-G6 | 6 — C1 – C5, the brief | unchanged: PROPOSED; B4's *"no direction starts at a place"* stays information | his word on the brief |
+| D-G7 | (G2, G4) the one command on a slice | `check_scene.ts` reads `PARTS` (a comma list) and hands it to each check, each reading the catalogue through `catalogSlice` (the game's own) — the checks read what the game reads. The slice's ONE home: `src/content/scene2_parts.json`, read by `scene_2.ts` and by `build_engine.py` | — |
+| D-G8 | (G2) the build calls the gate | step 10, after its export: `scene_gate.run_gate(GLB, parts=…)`, the build EXITS on anything but 0; the control: the gate on today's `.glb` with the slice → exit 1 | — |
+| D-G9 | (G3) the iteration file | `--glb <path>` exports the steps built so far to that path, no contact bake (an iteration's file, never the scene's) | — |
+| D-G10 | (G3) the plinth E01 | one outline for the pieces and the proxy (R6): its rounded corners as facets STRADDLING the arc (each within τc of it both ways); the pieces convex, ≤ 24 vertices (a cross of two boxes and four corner wedges); the proxy CLOSED: the top complete on the pieces' top (B1h), the sides, the corner facets, the bottom (the floor's contact is a face like any other: R1 reads the part alone); each face its own node | — |
+| D-G11 | (G3) the lower case E02 | its proxy one node a face (R7): the bottom (its resting candidate — decision 5), the four sides, the end faces bridged flush over the saddles' notches (caps), the rim; the three rooms CAPPED flush at the split (`…_cap…`, R1b — the ghost for E03 kept); its pieces within τc of the render (the bevels) | — |
+
+### 4.3 G0, G2 – G5 — AS BUILT AND GATED (2026-12-01 night, `f68e1ece`)
+
+* **G0 — the baseline** (`check_scene.ts` on today's `.glb`, ≈ 6 min): exit 1 — the reach PASS, the parts' rules FAIL (109 findings), the landing and
+  its cost information: §2's numbers. On the slice (E01 + E02, `--parts`): exit 1, 12 findings — the control of G2.
+* **G2 — the gate on the slice, called by the build** (D-G7, D-G8): `check_scene.ts --parts=…` / `PARTS` → each check reads the catalogue through
+  `catalogSlice` (`scripts/surface/scene_slice.ts`); the slice's one home `src/content/scene2_parts.json` (read by `scene_2.ts` and the build);
+  `build_engine.py` step 10 runs `scene_gate.run_gate(GLB, parts)` after its export and EXITS on anything but 0 (`scene_gate.py` takes `parts`).
+* **G3 — E01 and E02 redrawn** (D-G9 – D-G11) in `build_engine.py`: `--glb PATH` exports an iteration (≈ 32 s a build, no bake, no gate); the plinth
+  ONE outline for its piece and its proxy (`straddled_rect`, k 0.97: the arc and the facets' corners within ≈ 1.4 mm both ways), ONE piece (the 12-gon
+  prism: 24 vertices, 44 triangles), its proxy CLOSED — top, bottom, twelve sides, a node a face; the lower case's notched walls by an inscribed hexagon
+  (three pieces a wall), its proxy a node a face — bottom, two sides, two ends round the notch — and three CAPS: the top over the rim and the rooms
+  (the rim's 7 mm strips under w: absorbed), each end's notch. The full build (step 10, 256 s): E03 – E17 IDENTICAL to the file before (each node's
+  points, sorted); the contact file unchanged. **On the slice**: B1 (on the pieces, out, complete), R7, R3, R4, R1 (covered), R1b (the rooms and the
+  channel capped), R2 closed, C-R2 both ways — ALL PASS; E02 has **5 resting candidates** (it had none — decision 5), E01 two.
+* **G4 — the gate on the slice: FAIL, 18 findings in TWO classes the drawing cannot remove — ⏳ HIS WORD** (the checks NOT narrowed — his rule: a check
+  that flags every part goes to him):
+  * **F-G1 — R2 at a SMALL BEVEL (15)**: the plinth's top edge (2.1 mm, 3 steps) and the case's vertical edges (1.4 mm, 4 steps) — narrower than w,
+    absorbed by their neighbours (R3) — read by R2's ANGLE: the samples near a face's rim see the bevel turn ±34° – ±49° (±30° at most) though it lies
+    within 0.9 mm of the face. Every bevelled part will read so (the cases, the banks: *"just bevel the outer edges"*). ⭐ My recommendation: R2 reads a
+    rim fillet narrower than w by its DISTANCE (≤ τ), as R3 absorbs it; or the bevels go.
+  * **F-G2 — R1b, a CAP MEETING A CAP (3)**: the case's top cap and each end's notch cap share the notch's top line — R1b wants every cap's rim on a
+    REAL edge, and there the mouths of two hollows meet (the tub's, the saddle's channel). ⭐ My recommendation: a cap's rim may lie on another cap's
+    rim where two mouths meet (each cap's other edges still on real ones).
+  The reach, the landing (information) and its cost PASS on the slice. With his word on F-G1 and F-G2, G4 closes (exit 0) with no new drawing.
+* **G5 — the game side**: D-G1 — the offline checks follow the game (B5's reason `frozen` deleted; `check_where_each_part_lands.ts` leaves no part out of
+  the face map); D-G5 — P2 on `Scene_2` behind `landingScene2` (1 by default; 0 = LIVE `393f27d`): `p2Scene` (one predicate: the readout and the drive),
+  `heldBodies` (the held part as its collision pieces), `placedPieces` (the placed parts as theirs, at their MODEL placement); menu 151.
+* **Gates**: 12 vectors RED against `eb246f2c` and its `.glb` (`tests/scene2_rework_g.test.ts` V1 – V3, `landing_per_stage` V6, the menu, the pinned
+  quick parts); the real-file vectors re-pinned (E01 / E02 only); `npm run verify` **211 files, 2667 vectors**; the replay at the defaults against G0b:
+  `Scene_1`, `Scene_0`, `Scene_0bis` — 2 794 frames each, EVERY frame identical (each moved: the camera ≈ 386 m); `zone_batch.sh` ALL PASS on `Scene_1`
+  (47 checks) and on `Scene_2` (the slice, E02 held from boot, the plinth a place — its face map 14 facets, P2 driving on E02's 15 pieces, the zone's
+  drag turns and snaps it, never into a part); `%TEMP%` clean.
+* **G6** — his look on the device (deployed for it).
 
 ## 5. The rules that bind `GM13`
 

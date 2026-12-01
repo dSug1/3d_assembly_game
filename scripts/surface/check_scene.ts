@@ -4,7 +4,9 @@
 // process; a new check joins `CHECKS` when it is built — never a script run apart (§11.3).
 //
 // Usage (Scene_2: ≈ 6 min — the reach ≈ 50 – 85 s, the parts ≈ 90 s, the landing ≈ 135 s, its cost ≈ 15 s):
-//   npx vite-node scripts/surface/check_scene.ts -- <scene.glb> [<plan.json>]
+//   npx vite-node scripts/surface/check_scene.ts -- <scene.glb> [<plan.json>] [--parts=E01,E02]
+//   ⭐ (2026-12-01, GM13 D-G7 — SCENE_2_REWORK.md §4.2) `--parts=…` (or `PARTS=…`): the SCENE'S SLICE — each check reads the catalogue as the game
+//   slices it (`scene_slice.ts`, `catalogSlice`): a scene that plays a few of its file's parts is gated on those (unset: the whole file).
 //   exit 0: PASS (every check passed; warnings and information allowed) · 1: FAIL (a check failed) · 2: NOT READ (a check could not read the file,
 //   or crashed) — so a build script stops on anything but 0 (§11.2 item 2: the build script calling it after its export).
 //   SELF=1  the gate's own verdict on planted exit codes (a few ms): what a mutant of `verdictOf` must turn red.
@@ -43,6 +45,9 @@ if (process.env.SELF) {
 const argv = process.argv.slice(2).filter((a) => a !== "--");
 const glb = argv.find((a) => a.endsWith(".glb")) ?? process.env["GLB"] ?? "";
 const plan = argv.find((a) => a.endsWith(".json")) ?? process.env["PLAN"] ?? "";
+const partsArg = argv.find((a) => a.startsWith("--parts="));
+if (partsArg !== undefined) process.env["PARTS"] = partsArg.slice("--parts=".length); // ⭐ (D-G7) handed to every check (their env inherits it)
+const slice = (process.env["PARTS"] ?? "").trim();
 if (glb === "" || !existsSync(glb)) {
   console.log(`THE SCENE'S EXPORT GATE: NOT READ — no .glb ${glb === "" ? "given" : `at ${glb}`}\nusage: npx vite-node scripts/surface/check_scene.ts -- <scene.glb> [<plan.json>]`);
   process.exit(2);
@@ -58,5 +63,5 @@ for (const c of CHECKS) {
   rows.push(`  ${code === 0 ? "PASS    " : code === 1 ? "FAIL    " : "NOT READ"}  ${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s  ${c.question}`);
 }
 const v = verdictOf(codes);
-console.log(`\n══ THE SCENE'S EXPORT GATE — ${glb}\n${rows.join("\n")}\n${v === 0 ? "PASS" : v === 1 ? "FAIL — a check failed: fix the scene (its rule's document), never the game" : "NOT READ — a check could not read the file or crashed"}`);
+console.log(`\n══ THE SCENE'S EXPORT GATE — ${glb}${slice === "" ? "" : ` — the slice ${slice}`}\n${rows.join("\n")}\n${v === 0 ? "PASS" : v === 1 ? "FAIL — a check failed: fix the scene (its rule's document), never the game" : "NOT READ — a check could not read the file or crashed"}`);
 process.exit(v);

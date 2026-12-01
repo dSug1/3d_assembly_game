@@ -11,15 +11,16 @@
  * direction from outside.
  * ⭐ THE CACHE (§3.4): the direction-free sums once per placed set and held piece (the readout's key less the map and its frame); a preparation per WORLD
  * direction on demand (a projection: four dots a half-space) — never a facet read today's way while waiting for "its turn".
- * ⭐ `Scene_1` only (`READOUT_SCENE`); `landingDrives` 0 = as deployed (no query made), 1 = the support, 2 = the support and the gizmo.
+ * ⭐ `Scene_1` only (`READOUT_SCENE`) — ⭐ (2026-12-01, GM13 D-G5) and `Scene_2` at `landingScene2` 1 (`p2Scene`: its parts as their collision pieces);
+ * `landingDrives` 0 = as deployed (no query made), 1 = the support, 2 = the support and the gizmo.
  * ⭐ MODEL coordinates only: the placed parts on their model pose, the held piece by its model orientation.
  */
-import { heldPiece, heldReach, landingAxes, landingFor, landingSupport, readoutKey, type HeldSums, type Landing, type LandingSupport, type PreparedLanding } from "../core/landing_map";
+import { heldReach, landingAxes, landingFor, landingSupport, readoutKey, type HeldSums, type Landing, type LandingSupport, type PreparedLanding } from "../core/landing_map";
 import { worldPlacementOf } from "../core/object_model";
 import type { Vec3 } from "../core/vec";
 import { planeAxes } from "../input/contact";
 import { SUPPORT_SLACK_M } from "../input/footprint";
-import { castLandingFor, heldCastFor, heldSumsFor, idOf, READOUT_SCENE, type HeldCast, type ReadoutSource } from "./landing_readout";
+import { castLandingFor, heldBodies, heldCastFor, heldSumsFor, idOf, p2Scene, type HeldCast, type ReadoutSource } from "./landing_readout";
 import type { SceneState } from "./scene_state";
 
 /** ⭐ One direction prepared: its landing, the held piece's reach toward it (`heldReach`). */
@@ -52,7 +53,7 @@ const dirKey = (n: Vec3): string => `${n[0].toFixed(9)},${n[1].toFixed(9)},${n[2
 /** ⭐ the switch's level where P2 may act: `Scene_1`, a piece held and not placed; else 0 */
 function level(st: SceneState): number {
   const k = st.cfg.landingDrives;
-  return k >= 1 && st.sceneSpec.id === READOUT_SCENE && st.greenBox !== null && !st.orbitPiecePlaced ? k : 0;
+  return k >= 1 && p2Scene(st) && st.greenBox !== null && !st.orbitPiecePlaced ? k : 0; // ⭐ (GM13 D-G5) `Scene_2` too at `landingScene2` 1
 }
 
 /**
@@ -90,7 +91,7 @@ export function landingDriveFrame(st: SceneState, src: ReadoutSource): void {
   if (key === s.key) return;
   s.key = key;
   s.dirs.clear();
-  s.held = [heldPiece(local, place.orientation, rc)];
+  s.held = heldBodies(st, id, local, place.orientation, rc); // ⭐ (GM13 D-G5) `Scene_2`: its collision pieces, each convex
   // ⭐⭐ (2026-11-23, S4b — §12) the SHARED preparation (`heldSumsFor`): the placed parts' hulls once per placed set — a turn pays the held piece's part
   const held = s.held;
   // ⭐⭐⭐ (2026-11-24, S14) at `landingEngine` 1 the CAST's (`heldCastFor`, the readout's held key): the sums never built

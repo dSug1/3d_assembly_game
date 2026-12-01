@@ -21,6 +21,8 @@ import ENGINE_GLB from "../../Assets/Blender/World0_Scene2_engine/world0_scene_2
 import STUDIO_HDR from "../../Assets/Environment/studio_cream.hdr?url";
 import CONTACT_JSON from "../../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine_contact.json?url";
 import { SCENE2_BOOT_RULE } from "./scene2_boot";
+// ⭐ (2026-12-01, GM13 D-G7 — `SCENE_2_REWORK.md` §4.2) the slice's ONE home: read here and by the build script's gate (`build_engine.py`)
+import SCENE2_PARTS from "./scene2_parts.json";
 
 const FLOOR = SCENE_1.bodies.find((b) => b.id === "Floor" && b.frozen);
 if (FLOOR === undefined) throw new Error("Scene_2: Scene_1 has no frozen Floor to copy");
@@ -83,10 +85,12 @@ export const SCENE_2: SceneDescriptor = {
     // ⭐ (2026-11-13) OFF: the contact shadows are BAKED (SSAO cost ≈ 7 ms on the iPhone — `SCENE_SETUP.md` §6.1); the slider can still try it
     ambientOcclusion: false,
   },
-  // ⭐ The final stage: every part (no slice yet).
+  // ⭐⭐ (2026-12-01, GM13-G0b — `SCENE_2_REWORK.md` §4.1 D-S1, his word: *"leave only the plinth and the first part to be seated"*) THE SLICE: the
+  // plinth E01 (the boot rule's anchor) and the lower case E02 (step 2) — the other nodes disposed, no body made (`catalogSlice`); the `.glb` and the
+  // boot rule unchanged (the boot layout reads the whole catalogue: E02 on its heap slot as before). ⛔ Before: every part (no slice).
   // ⭐ (2026-11-13) the contact shadows BAKED per part and per pair, switched on when seated (`SCENE_SETUP.md` §6.3) — the SSAO off below
   // ⭐ (2026-11-13) THE BOOT STAGE: the parts in their heaps, DRAWN AT EVERY BOOT from the rule (`scene2_boot.ts` — `SCENE_2_ASSEMBLY.md` §2.5);
   // the LEVEL slider `modelStage` shows the final stage
   // ⭐⭐ the FRONT: the file's +x (Blender's +X — the flywheel's end, as built, lit and set up; the owner's look): the camera boots facing it
-  model: { url: ENGINE_GLB, contact: CONTACT_JSON, boot: SCENE2_BOOT_RULE, frontDeg: 0 },
+  model: { url: ENGINE_GLB, parts: SCENE2_PARTS, contact: CONTACT_JSON, boot: SCENE2_BOOT_RULE, frontDeg: 0 },
 };

@@ -16,16 +16,17 @@ import { parseConfigOverrides } from "../src/input/config_override";
 import { MotionTracker } from "../src/input/motion";
 
 describe("URL tunable overrides", () => {
+  // ⭐ (2026-12-01, GM13-G0b) the sample key `idleCatchMm` — the same shape (12 mm by default, (0, …] mm) as the deleted browse glide's, which these vectors used
   it("applies a numeric override and reports it", () => {
-    const r = parseConfigOverrides(DEFAULT_CONFIG, "?browseArriveMm=45");
-    expect(r.config.browseArriveMm).toBe(45);
-    expect(r.applied).toEqual(["browseArriveMm=45"]);
+    const r = parseConfigOverrides(DEFAULT_CONFIG, "?idleCatchMm=45");
+    expect(r.config.idleCatchMm).toBe(45);
+    expect(r.applied).toEqual(["idleCatchMm=45"]);
     expect(r.rejected).toEqual([]);
   });
 
   it("applies several, and leaves everything else alone", () => {
-    const r = parseConfigOverrides(DEFAULT_CONFIG, "browseArriveMm=45&idleOrbitOn=0");
-    expect(r.config.browseArriveMm).toBe(45);
+    const r = parseConfigOverrides(DEFAULT_CONFIG, "idleCatchMm=45&idleOrbitOn=0");
+    expect(r.config.idleCatchMm).toBe(45);
     expect(r.config.idleOrbitOn).toBe(0);
     expect(r.config.orbitDeadbandMm).toBe(DEFAULT_CONFIG.orbitDeadbandMm);
   });
@@ -43,13 +44,13 @@ describe("URL tunable overrides", () => {
 
   it("⛔ REFUSES an empty value — it is a typo, not a request for zero", () => {
     // `Number("")` is 0, which would silently set a tunable to zero.
-    const r = parseConfigOverrides(DEFAULT_CONFIG, "?browseArriveMm=");
+    const r = parseConfigOverrides(DEFAULT_CONFIG, "?idleCatchMm=");
     expect(r.applied).toEqual([]);
-    expect(r.config.browseArriveMm).toBe(DEFAULT_CONFIG.browseArriveMm);
+    expect(r.config.idleCatchMm).toBe(DEFAULT_CONFIG.idleCatchMm);
   });
 
   it("⛔ REFUSES a non-number", () => {
-    expect(parseConfigOverrides(DEFAULT_CONFIG, "?browseArriveMm=fast").applied).toEqual([]);
+    expect(parseConfigOverrides(DEFAULT_CONFIG, "?idleCatchMm=fast").applied).toEqual([]);
   });
 
   it("ignores the cache-busting parameters this URL routinely carries", () => {
@@ -127,10 +128,10 @@ describe("URL tunable overrides", () => {
   it("⛔⛔ ONE bad key does not cost the GOOD ones in the same URL", () => {
     // ⚠ The device loop is A/B by URL: losing a whole query because one value was refused
     // would mean a session testing a set of numbers that was never in force.
-    const r = parseConfigOverrides(DEFAULT_CONFIG, "?browseArriveMm=45&motionDeadbandMm=0.5");
-    expect(r.config.browseArriveMm).toBe(45);
+    const r = parseConfigOverrides(DEFAULT_CONFIG, "?idleCatchMm=45&motionDeadbandMm=0.5");
+    expect(r.config.idleCatchMm).toBe(45);
     expect(r.config.motionDeadbandMm).toBe(DEFAULT_CONFIG.motionDeadbandMm);
-    expect(r.applied).toEqual(["browseArriveMm=45"]);
+    expect(r.applied).toEqual(["idleCatchMm=45"]);
     expect(r.rejected.length).toBe(1);
   });
 });

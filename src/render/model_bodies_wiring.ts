@@ -15,6 +15,10 @@
  * - **After a snap** (§7): the part placed, out of the hand; the scene orbit, its centre to the part just placed (the level complete: the
  *   assembly's), the contact shadows of the seated set, the outlines back.
  * ⛔ No animation of the part itself (§9: its poses are spawned).
+ * ⛔⛔ (2026-12-01, GM13-G0b — `30_OBJECTS_3D/spec/SCENE_2_REWORK.md` §4.1 D-S4 – D-S6, his word: *"comment out the pick up of part"*) THE PICK-UP
+ * COMMENTED OUT, each block marked `GM13-G0b` (restored by uncommenting): the pick, the cycle, the double tap that puts the held part down, the idle
+ * blend. Kept: the held part drawn, the seat, the level's end. ⭐ The first part by step held FROM BOOT (`bootPart`, the pick's own path, no episode,
+ * no camera switch); the face tap on it at once (no double tap left to wait for).
  */
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
@@ -46,8 +50,9 @@ import type { SceneState } from "./scene_state";
 
 /** ⭐ The switches' clock (ms) — the camera from the scene orbit to the piece orbit and back (`PICK_AND_PLACE.md` §5: "a clock"). */
 export const SWITCH_MS = 600;
-/** ⭐ The idle blend's clock (ms), out and back. */
-const IDLE_MS = 600;
+// ⛔ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S4): the idle blend commented out with the pick-up — restored by uncommenting
+// /** ⭐ The idle blend's clock (ms), out and back. */
+// const IDLE_MS = 600;
 /** ⭐ A part's hit area on the glass (mm, a diameter — Parhi, Karlson & Bederson 2006). */
 const HIT_MM = 9;
 /** ⭐ The outline of a part that may be picked (`PICK_AND_PLACE.md` §2 item 5): its colour, its width (the part's own units). */
@@ -187,6 +192,8 @@ class ModelPlay {
   lastInput: number;
   idle = 0;
   heldPointers = new Set<number>();
+  /** ⭐ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S6) the boot hold done (once: after the seat nothing is taken again). */
+  bootHeld = false;
 
   constructor(readonly st: SceneState, readonly host: ModelPlayHost, readonly ids: readonly string[], readonly proxies: ReadonlyMap<string, Mesh>) {
     this.taps = new TapHistory(st.cfg);
@@ -236,66 +243,85 @@ class ModelPlay {
       return;
     }
     if (this.held !== null) {
-      // ⭐⭐ a tap ON THE HELD PART: a double tap puts it down; a single one waits for the window, then picks its resting face
+      // ⭐⭐ a tap ON THE HELD PART: a double tap puts it down; a single one waits for the window, then picks its resting face (⛔ GM13-G0b: no put
+      // down — the face at once, below)
       if (pr.heldFace !== null || this.onHeld(e.clientX, e.clientY)) {
         this.st.modelTapTaken = e.pointerId;
-        const kind = this.taps.record({ x: pr.x, y: pr.y, t: pr.t }, now);
-        if (kind === "DOUBLE_TAP") {
-          this.single = null;
-          this.pending = { kind: "put" };
-        } else if (pr.heldFace !== null) this.single = { faceId: pr.heldFace, due: now + this.st.cfg.doubleTapWindow };
+        // ⛔ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S4): the double tap that puts the held part down commented out with the pick-up — restored by
+        // uncommenting (and the D-S5 line below deleted)
+        // const kind = this.taps.record({ x: pr.x, y: pr.y, t: pr.t }, now);
+        // if (kind === "DOUBLE_TAP") {
+        //   this.single = null;
+        //   this.pending = { kind: "put" };
+        // } else if (pr.heldFace !== null) this.single = { faceId: pr.heldFace, due: now + this.st.cfg.doubleTapWindow };
+        // ⭐ GM13-G0b (§4.1 D-S5): no double tap left to wait for — the tapped face rests AT ONCE (the next frame; ⛔ the 300 ms window)
+        if (pr.heldFace !== null) this.single = { faceId: pr.heldFace, due: now };
         if (this.cycle !== null) this.cycle.armed = false;
         return;
       }
-      // ⭐ THE CYCLE: the immediate next input, a tap on the other candidate within reach
-      const c = this.cycle;
-      if (c !== null && c.armed) {
-        const near = this.partsNear(e.clientX, e.clientY, new Set(c.ids));
-        if (near.length > 0) {
-          this.st.modelTapTaken = e.pointerId;
-          this.pending = { kind: "cycle", id: near[0]! };
-          c.armed = false;
-          return;
-        }
-      }
-      if (c !== null) c.armed = false;
+      // ⛔ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S4): THE CYCLE commented out with the pick-up — restored by uncommenting
+      // // ⭐ THE CYCLE: the immediate next input, a tap on the other candidate within reach
+      // const c = this.cycle;
+      // if (c !== null && c.armed) {
+      //   const near = this.partsNear(e.clientX, e.clientY, new Set(c.ids));
+      //   if (near.length > 0) {
+      //     this.st.modelTapTaken = e.pointerId;
+      //     this.pending = { kind: "cycle", id: near[0]! };
+      //     c.armed = false;
+      //     return;
+      //   }
+      // }
+      // if (c !== null) c.armed = false;
       return; // a tap elsewhere: the game's (a placed part: the gizmo; a loose one: empty space)
     }
-    // ⭐⭐ THE PICK (the scene orbit): the nearest pickable part within the hit area
+    // ⛔ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S4): THE PICK by a tap commented out with the pick-up (the part held from boot: `bootPart`) — restored by
+    // uncommenting
+    // // ⭐⭐ THE PICK (the scene orbit): the nearest pickable part within the hit area
+    // const can = this.pickable();
+    // const near = this.partsNear(e.clientX, e.clientY, can);
+    // if (near.length === 0) return;
+    // this.st.modelTapTaken = e.pointerId;
+    // this.pending = { kind: "pick", id: near[0]!, others: near.slice(1) };
+  }
+
+  /** ⭐ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S6) the part held FROM BOOT: the first by step, then id, of the parts that may be picked, the anchors
+   *  excluded (the plinth may not be committed on the very first frame: none yet, `null` — the next frame asks again). */
+  private bootPart(): string | null {
     const can = this.pickable();
-    const near = this.partsNear(e.clientX, e.clientY, can);
-    if (near.length === 0) return;
-    this.st.modelTapTaken = e.pointerId;
-    this.pending = { kind: "pick", id: near[0]!, others: near.slice(1) };
+    const first = this.host.catalog.parts
+      .filter((q) => can.has(q.id) && !this.host.anchors.includes(q.id))
+      .sort((a, b) => a.step - b.step || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
+    return first?.id ?? null;
   }
 
-  /** The parts of `eligible` within the hit area round (x, y), the nearest first. */
-  private partsNear(x: number, y: number, eligible: ReadonlySet<string>): string[] {
-    const r = mmToPx(HIT_MM / 2);
-    const samples: [number, number, number][] = [[x, y, 0]];
-    for (const k of [0.5, 1])
-      for (let i = 0; i < 8; i++) samples.push([x + r * k * Math.cos((i * Math.PI) / 4), y + r * k * Math.sin((i * Math.PI) / 4), k]);
-    const best = new Map<string, number>();
-    for (const [sx, sy, d] of samples) {
-      const h = this.pickParts(sx, sy, null);
-      if (h === null || !eligible.has(h.id)) continue;
-      if (!best.has(h.id) || best.get(h.id)! > d) best.set(h.id, d);
-    }
-    return [...best.entries()].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([id]) => id);
-  }
+  // ⛔ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S4): the pick's and the cycle's hit test commented out with them — restored by uncommenting
+  // /** The parts of `eligible` within the hit area round (x, y), the nearest first. */
+  // private partsNear(x: number, y: number, eligible: ReadonlySet<string>): string[] {
+  //   const r = mmToPx(HIT_MM / 2);
+  //   const samples: [number, number, number][] = [[x, y, 0]];
+  //   for (const k of [0.5, 1])
+  //     for (let i = 0; i < 8; i++) samples.push([x + r * k * Math.cos((i * Math.PI) / 4), y + r * k * Math.sin((i * Math.PI) / 4), k]);
+  //   const best = new Map<string, number>();
+  //   for (const [sx, sy, d] of samples) {
+  //     const h = this.pickParts(sx, sy, null);
+  //     if (h === null || !eligible.has(h.id)) continue;
+  //     if (!best.has(h.id) || best.get(h.id)! > d) best.set(h.id, d);
+  //   }
+  //   return [...best.entries()].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([id]) => id);
+  // }
 
-  /** The drawn part under (x, y) — its id, the point, the normal; `only`: those parts. ⛔ The held part never. */
-  private pickParts(x: number, y: number, only: ReadonlySet<string> | null): { id: string; at: Vec3; n: Vec3 | null } | null {
-    const owner = new Map<AbstractMesh, string>();
-    for (const id of this.ids) {
-      if (id === this.held || (only !== null && !only.has(id))) continue;
-      for (const m of this.host.meshesOf(id)) owner.set(m, id);
-    }
-    const p = this.st.scene.pick(x, y, (m) => owner.has(m) && m.isEnabled(), false, this.st.camera);
-    if (p?.hit !== true || p.pickedMesh === null || p.pickedPoint === null) return null;
-    const n = p.getNormal(true);
-    return { id: owner.get(p.pickedMesh)!, at: v3(p.pickedPoint), n: n === null ? null : v3(n) };
-  }
+  // /** The drawn part under (x, y) — its id, the point, the normal; `only`: those parts. ⛔ The held part never. */
+  // private pickParts(x: number, y: number, only: ReadonlySet<string> | null): { id: string; at: Vec3; n: Vec3 | null } | null {
+  //   const owner = new Map<AbstractMesh, string>();
+  //   for (const id of this.ids) {
+  //     if (id === this.held || (only !== null && !only.has(id))) continue;
+  //     for (const m of this.host.meshesOf(id)) owner.set(m, id);
+  //   }
+  //   const p = this.st.scene.pick(x, y, (m) => owner.has(m) && m.isEnabled(), false, this.st.camera);
+  //   if (p?.hit !== true || p.pickedMesh === null || p.pickedPoint === null) return null;
+  //   const n = p.getNormal(true);
+  //   return { id: owner.get(p.pickedMesh)!, at: v3(p.pickedPoint), n: n === null ? null : v3(n) };
+  // }
 
   /** The held part's proxy face under (x, y) — its topology's face id; `null`: the finger is not on its face proxy. */
   private heldFaceAt(x: number, y: number): string | null {
@@ -332,6 +358,16 @@ class ModelPlay {
   /** Before the orbited piece's frame: the pending action, the delayed single tap, the snap's step. */
   before(_dt: number): void {
     const now = performance.now();
+    // ⭐⭐ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S6, his word: *"leave only the plinth and the first part to be seated"*) THE BOOT HOLD: at the first
+    // frame where nothing is held and a part may be picked (the anchors excluded), the first by step taken by the pick's own path — ⛔ no episode
+    // charged, no camera switch (the view straight at the piece orbit). Once: after the seat (the level's end, D-S7) nothing is taken again
+    if (!this.bootHeld && this.held === null) {
+      const first = this.bootPart();
+      if (first !== null) {
+        this.bootHeld = true;
+        this.pick(first, [], now, true);
+      }
+    }
     const p = this.pending;
     this.pending = null;
     if (p !== null) {
@@ -377,8 +413,9 @@ class ModelPlay {
   }
 
   /** ⭐⭐ THE PICK (§2, §5): the part out of its heap into the piece orbit — its place on the orbit's line at the highest pitch, turned onto the
-   *  nearest quad; the camera blends there by the clock, the inputs held. */
-  private pick(id: string, others: readonly string[], now: number): void {
+   *  nearest quad; the camera blends there by the clock, the inputs held. ⭐ GM13-G0b (§4.1 D-S6) `boot`: the boot hold — no camera switch, no
+   *  episode charged; everything else as a pick. */
+  private pick(id: string, others: readonly string[], now: number, boot = false): void {
     const st = this.st;
     const m = this.proxies.get(id)!;
     const f = this.host.frames.get(id)!;
@@ -388,7 +425,7 @@ class ModelPlay {
     this.heldFrom = placementOf(f, pose, this.host.unitM);
     if (this.held === null) this.sceneCentre = [...st.centreBlend.centreM] as Vec3;
     this.held = id;
-    st.browseGlide = null; // ⭐ the press had armed the centre's glide: a pick moves no centre
+    // ⛔ (2026-12-01, GM13-G0b, D-S3) the browse glide's clearing deleted with it (a press armed the centre's glide: a pick moved no centre)
     this.setObject(id, (o) => ({ ...o, orbited: true }));
     // ⭐ the orbited piece: this part's proxy
     for (const o of st.orbitPieces) if (o.mesh !== m) o.restingFill?.dispose();
@@ -429,9 +466,12 @@ class ModelPlay {
     this.cycle = others.length > 0 ? { ids: others, armed: true } : null;
     this.single = null;
     this.idle = 0;
-    this.switch = { kind: "toPiece", t0: now, from };
-    st.episodes.touch(--st.episodeSeq, true, true); // ⭐ a pick costs one episode (`PICK_AND_PLACE.md` §8)
-    st.episodes.sync(true);
+    // ⭐ GM13-G0b (§4.1 D-S6) the boot hold: ⛔ no camera switch (the view straight at the piece orbit), ⛔ no episode charged
+    if (!boot) {
+      this.switch = { kind: "toPiece", t0: now, from };
+      st.episodes.touch(--st.episodeSeq, true, true); // ⭐ a pick costs one episode (`PICK_AND_PLACE.md` §8)
+      st.episodes.sync(true);
+    }
     st.lastVerdict = `pick: ${id} in hand${others.length > 0 ? ` (tap again: ${others.join(", ")})` : ""}`;
     st.hudDirty = true;
   }
@@ -618,25 +658,29 @@ class ModelPlay {
       if (k >= 1) this.switch = null;
       return;
     }
-    // ⭐⭐ (§6) a part held, no finger down and no input for the idle orbit's time: the camera out to the scene orbit's distance, the idle orbit there
-    if (this.held === null || st.asm === null) {
-      this.idle = 0;
-      st.modelIdle = 0;
-      return;
-    }
-    const quiet = st.router.all().length === 0 && now - this.lastInput > st.cfg.idleOrbitAfterS * 1000 && st.cfg.idleOrbitOn === 1;
-    const step = (st.engine.getDeltaTime() || 16) / IDLE_MS;
-    this.idle = Math.min(1, Math.max(0, this.idle + (quiet ? step : -step)));
-    st.modelIdle = this.idle; // ⭐ (2026-11-25, IN14 §4.1) no piece zone while the idle blend is out
-    if (this.idle <= 0) return;
-    const k = smoother(this.idle);
-    const game = this.camPose();
-    const c = st.asm.centre;
-    const dir = sub(game.pos, c);
-    const len = Math.hypot(dir[0], dir[1], dir[2]) || 1;
-    const dist = st.sceneSpec.orbit?.bootDistanceM ?? 3;
-    const out = add(c, scale(dir, dist / len));
-    this.writeCamera({ pos: lerp3(game.pos, out, k), target: lerp3(game.target, c, k), up: game.up });
+    // ⛔ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S4): THE IDLE BLEND out to the scene orbit commented out with the pick-up — restored by uncommenting
+    // (and the two live lines below deleted); `st.modelIdle` stays 0 (the piece zone never paused by it)
+    this.idle = 0;
+    st.modelIdle = 0;
+    // // ⭐⭐ (§6) a part held, no finger down and no input for the idle orbit's time: the camera out to the scene orbit's distance, the idle orbit there
+    // if (this.held === null || st.asm === null) {
+    //   this.idle = 0;
+    //   st.modelIdle = 0;
+    //   return;
+    // }
+    // const quiet = st.router.all().length === 0 && now - this.lastInput > st.cfg.idleOrbitAfterS * 1000 && st.cfg.idleOrbitOn === 1;
+    // const step = (st.engine.getDeltaTime() || 16) / IDLE_MS;
+    // this.idle = Math.min(1, Math.max(0, this.idle + (quiet ? step : -step)));
+    // st.modelIdle = this.idle; // ⭐ (2026-11-25, IN14 §4.1) no piece zone while the idle blend is out
+    // if (this.idle <= 0) return;
+    // const k = smoother(this.idle);
+    // const game = this.camPose();
+    // const c = st.asm.centre;
+    // const dir = sub(game.pos, c);
+    // const len = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+    // const dist = st.sceneSpec.orbit?.bootDistanceM ?? 3;
+    // const out = add(c, scale(dir, dist / len));
+    // this.writeCamera({ pos: lerp3(game.pos, out, k), target: lerp3(game.target, c, k), up: game.up });
   }
 
   private writeCamera(p: CamPose): void {

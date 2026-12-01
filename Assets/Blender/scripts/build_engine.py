@@ -30,10 +30,18 @@ STEP = int(argv[argv.index("--step") + 1]) if "--step" in argv else 1
 REV = argv[argv.index("--rev") + 1] if "--rev" in argv else ""
 if REV and STEP >= 10:
     sys.exit("--rev builds a revision for the owner's look: the export (step 10) waits for the owner's go — run --step 9")
+# ⭐ (2026-12-01, GM13 G3 — Claude/30_OBJECTS_3D/spec/SCENE_2_REWORK.md §4.2 D-G9) `--glb PATH`: an ITERATION's file — the steps built so far
+# exported to PATH (no contact bake, no gate), its .blend and previews beside it: never the scene's own files (step 10 refused)
+GLB_OUT = os.path.abspath(argv[argv.index("--glb") + 1]) if "--glb" in argv else ""
+if GLB_OUT and (STEP >= 10 or REV):
+    sys.exit("--glb is an iteration's export of steps 1 - 9 (step 10 writes the scene's own files; --rev its own)")
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.abspath(os.path.join(HERE, "..", "World0_Scene2_engine"))
 BLEND = os.path.join(OUT_DIR, f"world0_scene_2_engine{'_revision' + REV if REV else ''}.blend")
 PREVIEW_DIR = os.path.join(OUT_DIR, "previews", *(["revision" + REV] if REV else []))
+if GLB_OUT:
+    BLEND = os.path.splitext(GLB_OUT)[0] + ".blend"
+    PREVIEW_DIR = os.path.join(os.path.dirname(GLB_OUT), "previews")
 # ⭐ (2026-11-14) the outputs beside the .blend named from ITS stem (`os.path.splitext`) — ⛔ `BLEND.replace(".blend", …)` rewrote every
 # ".blend" in the whole absolute path (a parent folder named with ".blend" would have moved the .glb and the contact file)
 BLEND_STEM = os.path.splitext(BLEND)[0]
@@ -418,6 +426,46 @@ def seat_marker(name, part, coll, position, normal, tangent):
     return e
 
 
+# ---------------------------------------------------------------- (2026-12-01, GM13 G3) the proxy's faces by the rules — PROXY_AND_COLLISION_RULES.md §7.3
+PLINTH_FACET_K = 0.97       # ⭐ (D-G10) a rounded corner's two facets at this share of its radius from its centre: STRADDLING the arc — the arc
+                            # outside a facet by (1 − k) r ≈ 1.4 mm, a facet's corner outside the arc by ≈ 1.0 mm (+ the top bevel's 0.9 there): within τc
+
+
+def straddled_rect(w, d, r, k=PLINTH_FACET_K):
+    """(GM13 D-G10) The outline (x, z) of a w × d rectangle whose corners of radius r are TWO FACETS each, their normals 30° and 60° from the sides'
+    (B6: neighbours 30° apart), at k·r from the corner's centre — the sides on the rectangle's own lines; counter-clockwise from +y as `rounded_rect`:
+    12 points."""
+    pts, x, z = [], w / 2 - r, d / 2 - r
+    for cx, cz, a0 in ((x, -z, -90), (x, z, 0), (-x, z, 90), (-x, -z, 180)):
+        lines = [(a0, r), (a0 + 30, k * r), (a0 + 60, k * r), (a0 + 90, r)]       # each line: its normal's angle, its distance from the centre
+        for (a1, d1), (a2, d2) in zip(lines, lines[1:]):
+            c1, s1, c2, s2 = math.cos(math.radians(a1)), math.sin(math.radians(a1)), math.cos(math.radians(a2)), math.sin(math.radians(a2))
+            det = c1 * s2 - s1 * c2
+            pts.append((cx + (d1 * s2 - d2 * s1) / det, cz + (c1 * d2 - c2 * d1) / det))
+    return pts
+
+
+def facing(poly, out):
+    """(GM13) a polygon's corners ordered so its normal (right hand, Newell) points along `out` — a cap over a void has no solid behind it for
+    `orient_proxies` to read: it is built facing out."""
+    n = Vector()
+    for i in range(len(poly)):
+        a, b = Vector(poly[i]), Vector(poly[(i + 1) % len(poly)])
+        n += Vector(((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y)))
+    return list(poly) if n.dot(Vector(out)) > 0 else list(poly)[::-1]
+
+
+def ufm(name, polys, out, part, coll):
+    """(GM13 D-G10, D-G11 — R7) ONE proxy face, its OWN node: coplanar convex polygons (or triangles), each turned to face `out`, welded. A name with
+    `_cap` is a CAP (R1b: flush on a mouth, virtual — the checks' `isVirtualProxy`)."""
+    bm = bmesh.new()
+    for p in polys:
+        q = [c for i, c in enumerate(p) if (Vector(c) - Vector(p[i - 1])).length > 1e-9]   # a degenerate corner dropped
+        if len(q) >= 3:
+            bm.faces.new([bm.verts.new(c) for c in facing(q, out)])
+    return mesh_object(name, bm, MAT["ufm"], part, coll, "ufm")
+
+
 PARTS = []
 
 
@@ -440,10 +488,22 @@ def build_plinth():
     pm = mesh_object("E01_plinth_mesh", bm, MAT["woodV"], part, coll)
     pm.data.auto_smooth_angle = math.radians(35)   # its bevel's 3 steps are 30° each — ON Blender's 30°, faceted by float noise: its own 35°
     box_uv(pm)
-    # collision: the outline with 2 steps a corner (24 vertices — the drawn 8 a corner gave 36-gon caps, 140 triangles: COLLISION SIMPLICITY)
-    mesh_object("UCX_E01_00", prism_y(rounded_rect(PLINTH_W, PLINTH_D, PLINTH_R, seg=2), 0.0, PLINTH_H), MAT["ucx"], part, coll, "ucx")
-    inset = rounded_rect(PLINTH_W - 2 * PLINTH_BEVEL, PLINTH_D - 2 * PLINTH_BEVEL, PLINTH_R - PLINTH_BEVEL)
-    mesh_object("UFM_E01_top", flat_face(inset, PLINTH_H), MAT["ufm"], part, coll, "ufm")
+    # ⭐⭐ (2026-12-01, GM13 G3 — SCENE_2_REWORK.md §4.2 D-G10) ONE OUTLINE for the collision piece and the proxy (R6): the corners as two facets each,
+    # STRADDLING the arc (`straddled_rect`) — ⛔ the 2-step outline before (its chords 3.5 mm inside the arc: the render outside its piece, C-R2) and
+    # the top proxy inset by the bevel (its collision top not covered, B1h; the sides, the bottom with no proxy: R1, R2)
+    o12 = straddled_rect(PLINTH_W, PLINTH_D, PLINTH_R)
+    mesh_object("UCX_E01_00", prism_y(o12, 0.0, PLINTH_H), MAT["ucx"], part, coll, "ucx")   # ONE piece: the 12-gon prism, 24 vertices, 44 triangles
+    # the proxy CLOSED over the part (R1, R2), each face its OWN node (R7): the top and the bottom (fans from the centre), the four sides, the eight
+    # corner facets — every edge shared
+    for name, y, out in (("top", PLINTH_H, (0, 1, 0)), ("bottom", 0.0, (0, -1, 0))):
+        ufm(f"UFM_E01_{name}", [[(0.0, y, 0.0), (o12[i][0], y, o12[i][1]), (o12[(i + 1) % 12][0], y, o12[(i + 1) % 12][1])] for i in range(12)], out,
+            part, coll)
+    for i in range(12):
+        (ax, az), (bx, bz) = o12[i], o12[(i + 1) % 12]
+        nx, nz = bz - az, -(bx - ax)
+        if nx * (ax + bx) + nz * (az + bz) < 0:
+            nx, nz = -nx, -nz
+        ufm(f"UFM_E01_side_{i:02d}", [[(ax, 0.0, az), (bx, 0.0, bz), (bx, PLINTH_H, bz), (ax, PLINTH_H, az)]], (nx, 0, nz), part, coll)
     seat_marker("MC_E01_case", part, coll, (0, PLINTH_H, 0), (0, 1, 0), (1, 0, 0))
 
 
@@ -489,33 +549,42 @@ def build_lower_case():
     lower = boolean_cut(bevel_outer(box(-CASE_X, CASE_X, CASE_Y0, SPLIT, -CASE_Z, CASE_Z), keep=on_seat), cutters)
     mesh_object("E02_lower_case_mesh", split_holes(lower, [(a + b) / 2 for a, b in rooms]), MAT["glass"], part, coll)
 
-    # collision: 15 convex pieces — each saddle wall in three (either side of the saddle, and a block squared under it)
-    pieces = [(-xi, xi, CASE_Y0, yf, -zi, zi)]
+    # collision: 15 convex pieces — each saddle wall in three: either side of the saddle and a block under it, ⭐⭐ (2026-12-01, GM13 G3 D-G11) the
+    # saddle's notch a HEXAGON inscribed in it (C-R2's angle rule: a concave wall as slabs 60° apart — the 24-gon's corners at 180°, 240°, 300°, 360°):
+    # the render no longer outside the pieces (⛔ the block squared under the notch left its arc's corners 2.7 mm out), the slabs into the notch by its
+    # sagitta (13 % of r: 1.2 mm, within τc)
+    hs = SADDLE_R * math.sqrt(3) / 2                     # the hexagon's floor under the saddle's axis
+    pieces = [box(-xi, xi, CASE_Y0, yf, -zi, zi)]
     for s in (-1, 1):
-        pieces.append((-xi, xi, CASE_Y0, SPLIT, *sorted((s * zi, s * CASE_Z))))
+        pieces.append(box(-xi, xi, CASE_Y0, SPLIT, *sorted((s * zi, s * CASE_Z))))
         for xa, xb, ya, zw in ((s * xi, s * CASE_X, CASE_Y0, CASE_Z), (s * BULKHEAD_X - WALL / 2, s * BULKHEAD_X + WALL / 2, yf, zi)):
             xa, xb = sorted((xa, xb))
-            pieces += [(xa, xb, ya, SPLIT, -zw, -SADDLE_R), (xa, xb, ya, SPLIT, SADDLE_R, zw),
-                       (xa, xb, ya, SPLIT - SADDLE_R, -SADDLE_R, SADDLE_R)]
+            pieces += [prism_x([(-zw, ya), (-SADDLE_R / 2, ya), (-SADDLE_R / 2, SPLIT - hs), (-SADDLE_R, SPLIT), (-zw, SPLIT)], xa, xb),
+                       prism_x([(SADDLE_R / 2, ya), (zw, ya), (zw, SPLIT), (SADDLE_R, SPLIT), (SADDLE_R / 2, SPLIT - hs)], xa, xb),
+                       box(xa, xb, ya, SPLIT - hs, -SADDLE_R / 2, SADDLE_R / 2)]
     for i, p in enumerate(pieces):
-        mesh_object(f"UCX_E02_{i:02d}", box(*p), MAT["ucx"], part, coll, "ucx")
+        mesh_object(f"UCX_E02_{i:02d}", p, MAT["ucx"], part, coll, "ucx")
 
-    # face proxy: the bottom (its seat on the plinth), the four outer sides, the top rim (the split face) — and the GHOST floor
-    bm = bmesh.new()
+    # ⭐⭐ (2026-12-01, GM13 G3 — SCENE_2_REWORK.md §4.2 D-G11) THE PROXY CLOSED, EACH FACE ITS OWN NODE (R7) — ⛔ one node `UFM_E02_outer` before
+    # (the bottom, the sides, the rim strips: not one planar face — no resting candidate, decision 5 — open over the rooms, R1b, R2): the bottom (its
+    # seat on the plinth), the two long sides, the two end faces round the saddle's notch, and the CAPS (R1b, flush, `_cap`): the TOP over the rim and
+    # the three rooms (the rim's strips 7 mm wide: under w, absorbed — R3), each end's notch (the saddle's channel deeper than its mouth is wide)
     X, Z, y0, y1 = CASE_X, CASE_Z, CASE_Y0, SPLIT
-    quad(bm, [(-X, y0, -Z), (X, y0, -Z), (X, y0, Z), (-X, y0, Z)])
-    for s in (-1, 1):
-        quad(bm, [(-X, y0, s * Z), (X, y0, s * Z), (X, y1, s * Z), (-X, y1, s * Z)])            # long sides
-        bm.faces.new([bm.verts.new((s * X, y, z)) for z, y in saddle_outline(Z, y0, y1, SADDLE_R)])   # end faces
-        quad(bm, [(-xi, y1, s * zi), (xi, y1, s * zi), (xi, y1, s * Z), (-xi, y1, s * Z)])      # rim: long walls' tops
-        for zs in (-1, 1):                                                                     # rim: end walls' tops
-            za, zb = sorted((zs * SADDLE_R, zs * Z))
-            quad(bm, [(s * xi, y1, za), (s * X, y1, za), (s * X, y1, zb), (s * xi, y1, zb)])
-    for bx in (-BULKHEAD_X, BULKHEAD_X):                                       # the bulkheads' tops (the coverage check: real, no proxy)
-        for zs in (-1, 1):
-            za, zb2 = sorted((zs * SADDLE_R, zs * zi))
-            quad(bm, [(bx - WALL / 2, y1, za), (bx + WALL / 2, y1, za), (bx + WALL / 2, y1, zb2), (bx - WALL / 2, y1, zb2)])
-    mesh_object("UFM_E02_outer", bm, MAT["ufm"], part, coll, "ufm")
+    ufm("UFM_E02_bottom", [[(-X, y0, -Z), (X, y0, -Z), (X, y0, Z), (-X, y0, Z)]], (0, -1, 0), part, coll)
+    for s, tag in ((1, "p"), (-1, "n")):
+        ufm(f"UFM_E02_side_{tag}z", [[(-X, y0, s * Z), (X, y0, s * Z), (X, y1, s * Z), (-X, y1, s * Z)]], (0, 0, s), part, coll)
+    hx = [(-SADDLE_R, y1), (-SADDLE_R / 2, y1 - hs), (SADDLE_R / 2, y1 - hs), (SADDLE_R, y1)]   # (z, y): the notch as its pieces' HEXAGON (R6: one outline)
+    yn = y1 - hs                                                                     # the hexagon's floor
+    for s, tag in ((1, "p"), (-1, "n")):
+        xs = s * X
+        polys = [[(xs, y0, -Z), (xs, y0, -SADDLE_R), (xs, y1, -SADDLE_R), (xs, y1, -Z)],          # beside the notch
+                 [(xs, y0, SADDLE_R), (xs, y0, Z), (xs, y1, Z), (xs, y1, SADDLE_R)],
+                 [(xs, y0, -SADDLE_R), (xs, y0, SADDLE_R), (xs, yn, SADDLE_R), (xs, yn, -SADDLE_R)],  # under it
+                 [(xs, yn, -SADDLE_R), (xs, yn, -SADDLE_R / 2), (xs, y1, -SADDLE_R)],                 # up to its slanted sides
+                 [(xs, yn, SADDLE_R / 2), (xs, yn, SADDLE_R), (xs, y1, SADDLE_R)]]
+        ufm(f"UFM_E02_end_{tag}x", polys, (s, 0, 0), part, coll)
+        ufm(f"UFM_E02_cap_end_{tag}x", [[(xs, y, z) for z, y in hx]], (s, 0, 0), part, coll)   # the notch's mouth (its rim the hexagon and the top line)
+    ufm("UFM_E02_cap_top", [[(-X, y1, -Z), (X, y1, -Z), (X, y1, Z), (-X, y1, Z)]], (0, 1, 0), part, coll)
     # ⭐ the GHOST at the tub's MOUTH — the split's plane, where the recess exits (the owner, 2026-11-13: *"the ghost face shall always be a face
     # aligned with the assembly face where the hole exits"*; it lay 0.18 down at the crank's resting depth before): the three rooms and the
     # saddles' notches in the bulkheads and end walls — the openings the rim's proxy leaves, filled; the crank PLUNGES from it onto its saddles
@@ -1868,7 +1937,8 @@ if os.environ.get("CHECK_CONTROLS") and STEP >= 7:
     def _drop_bulkheads(o, bm):                               # ⓒ a seat face forgotten: the bulkheads' tops
         m = to_root_c @ o.matrix_world
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(abs(abs((m @ v.co).x) - BULKHEAD_X) < WALL for v in f.verts)], context="FACES")
-    _edit("UFM_E02_outer", _drop_bulkheads)
+    if "UFM_E02_outer" in bpy.data.objects:                   # (2026-12-01, GM13 G3) the lower case's proxy is a node a face now (its top a cap):
+        _edit("UFM_E02_outer", _drop_bulkheads)                # no bulkhead tops to forget — this control reads the old file only
     def _flip_one(o, bm):                                     # ⓓ a face turned the wrong way
         bm.faces.ensure_lookup_table(); bmesh.ops.reverse_faces(bm, faces=[bm.faces[0]])
     CONTROL_FLIP = _flip_one                                   # planted AFTER the orientation pass (it would turn it back)
@@ -2308,7 +2378,7 @@ if STEP >= 6:
               "; ".join(f"{a} × {b} at {v[0]}°–{v[-1]}° ({len(v)} poses)" for (a, b), v in sorted(hits.items())))
     else:
         print("the engine RUNNING (720°, every 6°, the meshes): ✅ no interference (known contacts: big ends and caps on their pins, the pulley on the crank)")
-    with open(os.path.join(OUT_DIR, "animation_golden.json") if not REV else os.devnull, "w", encoding="utf-8") as fh:   # a revision: untouched
+    with open(os.path.join(OUT_DIR, "animation_golden.json") if not (REV or GLB_OUT) else os.devnull, "w", encoding="utf-8") as fh:   # a revision, an iteration: untouched
         json.dump({"about": "Scene_2's poses (reference units, y up, relative to YUP_ROOT) at every 30° of the 720° cycle — Appendix B's update(θ); "
                             "the TypeScript port must reproduce them", "unitM": UNIT_M, "poses": golden}, fh, indent=0)
     # the PREVIEW: the same poses baked as keyframes, 96 frames = 720° (scrub the timeline; the game computes its own)
@@ -3114,4 +3184,22 @@ if STEP >= 10:
                                                                      else "caught ✅"))
         os.remove(ctl)
         export_glb(GLB)                                          # the file's own pose back (the controls' exports moved the valves)
+    # ⭐⭐ (2026-12-01, GM13 G2 — SCENE_2_REWORK.md §4.2 D-G8; SCENE_WORKFLOW.md §11.2 item 2) THE SCENE'S EXPORT GATE after the export: the game's
+    # checks on the file, on the scene's SLICE (its one home `src/content/scene2_parts.json`, read by the game too) — the build STOPS on anything but 0
+    # (1: a check FAILED — fix the scene, never the game; 2: NOT READ)
+    sys.path.insert(0, HERE)
+    import scene_gate
+    with open(os.path.join(scene_gate.REPO, "src", "content", "scene2_parts.json"), encoding="utf-8") as fh:
+        SCENE_SLICE = json.load(fh)
+    _gate = scene_gate.run_gate(GLB, parts=SCENE_SLICE)
+    print(f"THE SCENE'S EXPORT GATE on the slice {', '.join(SCENE_SLICE)}: " + {0: "PASS ✅", 1: "FAIL ⛔ — fix the scene", 2: "NOT READ ⛔"}.get(_gate, "NOT READ ⛔"))
+    if _gate != 0:
+        sys.exit(_gate)
+
+if GLB_OUT:                                                      # ⭐ (D-G9) an iteration's export (no contact bake, no gate)
+    _built = {p["part_id"] for p, _ in PARTS}                    # a ghost for a part not built yet (the game's reader refuses it): left out
+    for _o in [o for o in bpy.data.objects if o.get("ghost") and o.get("for_part") not in _built]:
+        bpy.data.objects.remove(_o, do_unlink=True)
+    export_glb(GLB_OUT)
+    print(f"ITERATION exported (steps 1 - {STEP}): {GLB_OUT}")
 

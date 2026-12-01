@@ -20,7 +20,7 @@ import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
 import { castHeldHulls, castHeldOn, castPlacedOn, landingCast, type HeldHulls, type HeldOnFrame, type PlacedOnFrame } from "../core/landing_cast";
 import { heldPiece, heldReach, heldSumsOn, landingAxes, landingFor, preparePlaced, readoutAt, readoutKey, voidOpenFor, type HeldSums, type Landing, type LandingAxes, type PlacedPolys, type PreparedLanding, type Readout, type Turn } from "../core/landing_map";
 import { worldPlacementOf } from "../core/object_model";
-import type { Vec3 } from "../core/vec";
+import type { Quat, Vec3 } from "../core/vec";
 import { trackingMetresPerPx } from "../input";
 import { gizmoShownAt } from "../input/assembly_orbit";
 import type { FaceMap } from "../input/face_map";
@@ -30,6 +30,18 @@ import { GIZMO_RING_PX, RING_POINTS, type SceneState } from "./scene_state";
 /** ⭐ (§1, §9; §13.4 D1 — a decision of the build, the owner asleep) the one scene the readout runs on: `Scene_1` (each placed part one convex body). ⛔ Not
  *  `Scene_2` (its `UCX_` pieces later — §9): there `placedParts` hulls whole meshes, so its Δ would not be P2's, at an unmeasured cost. */
 export const READOUT_SCENE = "Scene_1"; // ⭐ (2026-11-23, S4) also where P2 drives (`landing_drive.ts`, `ORBIT_SURFACE_DRIVE.md` §3.7): one constant, one place
+/** ⭐⭐⭐ (2026-12-01, GM13 G5 — `SCENE_2_REWORK.md` §4.2 D-G5) the model scene P2 reads at `landingScene2` 1 — its parts as their COLLISION PIECES (the
+ *  `UCX_` pieces, each convex: `st.world`'s `pieces`), never a part's whole mesh hulled (the reason §13.4 D1 kept it out) */
+export const PIECES_SCENE = "Scene_2";
+/** ⭐ (D-G5) where P2 acts — the readout and the drive: `Scene_1`; `Scene_2` at `landingScene2` 1. One predicate, one place */
+export function p2Scene(st: SceneState): boolean {
+  return st.sceneSpec.id === READOUT_SCENE || (st.sceneSpec.id === PIECES_SCENE && st.cfg.landingScene2 === 1);
+}
+/** ⭐ (D-G5) the held piece AS HELD (`heldPiece`): on `Scene_2` each of its collision pieces (its convex bodies), else its one shape (`Scene_1`, as before) */
+export function heldBodies(st: SceneState, id: string, local: readonly Vec3[], q: Quat, restingCentre: Vec3): Vec3[][] {
+  const pieces = st.sceneSpec.id === PIECES_SCENE ? st.world.objects.get(id)?.pieces : undefined;
+  return pieces !== undefined && pieces.length > 0 ? pieces.map((p) => heldPiece(p.points, q, restingCentre)) : [heldPiece(local, q, restingCentre)];
+}
 /** ⭐ (§10 choice 1, his word *"proceed"*) the ring's size: the gizmo's × this. */
 const LANDING_RING_SHARE = 0.7;
 /** ⭐ the HUD's query time: an exponential mean over this many frames (the `solver` field's). */
@@ -196,7 +208,7 @@ export function landingReadoutFrame(st: SceneState, raw: GizmoRead | null, drawn
 
 /** the frame's readout into `s.shown` (none: no piece held, no map); the preparation's time this frame (ms; 0: none) */
 function readFrame(st: SceneState, s: LandingReadoutState, raw: GizmoRead | null, drawn: GizmoRead | null, src: ReadoutSource, driven: GizmoRead | null): number {
-  if (st.sceneSpec.id !== READOUT_SCENE || raw === null || drawn === null || st.orbitPiecePlaced) return 0;
+  if (!p2Scene(st) || raw === null || drawn === null || st.orbitPiecePlaced) return 0; // ⭐ (D-G5) `Scene_2` too at `landingScene2` 1
   // ⭐ the held piece as `supportFrame` poses it: its local points, its MODEL orientation, its resting face's centre
   const id = st.greenBox?.name;
   const local = id === undefined ? undefined : st.world.objects.get(id)?.shape?.points;
@@ -216,7 +228,7 @@ function readFrame(st: SceneState, s: LandingReadoutState, raw: GizmoRead | null
     s.prepared.clear();
   }
   let prepMs = 0;
-  const held = [heldPiece(local, place.orientation, rc)];
+  const held = heldBodies(st, id, local, place.orientation, rc); // ⭐ (D-G5) `Scene_2`: its collision pieces
   const entry = facetEntry(raw.t.stack, raw.t.normal);
   let prep = s.prepared.get(entry);
   if (prep === undefined) {
@@ -326,7 +338,7 @@ function makeRing(st: SceneState): LinesMesh {
  */
 export function landingLine(st: SceneState): string {
   if (st.cfg.landingReadout !== 1) return "";
-  if (st.sceneSpec.id !== READOUT_SCENE) return `— (${READOUT_SCENE} only)`;
+  if (!p2Scene(st)) return `— (${READOUT_SCENE}${st.sceneSpec.id === PIECES_SCENE ? "; Scene_2 at landingScene2 1" : " only"})`;
   const s = st.landing;
   if (s === null) return "—";
   // ⭐ the HUD paints before the frame's readout: the last one is the frame before's

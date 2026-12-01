@@ -11,6 +11,7 @@
 import { readFileSync } from "node:fs";
 import { glbBin, partGeometry, type Placement } from "../../src/core/glb_geometry";
 import { glbJson, readModelCatalog } from "../../src/core/model_catalog";
+import { sliced } from "./scene_slice";
 import { B1_FIT_MM, checkProxyFaces, checkSolids, exposedPerStage, readPartSolids } from "../../src/core/part_checks";
 import { checkProxyCover } from "../../src/core/proxy_cover";
 import { checkCollisionPieces } from "../../src/core/collision_cover";
@@ -26,11 +27,12 @@ if (!("json" in j)) {
   console.log(`NOT READ: ${j.refusal}`);
   process.exit(2);
 }
-const { catalog, refusals } = readModelCatalog(j.json);
-if (catalog === null) {
+const { catalog: whole, refusals } = readModelCatalog(j.json);
+if (whole === null) {
   console.log(`REFUSED by the game's reader:\n  ${refusals.join("\n  ")}`);
   process.exit(2);
 }
+const catalog = sliced(whole); // ⭐ (GM13 D-G7) the scene's slice (`PARTS`), as the game reads it
 const t0 = performance.now();
 const parts = readPartSolids(j.json, glbBin(bytes), catalog);
 const found = checkSolids(parts);

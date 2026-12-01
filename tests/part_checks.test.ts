@@ -20,15 +20,14 @@ describe("⭐⭐⭐ V1 — B1 on `Scene_2`'s exported file", () => {
   const { catalog } = readModelCatalog(j.json);
   if (catalog === null) throw new Error("refused");
   const findings = checkSolids(readPartSolids(j.json, glbBin(bytes), catalog));
-  it("⭐ THE PLINTH (E01): its top's proxy NOT complete — a HOLE inside the face it lies on (its four corners cut), not only a strip at its edges", () => {
-    const h = findings.find((f) => f.check === "B1h" && f.part === "E01");
-    expect(h, "the plinth's incomplete proxy must be found").toBeDefined();
-    expect(h!.detail).toMatch(/INSIDE the faces \(a hole in the proxy\)/);
+  it("⭐ THE PLINTH (E01) — ⭐ (2026-12-01, GM13 G3 D-G10) REDRAWN: its proxy complete on its piece (its old hole — the four corners cut — is the planted control `⭐ B1h — a corner cut`, V2)", () => {
+    expect(findings.filter((f) => f.part === "E01" || f.part === "E02")).toEqual([]);
   });
   it("the report, pinned (each a finding for his word — the file or an exemption, `ORBIT_SURFACE_BUILD.md` §8)", () => {
     expect(findings.map((f) => `${f.check} ${f.part} ${f.node}`)).toEqual([
       // ⛔ (2026-11-23, corrected) the RESTING PROXIES (`…_rest`) are VIRTUAL by design (the 11-13 principle): no longer read as off their solids
-      "B1e E01 UFM_E01_top", "B1h E01 UFM_*", "B1e E02 UFM_E02_outer", "B1h E03 UFM_*", "B1e E04 UFM_E04_outer", "B1e E05 UFM_E05_outer",
+      // ⭐ (2026-12-01, GM13 G3) − "B1e E01 UFM_E01_top", "B1h E01 UFM_*", "B1e E02 UFM_E02_outer": the slice's parts redrawn by the rules
+      "B1h E03 UFM_*", "B1e E04 UFM_E04_outer", "B1e E05 UFM_E05_outer",
       "B1e E06 UFM_E06_outer", "B1h E13 UFM_*", "B1h E14 UFM_*", "B1e E17 UFM_E17_faces", "B1f E17 UFM_E17_faces", "B1h E17 UFM_*",
     ]);
   });
@@ -151,17 +150,17 @@ describe("⭐⭐⭐ V3 — B2 on `Scene_2`: the map per stage, and B1i (D7) on t
   const m = exposedPerStage(readPartSolids(j.json, bin, catalog), goals, new Set(catalog.parts.filter((p) => p.frozen).map((p) => p.id)));
   it("17 stages (the plinth placed from the start, then each part); the plinth's bottom GLUED to the floor, its top exposed", () => {
     expect(m.stages.map((s) => s.placed)).toEqual(["E01", ...Array.from({ length: 16 }, (_, k) => `E${String(k + 2).padStart(2, "0")}`)]);
-    expect(m.stages[0]!.parts).toEqual([{ id: "E01", exposed: 34, glued: 0, buried: 0, sealed: 0 }]);
+    // ⭐ (2026-12-01, GM13 G3 D-G10) the plinth's proxy closed: its bottom's 12 triangles GLUED to the floor, its top and twelve sides (36) exposed
+    expect(m.stages[0]!.parts).toEqual([{ id: "E01", exposed: 36, glued: 12, buried: 0, sealed: 0 }]);
   });
   it("the last stage, pinned — ⭐ E03's nose GLUED once E17 seats on it (a seat that seals a face); E17's proxy half BURIED (the half B1f finds inward)", () => {
     const last = m.stages[m.stages.length - 1]!.parts.map((p) => `${p.id} e${p.exposed}/g${p.glued}/b${p.buried}/s${p.sealed}`).join(" ");
-    expect(last).toBe("E01 e34/g0/b0/s0 E02 e54/g2/b0/s0 E03 e2/g14/b0/s0 E04 e177/g39/b0/s0 E05 e173/g7/b0/s0 E06 e173/g7/b0/s0 E07 e2/g0/b0/s0 E08 e2/g0/b0/s0 E09 e2/g0/b0/s0 E10 e2/g0/b0/s0 E11 e2/g0/b0/s0 E12 e2/g0/b0/s0 E13 e68/g0/b0/s0 E14 e68/g0/b0/s0 E15 e30/g0/b0/s0 E16 e30/g0/b0/s0 E17 e22/g0/b22/s0");
+    // ⭐ (2026-12-01, GM13 G3) E01 closed (its bottom glued), E02 a node a face (its bottom glued on the plinth; its caps not counted: virtual)
+    expect(last).toBe("E01 e36/g12/b0/s0 E02 e25/g3/b0/s0 E03 e2/g14/b0/s0 E04 e177/g39/b0/s0 E05 e173/g7/b0/s0 E06 e173/g7/b0/s0 E07 e2/g0/b0/s0 E08 e2/g0/b0/s0 E09 e2/g0/b0/s0 E10 e2/g0/b0/s0 E11 e2/g0/b0/s0 E12 e2/g0/b0/s0 E13 e68/g0/b0/s0 E14 e68/g0/b0/s0 E15 e30/g0/b0/s0 E16 e30/g0/b0/s0 E17 e22/g0/b22/s0");
   });
-  it("⭐ B1i (D7, PROPOSED) — the PLINTH's sides, which the outside reaches, have no proxy (his reading: *\"not a closed mesh but a quad\"*)", () => {
-    const p = m.uncovered.find((f) => f.part === "E01");
-    expect(p, "the plinth's open sides must be found").toBeDefined();
-    expect(p!.detail).toMatch(/within -258…258 × 3…58 × -269…270 mm/); // its whole height: its four sides
-    expect(m.uncovered.length).toBe(17); // ⚠ read literally D7 flags every part (each proxy a selection of faces) — his word owed on the rule
+  it("⭐ B1i (D7, PROPOSED) — ⭐ (2026-12-01, GM13 G3 D-G10) the PLINTH's sides now under its proxy (his reading then: *\"not a closed mesh but a quad\"* — the planted control: V4's box whose proxy is its top only)", () => {
+    expect(m.uncovered.find((f) => f.part === "E01")).toBeUndefined();
+    expect(m.uncovered.length).toBe(16); // ⚠ read literally D7 flags every other part (each proxy a selection of faces; E02's caps virtual) — his word owed on the rule
   });
 });
 

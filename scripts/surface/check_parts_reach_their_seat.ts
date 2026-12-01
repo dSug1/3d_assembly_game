@@ -24,6 +24,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { glbJson, readModelCatalog } from "../../src/core/model_catalog";
+import { sliced } from "./scene_slice";
 import { apply, glbBin, partGeometry } from "../../src/core/glb_geometry";
 import { gapBetween } from "../../src/core/collision_shape";
 import { DEFAULT_CONFIG } from "../../src/input/gestureConfig";
@@ -82,7 +83,7 @@ const parsed = glbJson(bytes);
 if (!("json" in parsed)) throw new Error(`the .glb: ${parsed.refusal}`);
 const cat = readModelCatalog(parsed.json);
 if (cat.catalog === null) throw new Error(`the catalogue refused: ${cat.refusals.join("; ")}`);
-const catalog = cat.catalog;
+const catalog = sliced(cat.catalog); // ⭐ (GM13 D-G7) the scene's slice (`PARTS`), as the game reads it
 const MM = catalog.unitM * 1000; // reference units → mm
 const geo = partGeometry(parsed.json, glbBin(bytes), catalog);
 const piecesOf = new Map<string, Piece[]>();
