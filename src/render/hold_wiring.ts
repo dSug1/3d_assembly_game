@@ -1,23 +1,21 @@
 /**
  * ⭐⭐⭐ prototype — **THE HELD SECOND TOUCH, WIRED** (`RESTING_FACE_ALIGNMENT.md` §20; the owner, 2026-10-11). The decisions are
  * `input/hold_gesture.ts`'s; this holds the input in flight (`st.hold`) and calls the actions — the first touch's orbit (`orbitDragStep`), the
- * approach by the pinch (⛔ 2026-11-13 the zoom deleted), the tap roll (⭐ 2026-10-13: the yellow quad tapped, `orientTapShown`), the orbit centre
- * moved by a tap on a placed part. ⛔ No rule here. ⛔ (2026-11-14, CL1) the way in / out round the piece, parked since 2026-10-12, deleted (the
- * code at `7c38150`).
+ * approach by the pinch (⛔ 2026-11-13 the zoom deleted). ⛔ No rule here. ⛔ (2026-11-14, CL1) the way in / out round the piece, parked since 2026-10-12,
+ * deleted (the code at `7c38150`). ⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §10) the second touch's taps deleted: on empty space (the yellow quad
+ * tapped, `orientTapShown`) and on a placed part (the gizmo moved there — the FIRST touch's tap still moves it, `pointer_wiring.ts`).
  * ⛔⛔ (2026-10-12, the owner: *"Remove the selection of pink face on the seated / placed parts and the resulting alignment of resting face.
  * Alignment of resting face shall be with the cube only"*) — the second touch takes no pink face and aligns nothing; its highlights clock
  * is deleted with it.
- * - **Press** of the second touch (a finger while another is down, or ALT / CTRL) OFF the orbited pieces: the input starts (HELD); a finger's
- *   press on a PLACED part notes where (`centreAt`).
+ * - **Press** of the second touch (a finger while another is down) OFF the orbited pieces: the input starts (HELD); a finger's press on a PLACED
+ *   part notes where (`centreAt`). ⛔ (2026-12-01, IN14 P8) ALT / CTRL no longer the held second touch.
  * - **The first touch moving**: the desktop's key — it orbits the centre; two fingers — their separation past the deadband: the APPROACH.
  * - **The first touch lifting and pressing again**: the same input goes on (no centre change, no coast, the roll's count kept).
- * - **The second touch lifting**: a TAP — on a placed part, the orbit centre moved there; else, the first held, the yellow quad tapped.
+ * - **The second touch lifting**: the input ends (⛔ 2026-12-01, P8: its tap does nothing).
  */
 import { pxToMm } from "../core/units";
-import { holdTapMode, holdTapTapsYellow, type HoldMode } from "../input/hold_gesture";
+import { holdTapMode, type HoldMode } from "../input/hold_gesture";
 import { MOUSE_SECOND_ID } from "../input/mouse_second_touch";
-import { orientTapShown } from "./orient_cube";
-import { retargetGizmo } from "./camera_rig";
 import { pinchApproachDyMm, pinchLatched, separationMm } from "../input/assembly_orbit";
 import { approachInput, approachRelease, pieceOrbitOn } from "./assembly_wiring";
 import type { Sample } from "../input";
@@ -99,8 +97,7 @@ export function holdMove(st: SceneState, pointerId: number, _s: Sample, _prev: S
 }
 
 /**
- * ⭐ A release. `"SECOND"` — the input ended (a centre moved, a quad tapped); `"FIRST"` — the first touch lifted, the input goes on (⛔ not the approach: ended);
- * `null` — not the input's.
+ * ⭐ A release. `"SECOND"` — the input ended; `"FIRST"` — the first touch lifted, the input goes on (⛔ not the approach: ended); `null` — not the input's.
  */
 export function holdRelease(
   st: SceneState,
@@ -131,20 +128,8 @@ export function holdRelease(
   // ⭐ (2026-10-28) a tapped approach undone; an approach's end starts its coast
   if (mode !== h.mode && h.mode === "APPROACH" && h.base) st.approach = h.base.approach;
   else if (h.mode === "APPROACH") approachRelease(st);
-  if (mode === "HELD") {
-    // ⭐⭐ (2026-10-12, the owner: *"Second touch tap on seated / placed part now sets the pink gizmo (same as first touch tap on seated / placed
-    // part)"*) — the orbit centre (the pink gizmo) to where the press hit the placed part; ⛔ never also the tap roll (`pressActed`)
-    if (tapped && h.centreAt !== null && st.cfg.pieceTurnZone !== 1) { // ⭐ (2026-11-25, IN14 §4.8) the piece zone: a first finger's tap moves the gizmo, a second's no more
-      // ⭐⭐⭐ (2026-10-16) and the rig turned onto the face the tap hit, at the camera's yaw
-      retargetGizmo(st, [h.centreAt[0], h.centreAt[1], h.centreAt[2]], h.centreNormal, h.centreHost ?? null);
-      st.lastVerdict = "orbit: second touch tap on a placed part — the orbit centre (the pink gizmo) moved there";
-    }
-    // ⭐⭐ (2026-10-11, *"left click held + CTRL/ALT tap on empty … rolls to the next axis"*) → (2026-10-13, *"the second touch's tap on empty space to do exactly what the first touch's tap does: align to the yellow quad, or roll if already aligned there"*) — the YELLOW quad tapped
-    // (`orientTapShown`: aligned to its direction, or the roll when already aligned there); one episode (its own)
-    if (st.cfg.pieceTurnZone !== 1 && holdTapTapsYellow(tapped, mode, h.first !== null, h.pressActed) && orientTapShown(st)) { // ⭐ (IN14 §4.8) no yellow quad to tap
-      st.lastVerdict = st.lastVerdict.replace(/^orbit: /, "orbit: second touch tap, first held — ");
-    }
-  }
+  // ⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §4.8) the second touch's TAP does nothing: on a placed part the gizmo no longer moved there (2026-10-12 —
+  // a first finger's tap moves it), on empty space the yellow quad no longer tapped (2026-10-13, `holdTapTapsYellow`, `orientTapShown`)
   st.hold = null;
   st.hudDirty = true;
   return "SECOND";

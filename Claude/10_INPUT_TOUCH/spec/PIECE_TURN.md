@@ -1,13 +1,13 @@
 # PIECE_TURN — the piece zone: the piece turned by a drag on it, the step back to turn, the roll, the face tap, the undo (`IN14`)
 
 > **STATUS** · 🔧 **BUILT 2026-11-25 night** (his word: *"proceed as you recommended (md files, packets) … Do not stop until you finish all the
-> packets … Deploy at the end so I can test"*) on `1.0.159-Orbit_of_piece`, under the switch **`pieceTurnZone`** (1 = this page, the default; 0 = the
+> packets … Deploy at the end so I can test"*) on `1.0.159-Orbit_of_piece`, under the switch **`pieceTurnZone`** (⛔ DELETED 2026-12-01 by P8, §10 — the one path; 1 = this page, the default; 0 = the
 > inputs as on LIVE `fe917b8`). Gated headless (§8.2). ⇢ 2026-11-26 his look on the device: *"Deploy. Looks good on device"* (LIVE `d40e48c`). The packets: §7; as built: §8.
 > ⭐ 2026-11-26: the piece orbit's gains (x, y) on the scene orbit's, 2.00 each; the piece roll's gain, 8; the roll with no snap at its start, the
 > turn going on after it; a press held still on the piece shows the quads after 200 ms (§9, §9.2, §9.3).
 > **OWNS** · what a press near the held piece does, the piece's own turn, the step back, the roll, the face tap, the undo
 > **READ IF** · you touch a gesture on the held piece, the resting-face quads, or Scene_2's taps
-> **LAST VERIFIED** · 2026-11-25 (written from the code of `9dacca36`)
+> **LAST VERIFIED** · 2026-11-25 (written from the code of `9dacca36`); 2026-11-26 §9 – §9.3 as built (`9a57e04e`, LIVE `f5dce4c`)
 
 ## 0. His words
 
@@ -188,6 +188,9 @@ and on a placed part (the gizmo); ALT / CTRL as the held second touch; Scene_2's
 
 ## 6. Decisions the lead made (for his review)
 
+✅ **ACCEPTED AS BUILT — all of D-P1 – D-P25** (his word 2026-12-01: *"do I need to make decisions on D-P1 to D-P25 ? I am OK with what has already been built."*). Those his later words replaced stand as
+replaced (D-P1, D-P11 by P8; D-P4, D-P8 by his gains; D-P16 by his 2.00).
+
 * **D-P1** — a switch `pieceTurnZone` (default 1); 0 = LIVE `fe917b8`'s inputs, his comparison on the device. The obsolete code stays until his look (P8).
 * **D-P2** — the zone a circle on the glass (§4.1): 5 mm margin, 9 mm floor, a third of the short side as cap.
 * **D-P3** — the commit (§4.2): the tap slop, or the deadband after the tap time.
@@ -204,6 +207,7 @@ and on a placed part (the gizmo); ALT / CTRL as the held second touch; Scene_2's
 * **D-P12** — the camera stays (§4.5 last line); the coasts stop at the commit.
 * **D-P13** — one episode per snap, per roll, per face tap, per undo.
 * **D-P14** — the stuck check (the red pop-up, the respawn) unchanged: its turns read at the place, not stepped back.
+* ⇢ **D-P15 – D-P25** came with his modifications of 2026-11-26: §9 (D-P15, D-P16), §9.1 (D-P17), §9.2 (D-P18 – D-P23), §9.3 (D-P24, D-P25).
 
 ## 7. The packets and their gates
 
@@ -217,7 +221,7 @@ and on a placed part (the gizmo); ALT / CTRL as the held second touch; Scene_2's
 | P5 | the face tap onto the last selected quad; the double tap undo; the empty tap inert | verify + probe | ✅ same |
 | P6 | Scene_2 (the pick at any distance, the flow ignoring the zone's pointers, no zone in the idle blend); the obsolete inputs gated; `INPUTS_TABLE.md`, `TUNING_MENU.md`, `PROVENANCE.md` | verify + probe Scene_2 | ✅ same + docs |
 | P7 | the gates: G-A verify; G-B the switch at 0 bit for bit against `9dacca36`; G-C the probes; an independent review; then DEPLOY; the docs as built | all green | ✅ §8.2 |
-| P8 | ⏳ after his look (given 2026-11-26): the obsolete code deleted (the switch removed) | his word | owed |
+| P8 | the obsolete code deleted, the switch removed — ⭐ his word 2026-12-01 (§10) | verify + the replay bit for bit at the default + the zone probes | ✅ `f3d18a50` |
 
 ## 8. As built (2026-11-25 night)
 
@@ -256,7 +260,7 @@ and on a placed part (the gizmo); ALT / CTRL as the held second touch; Scene_2's
   orbit started within 300 ms: the way back in now starts at once on another press; (8) the undo's history repaired by truncation; the way out's
   queries exact; a roll with nothing to snap to goes back to its base. The probe gained two checks (a blur mid-drag, then the orbit; `Scene_2`: a part
   picked and turned in the zone): all pass.
-* **G-D** his look on the device — owed.
+* **G-D** his look on the device — ✅ 2026-11-26 on §9.2's build: *"Looks good on device"*; ✅ 2026-12-01 on §9.3: *"200ms OK"*.
 
 ### 8.3 Known limits (for his look)
 * The zone is a circle (the piece's bounding sphere on the glass, capped at a third of the short side): close in the piece fills more than that;
@@ -360,3 +364,32 @@ His word: *"modify so that a press or left click held on the piece shows the qua
   reads the uncommitted press's time, `heldPressEnds` (the release, a lost release). 3 vectors red first; `npm run verify` 210 files, 2650 vectors;
   `zone_batch.sh` all pass on `Scene_1` (the new `held`, touch and mouse: none at 150 ms, shown at 450 ms, the pose kept to 1e-5, held at the
   release, gone by 820 ms, no history step) and `Scene_2`; `held` shown red on the old wiring (4 FAIL).
+
+## 10. P8 — the switch removed, the obsolete inputs deleted (2026-12-01, his word)
+
+His word: *"IN14: proceed with P8. 200ms OK."* (his looks: §9.2 *"Looks good on device"*, §9.3 *"200ms OK"*).
+
+* **Why it changes nothing**: at the default (`pieceTurnZone` 1) every obsolete path is already dead in EVERY scene — the quads show only by the zone
+  (`pieceTurnQuadsShare`, 0 where the zone is off: no assembly, a piece placed), and the `=== 1` gates silence the quad taps, the empty tap's alignment,
+  the second finger's taps, ALT / CTRL, the turn's whole-check and the carousel wherever they run. Deleting them is a clean-up, proved by the replay.
+* **Deleted**: the switch (`pieceTurnZone`: the field, its validation, its slider, its URL) and, with it, what only the switch at 0 ran (§4.8's list):
+  the quads shown by the distance (65 %) and their size curve (`quadsShownFromM`, `quadSize`, `quadGrowthLogK`); the yaw carousel (`input/quad_carousel.ts`,
+  `quadSliceMaxDeg`, `orientCarousel`, `orientShown`, `shownTag`, `shownDirection`); the tap on a quad (`restingQuadPointer`, `quadPress`, `orientCubeTap`,
+  `quadSide` if nothing else reads it); the tap on empty space's alignment / roll (`orientTapShown`); the second finger's taps on empty space and on a
+  placed part (`holdTapTapsYellow`, the gizmo moved by a SECOND finger's tap — the FIRST finger's tap on a placed part still moves it, unchanged);
+  ALT / CTRL as the held second touch; `Scene_2`'s pick never nearer than 1.05 × the quads' distance; the red quad (`quadTurnFrame`, `quadTurnCheck`,
+  `QUAD_BLOCKED`, `quadCheckRan`); the turn's whole-check before an alignment or a roll (`pieceTurnBlocker` — the step back makes the room first, §4.5);
+  `selectRestingFace`'s old path (the face tap is the zone's, §4.6); `quadTapsAllowed`. Their vectors go with them; the structural ones that named the
+  switch are rewritten to the one path.
+* **Kept, unchanged**: the stuck check and its red pop-up (D-P14: its turns read by `restingPreview` / `pieceTurnVerdict`, paced as before); the first
+  finger's tap on a placed part (the gizmo, `retargetGizmo`); the resting contour (`restingContourShown`); every input of §4.8 not listed above.
+* **Gates** (as planned): `npm run verify` (the new vectors red against `8624e9ff`: the config has no `pieceTurnZone`, the source names it nowhere); the replay
+  (`replay_batch.sh`) at the default BIT FOR BIT against `8624e9ff` on `Scene_1`, `Scene_0bis`, `Scene_0` (its `moved:` line read); `zone_batch.sh` all
+  pass on `Scene_1` and `Scene_2`. Then his look.
+* **As built and gated (2026-12-01, `f3d18a50`)**: 31 files, −723 / +244 lines; `input/quad_carousel.ts` deleted, and beyond the list two names left
+  unread: `quadCheckBudget` (the red quad's pacing) and `pieceDistanceRange`. ⚠ Kept: `QUAD_BLOCKED` — the lit quad still turns red while a
+  resting turn is held (`restAlignHeld`), a second source of that colour; inert leftovers (the mouse adapter's ALT / CTRL machinery with no predicate,
+  the hold record's write-only `centreAt` / `pressActed`) left for a later tidy. Menu 154 → 151. 6 vectors red against `ee37cbe2` (5 FAIL); the
+  structural vectors of 12 files rewritten to the one path. `npm run verify` 209 files, **2649** vectors; the replay at the default against `738e06b8`:
+  `Scene_1`, `Scene_0`, `Scene_0bis` — 2 794 frames each, EVERY frame identical, every field's largest difference 0 (the camera moved 386 – 488 m);
+  `zone_batch.sh` all pass on `Scene_1` and `Scene_2`. ✅ P8 done — his look owed on the build (rule 5).

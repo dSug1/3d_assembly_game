@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { holdTapMode, holdTapTapsYellow } from "../src/input/hold_gesture";
+import * as holdGesture from "../src/input/hold_gesture";
+import { holdTapMode } from "../src/input/hold_gesture";
 import { DEFAULT_CONFIG } from "../src/input/gestureConfig";
 
 const code = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
@@ -61,15 +62,16 @@ describe("⭐⭐⭐ prototype — the held second touch, wired", () => {
     expect(h).not.toMatch(/void orbitStep|⏸/); // ⛔ (2026-11-14, CL1) the commented-out way in deleted
   });
 
-  it("⭐⭐ the release: the second — the way out (if the way in had started), else a TAP: on a placed part the orbit centre moved there, else the roll; the first — the input goes on", () => {
+  it("⭐⭐ the release: the second — the input ends (⛔ 2026-12-01, IN14 P8: its TAP does nothing — no centre moved, no roll); the first — the input goes on", () => {
     const h = code("render/hold_wiring.ts");
     expect(h).toContain('st.hold = { second, first, mode: "HELD", pressActed: centreAt !== null, centreAt, centreNormal, centreHost };');
     expect(h.replace(/\s+/g, " ")).toContain('return "FIRST"; } h.first = null; st.hudDirty = true; return "FIRST";'); // ⛔ (2026-11-01) the approach ended first (`hover.test.ts`)
     // ⛔ (2026-10-12, the owner: *"Second touch tap on seated / placed part now sets the pink gizmo (same as first touch tap on seated / placed
-    // part)"*) — the ONE place the second touch moves the orbit centre: its TAP on a placed part, at its release
+    // part)"*) — ⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §4.8) deleted: the second touch moves the orbit centre nowhere; the FIRST touch's tap on a
+    // placed part still does (`pointer_wiring.ts`, `retargetGizmo`)
     expect(h).not.toMatch(/recomputeOrbitCentre/);
-    expect(h.split("retargetGizmo(").length - 1).toBe(1); // ⭐ (2026-10-16) the rig turned onto the gizmo's face (`orbit_rig.ts`)
-    expect(h.replace(/\s+/g, " ")).toContain("retargetGizmo(st, [h.centreAt[0], h.centreAt[1], h.centreAt[2]], h.centreNormal, h.centreHost ?? null);");
+    expect(h.split("retargetGizmo(").length - 1).toBe(0);
+    expect(code("render/pointer_wiring.ts").replace(/\s+/g, " ")).toContain("retargetGizmo(st, to, pc.normal, pc.host ?? null);");
     const p = code("render/pointer_wiring.ts");
     expect(p).toContain("const tapped = isTapRelease(routed.pressed.t, routed.pressed.x, routed.pressed.y, s.t, s.x, s.y, st.cfg.tapMaxDuration, mmToPx(st.cfg.doubleTapSlop));");
     expect(p.replace(/\s+/g, " ")).toContain('if (holdRelease(st, e.pointerId, tapped) === "SECOND" && !faceTapHere) { st.hudDirty = true; return; }'); // ⭐ (2026-10-28) a second finger's tap on the piece still picks its resting face
@@ -80,9 +82,10 @@ describe("⭐⭐⭐ prototype — the held second touch, wired", () => {
     expect(w).toMatch(/if \(st\.hold === null\) st\.orbitInertia\.release\(now\);\s*else st\.orbitInertia\.stop\(\);/);
   });
 
-  it("⭐⭐ the desktop (2026-10-11, *\"build with ALT and CTRL\"*): ALT or CTRL held is the second touch whenever a piece is orbited; the LEFT click while it is held names the pink face", () => {
+  it("⭐⭐ the desktop (2026-10-11, *\"build with ALT and CTRL\"*): ALT or CTRL held is the second touch whenever a piece is orbited — ⛔⛔ (2026-12-01, IN14 P8) no longer: the scene gives the adapter no predicate", () => {
     const flat = (t: string) => t.replace(/\s+/g, " ");
-    expect(code("render/scene.ts")).toContain("() => st.greenBox !== null && st.cfg.pieceTurnZone !== 1);"); // ⭐ (2026-11-25, IN14 §4.8) not with the piece zone
+    expect(code("render/scene.ts")).toContain("st.mouseLayer = attachMouseSecondTouch(st.canvas, st.scene);"); // ⭐ (P8, §4.8) ALT / CTRL never the held second touch
+    // ⚠ the adapter's key path stays inert without a predicate (`orbitSecond` undefined: no MOD_DOWN)
     const a = flat(code("render/mouse_adapter.ts"));
     expect(a).toContain('const modKey = (k: string) => k === "Alt" || k === "Control";');
     expect(a).toContain('if (modKey(e.key) && !e.repeat && !modDown && orbitSecond !== undefined && orbitSecond()) { modDown = true; apply({ type: "MOD_DOWN"');
@@ -135,19 +138,13 @@ describe("⭐⭐ prototype — a first touch held on a PLACED part is the held i
 });
 
 describe("⭐⭐ prototype — the second touch's TAP, the first held, ROLLS to the next axis (2026-10-11, *\"left click held + CTRL/ALT tap on empty or on the pink face (=first touch held + second touch tap on empty or on the pink face) rolls to the next axis\"*)", () => {
-  it("⭐ a tap, undecided, the first held, its press nothing else (⭐ 2026-10-12: a press on a placed part moves the centre) — and only then; ⭐⭐ (2026-10-13) aligned or not", () => {
-    expect(holdTapTapsYellow(true, "HELD", true, false)).toBe(true);
-    expect(holdTapTapsYellow(false, "HELD", true, false)).toBe(false); // a hold, not a tap
-    expect(holdTapTapsYellow(true, "APPROACH", true, false)).toBe(false); // the approach (a tap that wobbled into it is judged HELD: `holdTapMode`; ⛔ 2026-11-13 no zoom)
-    expect(holdTapTapsYellow(true, "HELD", false, false)).toBe(false); // the first touch not held
-    expect(holdTapTapsYellow(true, "HELD", true, true)).toBe(false); // its press acted (a placed part: the centre moved)
-  });
-  it("⭐⭐ wired at the second touch's release (2026-10-13, *\"the second touch's tap on empty space to do exactly what the first touch's tap does: align to the yellow quad, or roll if already aligned there\"*): the YELLOW quad tapped — `orientTapShown`, as the first touch's tap on empty space", () => {
+  it("⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §4.8) DELETED: the second touch's tap taps no yellow quad (`holdTapTapsYellow`, `orientTapShown`)", () => {
+    expect("holdTapTapsYellow" in holdGesture).toBe(false);
     const h = code("render/hold_wiring.ts").replace(/\s+/g, " ");
-    expect(h).toContain("if (st.cfg.pieceTurnZone !== 1 && holdTapTapsYellow(tapped, mode, h.first !== null, h.pressActed) && orientTapShown(st)) {"); // ⭐ (2026-11-25, IN14 §4.8) at 0 only
+    expect(h).not.toContain("holdTapTapsYellow(");
+    expect(h).not.toContain("orientTapShown(");
     expect(h).not.toContain("holdTapRolls");
     expect(code("render/pointer_wiring.ts")).not.toContain("over the orbited piece: never the tap roll"); // ⛔ (2026-10-12) the key's raycast removed
-    expect(code("render/hold_wiring.ts")).toContain("pressActed: centreAt !== null, centreAt,"); // ⭐ a tap on a placed part moves the centre, never rolls
   });
 });
 
@@ -164,11 +161,12 @@ describe("⛔⛔ the way in, the orbit round the piece and its dx roll COMMENTED
 });
 
 describe("⭐⭐ a first touch / left TAP on EMPTY space = a tap on the cube's pink face (2026-10-12, *\"a left click / first touch tap on empty is equivalent to a left click / first touch tap on the polyhedron pink face\"*)", () => {
-  it("⭐ wired at the release: not the orbited piece, no second touch held, not the key; the face shown tapped", () => {
+  it("⭐ wired at the release: not the orbited piece, no second touch held, not the key — ⛔⛔ (2026-12-01, IN14 P8) the piece zone's: a single tap nothing, a double tap the undo", () => {
     const p = code("render/pointer_wiring.ts").replace(/\s+/g, " ");
     expect(p).toContain("} else if (st.hold === null && e.pointerId !== MOUSE_SECOND_ID && tapped) {"); // ⭐ (2026-11-02) after the piece's own tap; a part is empty space now
-    expect(p).toContain("orientTapShown(st)");
-    expect(code("render/orient_cube.ts")).toContain("return tag >= 0 && orientCubeTap(st, tag);"); // ⭐ (2026-10-12) the pink direction, the window deleted
+    expect(p).toContain("if (!gizmoTapped) pieceZoneEmptyTap(st, routed.pressed, s.t);");
+    expect(p).not.toContain("orientTapShown(st)");
+    expect(code("render/orient_cube.ts")).not.toContain("orientCubeTap(");
   });
 });
 
@@ -183,6 +181,6 @@ describe("⛔⛔ a second-touch TAP that wobbled into the pinch is still a tap (
   it("⭐ wired at the second touch's release: a tapped approach undone, the tap judged in that mode (⛔ 2026-11-13 no zoom to undo)", () => {
     const h = code("render/hold_wiring.ts").replace(/\s+/g, " ");
     expect(h).toContain("const mode = holdTapMode(h.mode, tapped); // ⭐ (2026-10-28) a tapped approach undone; an approach's end starts its coast if (mode !== h.mode && h.mode === \"APPROACH\" && h.base) st.approach = h.base.approach;");
-    expect(h).toContain("holdTapTapsYellow(tapped, mode, h.first !== null,"); // ⭐ (2026-11-25, IN14 §4.8) behind `pieceTurnZone` 0
+    expect(h).not.toContain("holdTapTapsYellow("); // ⛔ (2026-12-01, IN14 P8) the mode judged undoes a tapped approach only
   });
 });

@@ -964,16 +964,7 @@ export function stuckGate(moveBlocked: boolean, inside: boolean, armed: boolean,
   return "RESET";
 }
 
-/**
- * ⭐ (2026-10-13, the sixth audit) THE RED QUAD'S CHECK, SCHEDULED: due when its key changed and `everyMs` passed — ⛔ no longer paused while the
- * piece moves more than 3 mm a frame (§11septies): pulling away from a part the square stayed red almost to the far ring — and given only what the
- * frame's solve left of the cap (`null`: not this frame).
- */
-export function quadCheckBudget(keyChanged: boolean, sinceMs: number, everyMs: number, cap: number, solveUsed: number): number | null {
-  if (!keyChanged || sinceMs < everyMs) return null;
-  const left = cap - solveUsed;
-  return left >= 2 ? left : null;
-}
+// ⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §10) the red quad's check's schedule (`quadCheckBudget`) deleted with the red quad's check
 
 /**
  * ⭐ (2026-10-13, the fifth audit) the relocation's search key: the piece's solved place, its TURN (⛔ dropped with the orbited pieces from the

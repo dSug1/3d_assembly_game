@@ -331,3 +331,54 @@ describe("⭐ the quads shown by a press held on the piece (§9.3)", () => {
     expect(zoneQuadsShare(1200, false, 1000, -Infinity, PRESS_SHOWS_QUADS_MS, FADE)).toBe(1);
   });
 });
+
+// ⭐⭐⭐ (2026-12-01, §10, P8 — his word: *"IN14: proceed with P8. 200ms OK."*) THE SWITCH REMOVED: the game has ONE path, the piece zone's (the switch's 1);
+// what only the switch at 0 ran is deleted (§4.8's list). RED against `ee37cbe2` (the config carried `pieceTurnZone`, the source named it, the menu listed it).
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseConfigOverrides } from "../src/input/config_override";
+
+describe("⭐ P8 — one path (§10)", () => {
+  const srcDir = fileURLToPath(new URL("../src", import.meta.url));
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((e) => {
+      const p = join(dir, e);
+      return statSync(p).isDirectory() ? walk(p) : p.endsWith(".ts") ? [p] : [];
+    });
+  const code = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
+  it("the config has no switch: not a key, not overridable from the URL", () => {
+    expect("pieceTurnZone" in DEFAULT_CONFIG).toBe(false);
+    expect(() => validateGestureConfig(DEFAULT_CONFIG)).not.toThrow();
+    const r = parseConfigOverrides(DEFAULT_CONFIG, "?pieceTurnZone=0");
+    expect(r.rejected).toEqual(["pieceTurnZone: not an overridable tunable"]);
+    expect("pieceTurnZone" in r.config).toBe(false);
+  });
+  it("no file under src/ names it", () => {
+    const files = walk(srcDir);
+    expect(files.length).toBeGreaterThan(100);
+    expect(files.filter((f) => readFileSync(f, "utf8").includes("pieceTurnZone"))).toEqual([]);
+  });
+  it("the menu no longer lists it", () => {
+    expect(code("render/tuning_menu.ts")).not.toContain('"pieceTurnZone"');
+  });
+  it("the zone's rules apply with no switch: a piece in hand round the assembly, not placed", () => {
+    const w = code("render/piece_turn_wiring.ts").replace(/\s+/g, " ");
+    expect(w).toContain("export function pieceTurnOn(st: SceneState): boolean { return st.greenBox !== null && assemblyOn(st) && !st.orbitPiecePlaced; }");
+    expect(w).toContain('export function pieceTurnWaits(st: SceneState): boolean { return st.pieceTurn.phase === "OUT"; }');
+    expect(w).toContain('export function pieceTurnFree(st: SceneState): boolean { return st.pieceTurn.phase === "TURNING"; }');
+  });
+  it("what only the switch at 0 ran is gone (§4.8's list); what the zone keeps stays (D-P14, the first finger's gizmo tap, the resting contour)", () => {
+    const all = walk(srcDir).map((f) => readFileSync(f, "utf8")).join("\n");
+    for (const name of ["function pieceTurnBlocker", "pieceTurnBlocker(st", "function quadTurnFrame", "st.quadTurnCheck", "st.quadCheckRan", "function fixedCarousel", "function carouselQuad",
+      'quad_carousel"', "st.orientCarousel", "st.orientShown", "function shownTag", "function shownDirection", "quadSliceMaxDeg", "function restingQuadPointer", "st.quadPress",
+      "function orientCubeTap", "function orientTapShown", "function holdTapTapsYellow", "function quadTapsAllowed", "function quadsShownFromM", "function quadSize",
+      "function quadSide", "quadGrowthLogK:", "cfg.quadGrowthLogK", "function quadCheckBudget", "function pieceDistanceRange"]) {
+      expect(all.includes(name), name).toBe(false);
+    }
+    expect(code("render/orient_cube.ts")).toContain("pieceStuckFrame(st);");
+    expect(code("render/pointer_wiring.ts")).toContain("retargetGizmo(st, to, pc.normal, pc.host ?? null);");
+    expect(code("render/green_box_wiring.ts")).toContain("const shown = restingContourShown(st.restingQuads?.shown === true, st.contactReady !== null);");
+    expect(code("render/model_bodies_wiring.ts")).toContain("st.approach = approachFor(st, own);");
+  });
+});

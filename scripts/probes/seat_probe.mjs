@@ -93,7 +93,7 @@ try {
   const mouse = (type, x, y, buttons) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
   const tap = async (x, y) => { await mouse("mouseMoved", x, y, 0); await mouse("mousePressed", x, y, 1); await step(3); await mouse("mouseReleased", x, y, 0); };
 
-  await ev(`Promise.all([import("/src/render/pointer_wiring.ts"), import("/src/render/orient_cube.ts")]).then(([a, b]) => { window.__PW = a; window.__OC = b; return 1; })`);
+  await ev(`import("/src/render/pointer_wiring.ts").then((a) => { window.__PW = a; return 1; })`);
   const diag = (pid) => ev(`(() => { const st = window.__st; const OM = window.__OM; const p = OM.worldPlacementOf(st.world, "${pid}"); const g = st.sceneSpec.final.bodies.find((b) => b.id === "${pid}"); const u = st.sceneSpec.unitM ?? 1;
     const d = p ? Math.hypot(p.position[0] - g.position[0] * u, p.position[1] - g.position[1] * u, p.position[2] - g.position[2] * u) : null;
     const ang = p ? 2 * Math.acos(Math.min(1, Math.abs(p.orientation[0]))) * 180 / Math.PI : null;
@@ -108,14 +108,11 @@ try {
     await tap(at[0], at[1]);
     await step(60);
     console.log(pid, "held:", JSON.stringify(await diag(pid)));
-    // its bottom at the goal (the body's frame: the world's at its goal) as the resting face; the top quad tapped; rolled toward its goal's yaw
+    // its bottom at the goal (the body's frame: the world's at its goal) as the resting face — the piece zone's face tap (onto the last selected quad, else the
+    // nearest direction); ⛔ (2026-12-01, IN14 P8) the top quad's tap (`orientCubeTap`, then repeated toward its goal's yaw) deleted with the tap on a quad
     const r = await ev(`(() => { const st = window.__st; const topo = st.topoOf.get("${pid}"); let best = null; for (const f of topo.faces) { if (best === null || f.normal[1] < best.n) best = { id: f.id, n: f.normal[1] }; }
       const ok = window.__PW.selectRestingFace(st, best.id); return { face: best, ok }; })()`);
     await step(30);
-    const tag = await ev(`window.__st.orientDirs.findIndex((d) => d.normal[1] > 0.999)`);
-    await ev(`window.__OC.orientCubeTap(window.__st, ${tag})`);
-    await step(30);
-    for (let k = 0; k < 6 && (await diag(pid)).angDeg > 3; k++) { await ev(`window.__OC.orientCubeTap(window.__st, ${tag})`); await step(30); }
     console.log(pid, "turned:", JSON.stringify(r), JSON.stringify(await diag(pid)));
     await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "a", code: "KeyA", windowsVirtualKeyCode: 65, nativeVirtualKeyCode: 65 });
     for (let leg = 0; leg < 10; leg++) {

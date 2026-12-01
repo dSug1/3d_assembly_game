@@ -54,8 +54,10 @@ describe("⭐⭐ prototype — a tap on the orbited piece sets its resting face"
     expect(p).not.toMatch(/const first = st\.router\.all\(\)\.length === 0/);
     // ⭐ (2026-10-11) through ONE helper — the tap's release and the desktop key's press over the piece
     expect(p).toMatch(/if \(action === "FACE" && selectRestingFace\(st, ft\.faceId\)\) \{/);
-    expect(p.indexOf("selectRestingFace(st, ft.faceId)")).toBeLessThan(p.indexOf("orientTapShown(st);")); // ⛔ (2026-11-02) the mode toggle's tap deleted (`d8134eb`)
-    expect(p).toMatch(/if \(!\(restOnTappedFace\(st, faceId\) && alignRestingFace\(st, performance\.now\(\), carry\)\)\) return false;\s*st\.episodes\.touch\(--st\.episodeSeq, true, true\);/);
+    expect(p.indexOf("selectRestingFace(st, ft.faceId)")).toBeLessThan(p.indexOf("pieceZoneEmptyTap(st, routed.pressed, s.t);")); // ⛔ (2026-11-02) the mode toggle's tap deleted (`d8134eb`); ⛔ (2026-12-01, IN14 P8) the empty tap the piece zone's
+    // ⭐⭐⭐ (2026-12-01, IN14 P8) through the piece zone's face tap (`pieceZoneFaceTap`, §4.6): the face set, then aligned with the rolls carried; one episode
+    expect(p).toContain("return pieceZoneFaceTap(st, faceId);");
+    expect(code("render/piece_turn_wiring.ts")).toMatch(/if \(!restOnTappedFace\(st, faceId\)\) \{[\s\S]{0,700}?if \(!alignRestingFace\(st, now, carry\)\) \{/);
     const w = code("render/green_box_wiring.ts");
     const fn = w.slice(w.indexOf("export function restOnTappedFace"), w.indexOf("export function restTargetKey"));
     expect(fn).toMatch(/if \(p\.restingFace !== null && p\.restingFace\.faces\.includes\(idx\)\) return true;/);

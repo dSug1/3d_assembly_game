@@ -230,7 +230,7 @@ describe("⭐⭐⭐ F5 — A FRAME NEVER SPENDS MORE THAN THE OWNER'S 24 (⛔ 25
     expect(g).toContain("if (n >= left) throw OUT_OF_FRAME;");
     expect(g).toContain('const v = turn === null ? "a part" : pieceTurnVerdict(st, turn, left - n); if (v === "PENDING") throw OUT_OF_FRAME;');
     const o = readFileSync(new URL("../src/render/orient_cube.ts", import.meta.url), "utf8").replace(/\s+/g, " ");
-    expect(o).toContain("QUAD_CHECK_MS, st.cfg.pieceSolverQueries, st.pieceQueries);");
+    expect(o).not.toContain("quadCheckBudget("); // ⛔ (2026-12-01, IN14 P8) the red quad's check (its share of the frame) deleted: the stuck check's alone
   });
 });
 

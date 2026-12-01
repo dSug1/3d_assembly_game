@@ -293,11 +293,11 @@ describe("⭐⭐⭐ the rig's turn wired (2026-10-16)", () => {
     expect(code("input/camera_frame.ts")).toContain("return rigFrameBetween(cfg, from, to, s, cam, off);"); // the curve's own frame (⛔ 2026-10-19: no hold)
     expect(c).toContain("st.rigFrom = rigNow(st);"); // the turn as it stands — never a jump (⛔ 2026-10-19: its faces for the hold, `rigEnds`, deleted with the hold) // the turn as it stands — never a jump
   });
-  it("⭐⭐ the gizmo's move sets the new turn from the face's normal at the camera's yaw (both taps: the first touch's, the second's)", () => {
+  it("⭐⭐ the gizmo's move sets the new turn from the face's normal at the camera's yaw (the first touch's tap — ⛔ 2026-12-01, IN14 P8: the second's deleted)", () => {
     const p = code("render/pointer_wiring.ts");
     expect(p).toContain("retargetGizmo(st, to, pc.normal, pc.host ?? null);"); // ⭐ (2026-10-19) with its host part (the quads)
     const h = code("render/hold_wiring.ts");
-    expect(h).toContain("retargetGizmo(st, [h.centreAt[0], h.centreAt[1], h.centreAt[2]], h.centreNormal, h.centreHost ?? null);");
+    expect(h).not.toContain("retargetGizmo(");
     const c = code("render/camera_rig.ts");
     expect(c).toContain("st.rigTo = rigTurnFor(st.cfg, yaw, st.orbit.elevation, snapToGravity(normal), [cam.x - to[0], 0, cam.z - to[2]], st.rigFrom);");
   });

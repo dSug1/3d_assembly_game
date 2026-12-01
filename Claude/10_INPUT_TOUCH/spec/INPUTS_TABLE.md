@@ -20,7 +20,7 @@ pinch, the wheel, the boot zoom); around the assembly **the PINCH is the APPROAC
 ⭐⭐⭐ **2026-11-14 (`1.0.143from1.0.142-Pick-up-of-parts`) — THE PICK-UP FLOW, a scene's `.glb` parts (`Scene_2`)** →
 [`../../20_GAME_RULES/spec/PICK_AND_PLACE.md`](../../20_GAME_RULES/spec/PICK_AND_PLACE.md): the rows marked *(`.glb` parts)* below; ⛔ no device look yet.
 
-## 0. ⭐⭐⭐ 2026-11-25 (`IN14`, `1.0.159-Orbit_of_piece`): THE PIECE ZONE — under `pieceTurnZone` 1 (0 = the rows below as they were)
+## 0. ⭐⭐⭐ 2026-11-25 (`IN14`, `1.0.159-Orbit_of_piece`): THE PIECE ZONE — the one path since 2026-12-01 (`PIECE_TURN.md` §10: the switch `pieceTurnZone` deleted)
 
 → [`PIECE_TURN.md`](PIECE_TURN.md) §4.8 (the map), §4 (each input), §8 (as built: gated headless 2026-11-25 night). ⛔ No device look yet.
 
@@ -36,8 +36,8 @@ pinch, the wheel, the boot zoom); around the assembly **the PINCH is the APPROAC
 | both | a double tap / double click on empty space (the floor, a loose part) | the undo: the last turn, face or roll (one episode) |
 | both | close in, any turn | the piece steps back along its approach line until it can turn, turns, steps back in |
 
-⛔ **Inert at 1**: rows 37 – 44 (the second touch's way in, the second finger's taps, the quads' taps, the tap on empty space), 66 – 70, 72, 75 – 76 (ALT /
-CTRL), the quads shown by the distance, Scene_2's pick kept beyond the quads' distance.
+⛔ **DELETED 2026-12-01 (P8)** — inert since 2026-11-25, their code gone: rows 37 – 44 (the second touch's way in, the second finger's taps, the quads' taps,
+the tap on empty space), 66 – 70, 72, 75 – 76 (ALT / CTRL), the quads shown by the distance, Scene_2's pick kept beyond the quads' distance.
 
 ## 1. Tablet (touch)
 

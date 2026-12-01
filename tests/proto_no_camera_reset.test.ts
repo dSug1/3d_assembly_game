@@ -16,10 +16,10 @@ describe("⛔ prototype — no camera reset on a double tap", () => {
       expect(s, f).not.toMatch(/new CameraResetAnimation\(/);
     }
   });
-  it("⛔ (2026-11-02, `d8134eb`) the mode toggle deleted with the parts' translation and rotation — a tap on empty space taps the cube's face shown", () => {
+  it("⛔ (2026-11-02, `d8134eb`) the mode toggle deleted with the parts' translation and rotation — a tap on empty space is the piece zone's (⛔ 2026-12-01, IN14 P8: no longer the cube's face shown)", () => {
     const p = code("render/pointer_wiring.ts");
     expect(p).not.toMatch(/noteTap\(|tapTogglesMode\(/);
-    expect(p).toContain("orientTapShown(st);");
+    expect(p).toContain("pieceZoneEmptyTap(st, routed.pressed, s.t);");
   });
 
 });

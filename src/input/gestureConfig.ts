@@ -387,11 +387,6 @@ export interface GestureConfig {
   /** ⭐⭐ (2026-10-18, the owner) THE TOP ROLL's band: over a crossing (a horizontal face) the half-round turns only while the view is within this
    * many degrees of straight above (below) — elsewhere the camera stays upright in the curve's vertical plane (°, 2–60). */
   topRollBandDeg: number;
-  /** ⭐⭐ (2026-10-19, the owner) the YELLOW QUAD by yaw: each quad's slice of a lap at most this (°) — the lap a whole multiple of the quads (anchored). */
-  quadSliceMaxDeg: number;
-  /** ⭐⭐⭐ (2026-11-25, `IN14`, `PIECE_TURN.md`) THE PIECE ZONE: 1 — a drag started on the held piece turns it, the step back, the roll, the face tap
-   * onto the last quad, the double-tap undo; 0 — the inputs as on LIVE `fe917b8` (the quads by the distance, the taps on empty space and on the quads). */
-  pieceTurnZone: number;
   /** ⭐ (IN14 §4.1) the zone's margin round the piece's sphere on the glass (mm). */
   pieceZoneMarginMm: number;
   /** ⭐ (IN14 §4.1) the zone's smallest radius on the glass (mm) — a finger's target. */
@@ -566,9 +561,6 @@ export interface GestureConfig {
   pinkGizmoVisible: number;
   /** ⭐⭐ (2026-10-15, the owner: *"make a slider for non-yellow quad highlight transparency (edges and fill)"*) the non-yellow quads' edge opacity (0 … 1); their fill a quarter of it (`QUAD_UNLIT_FILL_SHARE`). */
   quadUnlitAlpha: number;
-  /** ⭐ Prototype (2026-10-12, §25): the resting-face quads' growth with the gizmo's distance — a LOGARITHM, ln(1 + k·t) / ln(1 + k), this its
-   * steepness k (`quadSize`; it was a power, 3). */
-  quadGrowthLogK: number;
   /** ⭐ Prototype (2026-10-12): the ORBITED PIECE's farthest distance from the orbit centre (m) — the rings beyond it are cut (`clampPieceRadiusM`). */
   pieceRadiusMaxM: number;
   /** ⭐ Prototype: the camera's pitch offset from its orbit position, degrees (+ = above). */
@@ -950,8 +942,6 @@ export const DEFAULT_CONFIG: GestureConfig = {
   // ⭐ prototype, the owner 2026-10-08: the WAY IN (`PieceEntry`) — ONE value for the camera's move to the piece orbit's pose and its view
   // from the gizmo to the piece, the fingers keeping the centre orbit meanwhile; it replaced a 60 mm fade and a 10 mm slerp
   topRollBandDeg: 20, // ⭐ the owner, 2026-10-17/18
-  quadSliceMaxDeg: 30, // ⭐ (2026-10-20, *"Same quad switch speed as current"*) 3 or 4 quads → 12 slices of 30°, as 6 quads at 40° (2026-10-19)
-  pieceTurnZone: 1, // ⭐⭐⭐ (2026-11-25, IN14 — his *"proceed as you recommended"*; D-P1) 0 = LIVE fe917b8's inputs
   pieceZoneMarginMm: 5, // ⭐ (IN14 D-P2)
   pieceZoneMinMm: 9, // ⭐ (IN14 D-P2) a pick's finger target (`HIT_MM`)
   pieceZoneCapShare: 0.33, // ⭐ (IN14 D-P2) a third of the short side
@@ -1026,9 +1016,6 @@ export const DEFAULT_CONFIG: GestureConfig = {
   pinkGizmoVisible: 1,
   // ⭐ the owner's 0.13 (2026-10-15, *"Set non-yellow quad opacity to 0.130"*; was 0.1) — the edges; the fill a quarter (0.0325)
   quadUnlitAlpha: 0.13,
-  // ⭐ prototype, the owner 2026-10-12: *"change the power 1.5 of the quads scaling to 3, maintain the 1.4 max scale"* → *"create a slider for
-  // the power of the scaling distance"* → *"instead of power 3 for the quad scale, use a logarythm curve so that the quads and resting face grow faster when they are small"* — the log curve's steepness
-  quadGrowthLogK: 9,
   // ⭐ prototype, the owner 2026-10-12: *"modify the 1st and 4th ring so that the piece can go up to 6 m away from the yellow gizmo"* — it rode
   // the camera's maximum (`cameraRadiusMaxM`, 3 m) → 5 m, then *"revert to the 6m max distance geometry as it was in previous commit: this geometry allows each quad to become yellow during orbit at maximum distance"*
   pieceRadiusMaxM: 6,
@@ -1152,8 +1139,6 @@ export function validateGestureConfig(cfg: GestureConfig): void {
     );
   }
   if (!(cfg.topRollBandDeg >= 2 && cfg.topRollBandDeg <= 60)) throw new Error(`topRollBandDeg (${cfg.topRollBandDeg}) must be in [2, 60]°.`);
-  if (!(cfg.quadSliceMaxDeg >= 10 && cfg.quadSliceMaxDeg <= 180)) throw new Error(`quadSliceMaxDeg (${cfg.quadSliceMaxDeg}) must be in [10, 180]°.`);
-  if (cfg.pieceTurnZone !== 0 && cfg.pieceTurnZone !== 1) throw new Error(`pieceTurnZone (${cfg.pieceTurnZone}) must be 0 or 1.`);
   if (!(cfg.pieceZoneMarginMm >= 0 && cfg.pieceZoneMarginMm <= 30)) throw new Error(`pieceZoneMarginMm (${cfg.pieceZoneMarginMm}) must be in [0, 30] mm.`);
   if (!(cfg.pieceZoneMinMm >= 4 && cfg.pieceZoneMinMm <= 30)) throw new Error(`pieceZoneMinMm (${cfg.pieceZoneMinMm}) must be in [4, 30] mm.`);
   if (!(cfg.pieceZoneCapShare >= 0.1 && cfg.pieceZoneCapShare <= 0.5)) throw new Error(`pieceZoneCapShare (${cfg.pieceZoneCapShare}) must be in [0.1, 0.5].`);

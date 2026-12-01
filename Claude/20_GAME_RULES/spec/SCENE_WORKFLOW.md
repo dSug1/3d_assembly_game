@@ -600,6 +600,9 @@ the generator's test: it proves that what was generated obeys the rules (§10), 
 ### 11.3 The other loops — OWED, each its own work (his words: *"we will need to work on other loops to automatize the other checks as well"*)
 
 * **The scene's construction** (W1 → W5): the plan → the level data → the reach (C1) and the plan's rules on the data (§2.3) → stop on a FAIL.
+* ⭐ (2026-12-01, `GM14`, QUEUED) **The level DERIVED from an assembled model**: the object modelled whole, its joints tagged; a script finds the
+  seat pairs and an order by disassembly (§8's geometry, searched), applies the rules (§10), scatters the parts, writes the scene file, runs the
+  one command → [`GM14.md`](../../00_CORE/queue_notes/GM14.md). To be done during the game pipeline build; ⚠ how it reads §0 is his word.
 * **The landing** (B3, B5, B4's second half): the game's L2 run on the provisional `.glb` per stage and per held piece (one implementation —
   `../../40_RENDER_SCENE/spec/ORBIT_SURFACE.md` §7bis.3) → `<scene>_landing.json` → painted; failed where a face a later step needs is not landable.
 * **The headless proof** (W6): the probes walking every step, run by the loop rather than by hand.
