@@ -453,6 +453,11 @@ try {
     check("s2: no introduction (no boot animation)", !/boot animation/.test(boot.anim), JSON.stringify(boot));
     check("s2: E02 held from boot (no tap)", held === "E02", `held ${held}; ${JSON.stringify(await S())}`);
     check("s2: the boot hold charged no episode", boot.episodes === 0, JSON.stringify(boot));
+    // ⭐ (2026-12-01, GM13 G1 — SCENE_2_REWORK.md §4.2 D-G1) THE PLINTH IS A PLACE in the game: the anchor a body NOT frozen (`makeModelBodies`), committed
+    // at its goal from boot — the face map is built from it (its key names it), the gizmo on it; only the Floor (a scene body) frozen
+    const place = await arr(`(() => { const st = window.__st; const o = st.world.objects.get("E01"); const fl = [...st.world.objects].filter(([, b]) => b.frozen === true).map(([id]) => id);
+      const m = st.asmWorldMap; return { frozen: o?.frozen ?? null, committed: st.goalCommit.has("E01"), key: m ? m.key.split("#")[0] : null, facets: m ? m.map.facets.length : 0, frozenIds: fl }; })()`);
+    check("s2: the plinth is a place — E01 not frozen, committed, in the face map (D-G1)", place.frozen !== true && place.committed && /E01/.test(String(place.key)) && place.facets > 0 && !place.frozenIds.includes("E01"), JSON.stringify(place));
     if (held === "E02") {
       const c = await centrePx();
       const q0 = await arr("window.__z.q()");

@@ -1,6 +1,6 @@
 # `Scene_2` — THE REWORK (queue row `GM13`): its parts redrawn by the rules, and the decisions that come with it — THE PLAN, for a new worktree
 
-> **STATUS** · ⏳ **PLANNED 2026-11-25, NOTHING BUILT** — written on his word *"Capture the GM13 works in md files for later implementation in a new
+> **STATUS** · ⏳ **G0b BUILT 2026-12-01; G1 – G5 BUILDING 2026-12-01 night, my defaults (§4.2) — his review owed** · first **PLANNED 2026-11-25** — written on his word *"Capture the GM13 works in md files for later implementation in a new
 > worktree"*, when the orbit's surface work closed its `Scene_1` phase (`RND7`, LIVE `8204f25`). Its dossier: [`GM13.md`](../../00_CORE/queue_notes/GM13.md).
 > **OWNS** · what must change in `Scene_2` (the file, the build script, the few game rules tied to it) so it plays with the orbit on charts and the
 > surface (P2), in the order to do it, with its gates. **READ IF** · you start `GM13`.
@@ -105,6 +105,36 @@ its first-in-line pointer observer — the tap on the held part, the double tap 
   defaults against the branch's start: `Scene_1`, `Scene_0`, `Scene_0bis` — 2 794 frames each, EVERY frame identical; `zone_batch.sh` all pass on
   `Scene_1` and on `Scene_2` (bodies E01 + E02 alone, no introduction, E02 held from boot, 0 episodes, the zone's drag turns it and snaps it, never
   into a part). ⏳ His look on the device (not deployed — his word). Next: G0's baseline (`check_scene.ts` on today's `.glb`), then G1.
+
+### 4.2 G1 — the study, DECIDED BY DEFAULT (2026-12-01 night, his word *"go ahead and build all the G's. I will go to bed and test tomorrow morning. update the md files, deploy."*)
+
+No question asked (he is asleep): each decision below is MY DEFAULT, built tonight, ⏳ **for his review** — each one says what the build does and
+what to change if he decides otherwise. ⭐ The scope is the scene as G0b left it: **E01 + E02** (the slice); the parts outside it keep §2's findings
+until they come back. The four-part method, short:
+
+* **The rules** — the proxy and collision rules as decided (`PROXY_AND_COLLISION_RULES.md` §7.3, §8: ρ 3.5, w 10, the flush 0.25, τ / τc 1.5, the
+  hexagon, the caps, one face a node, the share ¼); the floor is not a part; `Scene_1` does not move.
+* **The obstacles and the fallbacks** — the one command reads the WHOLE file (17 parts: it can never pass while 15 lie outside the scene) → it reads
+  the scene's slice, as the game does (D-G7); a rounded corner cannot be BOTH ≤ τc from its pieces and on a w-wide, ≥ 30°-apart facet set unless the
+  facets straddle the arc (D-G10); the build with its contact bake is slow → an iteration export without the bake (D-G9).
+* **The design from prior art** — the voxel checks already built (S6) are the oracle; the proxies are generated in `build_engine.py` from the SAME
+  simplified outline as the pieces (R6), each face its own node (R7); a flush cap per mouth (R1b) — the mould-visibility rule of the checks.
+* **The audit** — each packet's gate is the one command on the slice (`check_scene.ts`, exit 0), then the game's gates (verify, the replay bit for
+  bit, the zone probe).
+
+| # | his decision (§3) | MY DEFAULT, built | if he decides otherwise |
+|---|---|---|---|
+| D-G1 | 1 — the frozen plinth | ⭐ **Found in the game** (the zone probe's new `s2` check, 2026-12-01): the plinth is NOT frozen in the game — the model's parts become bodies without `frozen` (`makeModelBodies`), the anchor committed at its goal from boot: the face map IS built from it (6 facets), the held piece collides with it; only the Floor (a scene body) is frozen. The skip lived in the OFFLINE checks only (B5's reason `frozen`, B3's game face map): they now follow the game — an anchor's faces are places (option (b) as the game already reads it). The catalogue's `frozen` keeps its one meaning: the ANCHOR (pre-placed, never picked, the slice's anchor) | (a) — a frozen part read by a flag of its own: a rule in the checks, nothing in the game |
+| D-G2 | 2 — the ways in that start at no place | E02's one way in (onto the plinth's top) starts at a place by D-G1. The other nine (E06, the pistons, the heads) are outside the slice: deferred with their parts; C5 stays PROPOSED | — |
+| D-G3 | 3 — the plunge | no part of the slice plunges (E02's ghost serves E03, outside it): deferred with E03 | — |
+| D-G4 | 4 — sealed and buried faces | no case in the slice: deferred | — |
+| D-G5 | 5 — P2 on `Scene_2` | built (G5): the readout reads a model part's COLLISION PIECES, each its own convex body (no longer its whole mesh hulled — the reason `READOUT_SCENE` was `Scene_1` alone), the held part its pieces; behind a switch `landingScene2` — **1 by default** (his test tomorrow plays it), **0 = LIVE** (`Scene_2` without P2); `Scene_1` untouched, bit for bit; the cost per stage read (C2: stage 2, E02's 15 pieces over the plinth's) | 0 by default |
+| D-G6 | 6 — C1 – C5, the brief | unchanged: PROPOSED; B4's *"no direction starts at a place"* stays information | his word on the brief |
+| D-G7 | (G2, G4) the one command on a slice | `check_scene.ts` reads `PARTS` (a comma list) and hands it to each check, each reading the catalogue through `catalogSlice` (the game's own) — the checks read what the game reads. The slice's ONE home: `src/content/scene2_parts.json`, read by `scene_2.ts` and by `build_engine.py` | — |
+| D-G8 | (G2) the build calls the gate | step 10, after its export: `scene_gate.run_gate(GLB, parts=…)`, the build EXITS on anything but 0; the control: the gate on today's `.glb` with the slice → exit 1 | — |
+| D-G9 | (G3) the iteration file | `--glb <path>` exports the steps built so far to that path, no contact bake (an iteration's file, never the scene's) | — |
+| D-G10 | (G3) the plinth E01 | one outline for the pieces and the proxy (R6): its rounded corners as facets STRADDLING the arc (each within τc of it both ways); the pieces convex, ≤ 24 vertices (a cross of two boxes and four corner wedges); the proxy CLOSED: the top complete on the pieces' top (B1h), the sides, the corner facets, the bottom (the floor's contact is a face like any other: R1 reads the part alone); each face its own node | — |
+| D-G11 | (G3) the lower case E02 | its proxy one node a face (R7): the bottom (its resting candidate — decision 5), the four sides, the end faces bridged flush over the saddles' notches (caps), the rim; the three rooms CAPPED flush at the split (`…_cap…`, R1b — the ghost for E03 kept); its pieces within τc of the render (the bevels) | — |
 
 ## 5. The rules that bind `GM13`
 
