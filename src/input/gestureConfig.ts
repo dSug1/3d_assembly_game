@@ -553,6 +553,10 @@ export interface GestureConfig {
    *  sum built ahead, rebuilt at every frame of a turn — LIVE `19c7f88` frame for frame); 1 the cast (`core/landing_cast.ts`: nothing built per pair, the
    *  near pairs cast by GJK at query time — the same answers, the sums NEVER built). `Scene_1` only, as P2 */
   landingEngine: number;
+  /** ⭐⭐⭐ (2026-12-01, GM13 G5 — `SCENE_2_REWORK.md` §4.2 D-G5, his word *"go ahead and build all the G's"*) P2 ON `Scene_2`: 1 the landing map
+   *  (the readout, the drive) on `Scene_2` too — its parts read as their COLLISION PIECES, each a convex body (placed and held: `render/landing_readout.ts`
+   *  `p2Scene`, `heldBodies`); 0 = `Scene_1` alone, as LIVE `393f27d`. `Scene_1` never reads it */
+  landingScene2: number;
   orbitTurnCapDegMm: number;
   /** ⭐⭐ (2026-10-19) …and on any other curve (a vertical face, no face): the view between rings 2 and 3 slowed to this (°/mm). */
   orbitTurnCapVerticalDegMm: number;
@@ -1007,6 +1011,7 @@ export const DEFAULT_CONFIG: GestureConfig = {
   mouthHoldDomain: 2, // ⭐⭐⭐ (2026-11-23, S3 — `ORBIT_SURFACE_MOUTH_HOLD.md` §6, D3) H1 + H2 by default; 0 = `3b7a479`'s hold
   landingDrives: 2, // ⭐⭐⭐ (2026-11-23, S4 — `ORBIT_SURFACE_DRIVE.md` §3.7, D6) the support and the gizmo on P2 by default; 0 = as deployed (`e80a7b0`)
   surfaceL1: 1, // ⭐⭐⭐⭐ (2026-11-25, his look under the cube: no difference at 0 and 1 — *"do what's best for game playability"*: the default 1, the lids, as the rule asks) ⭐⭐⭐ (2026-11-24, S11 — `ORBIT_SURFACE_L1.md` §10) 0 = no fillers (LIVE `19c7f88` – `870078b`); 1 = the fillers in the face map
+  landingScene2: 1, // ⭐⭐⭐ (2026-12-01, GM13 G5 D-G5 — the owner asleep, my default for his test: 1; 0 = Scene_2 without P2, as LIVE 393f27d)
   landingEngine: 1, // ⭐⭐⭐⭐ (2026-11-25, his look: no difference on the iPhone, 59 fps at 0 and 1 — *"do what is best for game playability"*: the default 1, the cast) ⭐⭐⭐ (2026-11-24, S14 — `ORBIT_SURFACE_LANDING_CAST.md` §6) 0 = the sums (LIVE `19c7f88` – `870078b`); 1 = the cast
   landingReadout: 1, // ⭐⭐⭐ (2026-11-22, S2 — his word *"proceed"* on `ORBIT_SURFACE_READOUT.md` §10: default 1 on this branch, his look needs it) 0 = `3b7a479`: no readout
   orbitTurnCapDegMm: 12.5, // ⭐ (2026-10-19, the owner: *"set the turn governor horizontal face to 12.5"*; first 40) the horizontal face's turn over the top (96°/mm at the shipped gains, view and roll) capped
@@ -1200,6 +1205,7 @@ export function validateGestureConfig(cfg: GestureConfig): void {
   if (cfg.landingDrives !== 0 && cfg.landingDrives !== 1 && cfg.landingDrives !== 2) throw new Error(`landingDrives (${cfg.landingDrives}) must be 0, 1 or 2.`);
   if (cfg.surfaceL1 !== 0 && cfg.surfaceL1 !== 1) throw new Error(`surfaceL1 (${cfg.surfaceL1}) must be 0 or 1.`);
   if (cfg.landingEngine !== 0 && cfg.landingEngine !== 1) throw new Error(`landingEngine (${cfg.landingEngine}) must be 0 or 1.`);
+  if (cfg.landingScene2 !== 0 && cfg.landingScene2 !== 1) throw new Error(`landingScene2 (${cfg.landingScene2}) must be 0 or 1.`);
   if (!(cfg.gizmoEdgeMarginMm >= 0 && cfg.gizmoEdgeMarginMm <= 20)) throw new Error(`gizmoEdgeMarginMm (${cfg.gizmoEdgeMarginMm}) must be in [0, 20] mm.`);
   if (!(cfg.orbitTurnCapDegMm >= 5 && cfg.orbitTurnCapDegMm <= 300)) throw new Error(`orbitTurnCapDegMm (${cfg.orbitTurnCapDegMm}) must be in [5, 300]°/mm.`);
   if (!(cfg.orbitTurnCapVerticalDegMm >= 5 && cfg.orbitTurnCapVerticalDegMm <= 300)) throw new Error(`orbitTurnCapVerticalDegMm (${cfg.orbitTurnCapVerticalDegMm}) must be in [5, 300]°/mm.`);

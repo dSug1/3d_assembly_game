@@ -21,7 +21,9 @@ export const B6_SHARE_MARGIN = 0.05;
 type Tri = readonly [Vec3, Vec3, Vec3];
 
 /** ⭐ B5's reasons, in the order they are read (§15 item 7): the first that holds names the face */
-export type FaceReason = "capped" | "frozen" | "below the share" | "under an overhang" | "closed for the piece";
+// ⭐ (2026-12-01, GM13 G5 — `SCENE_2_REWORK.md` §4.2 D-G1) no reason "frozen": the game reads an ANCHOR's faces as places (a model's parts carry no
+// `frozen` in the game — `makeModelBodies`; the face map is built from the plinth, the zone probe's `s2`) — ⛔ the ledger's row 6 misread the game
+export type FaceReason = "capped" | "below the share" | "under an overhang" | "closed for the piece";
 /** one exposed face of a placed part at a stage: its node, its outward normal and level (n·p, mm) in the scene frame, its exposed triangles and area */
 export interface StageFace {
   readonly part: string;
@@ -176,7 +178,8 @@ export function restingFaceOf(part: PartSolids): { readonly node: string; readon
  * ⭐⭐⭐ B3 + B5 — per stage (B2's walk, `exposedPerStage`'s visitor), the held piece (the next part of B2's order: the frozen first, then the plan's)
  * against each exposed face: its RESTING face turned onto −n (the least turn), then 0° and 90° about n; P2 read from outside over each sample, the
  * piece's CONTACT = P2's depth less its reach (`heldReach`); LANDABLE where the contact lies within the fit (`B1_FIT_MM`) of the face's plane at some
- * sample for either turn. B5's reason: capped → frozen → below the share → (landable: a PLACE) → under an overhang → closed for the piece.
+ * sample for either turn. B5's reason: capped → below the share → (landable: a PLACE) → under an overhang → closed for the piece (⭐ GM13 D-G1: an
+ * anchor's faces places like any placed part's — the game's reading).
  * `parts`: `readPartSolids`, in the plan's order; `goals`: each part's goal in the scene frame (mm); `frozen`: the parts placed from the start.
  */
 export function landingPerStage(parts: readonly PartSolids[], goals: ReadonlyMap<string, Placement>, frozen: ReadonlySet<string>, opts: LandingStageOpts = {}): B3Stage[] {
@@ -279,8 +282,8 @@ export function landingPerStage(parts: readonly PartSolids[], goals: ReadonlyMap
         if (landable) break;
       }
       const capped = caps.length > 0 && samples.length > 0 && samples.every((p) => caps.some((t) => hitsAhead(p, f.n, t)));
-      const reason: FaceReason | null = capped ? "capped" : frozen.has(f.part) ? "frozen" : kept !== undefined && kept[fi] !== true ? "below the share" : landable ? null : allOther ? "under an overhang" : "closed for the piece";
-      // ⭐ B6 reads the faces that are places or would be (a capped, frozen or below-the-share face is no place by design — never read: S9's cost)
+      const reason: FaceReason | null = capped ? "capped" : kept !== undefined && kept[fi] !== true ? "below the share" : landable ? null : allOther ? "under an overhang" : "closed for the piece";
+      // ⭐ B6 reads the faces that are places or would be (a capped or below-the-share face is no place by design — never read: S9's cost)
       const read6 = delta > 0 && (reason === null || reason === "under an overhang" || reason === "closed for the piece");
       const threshold = !read6 ? null : landable ? (landsOn(f, samples, 1) ? null : "fits by less than the margin") : landsOn(f, samples, -1) ? "held out by less than the margin" : null;
       return { part: f.part, node: f.node, n: f.n, levelMm: f.levelMm, areaMm2: f.areaMm2, samples: samples.length, landable, turn, below, threshold, reason };

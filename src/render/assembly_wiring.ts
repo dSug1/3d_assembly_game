@@ -49,7 +49,7 @@ import { approachLag } from "../input/assembly_orbit"; // ⭐⭐⭐ (2026-11-25,
 import { carriedHold, lawHalfTurn } from "../input/upright";
 import { dirGap, easedDir, easeRest, poleYawKept, seamOutPaced, seamOutShare, seamOutStep, seamOutTarget, seamTurnPace, seamTurnStep, seamWholeRad, tiltLeavesNow, turnHoldsGizmo } from "../input/seam_turn";
 import { bandedFacet } from "../input/face_band";
-import { landingReadoutFrame, type ReadoutSource, mouthP2 } from "./landing_readout";
+import { landingReadoutFrame, PIECES_SCENE, type ReadoutSource, mouthP2 } from "./landing_readout";
 import { driveGizmoLanding, driveKey, driveStamp, driveSupport, landingDriveFrame } from "./landing_drive";
 import { driveLevel } from "../core/landing_map";
 import { contourFaceAt, crossingEvent, entryBlendHeading, entryDepth, entryEdgeOf, exitHoldSign, headingStep, pictureOffset, transportUp, viewLevelTurned, exitTurnRad, faceOwnUp, freeEdges, freeEntryHeading, freeHeadingAngle, isFreeFace } from "../input/free_face";
@@ -1062,13 +1062,39 @@ function placedKey(st: SceneState): { readonly key: string; readonly meshes: rea
 }
 
 /**
+ * ⭐⭐⭐ (2026-12-01, GM13 G5 — `SCENE_2_REWORK.md` §4.2 D-G5) THE PLACED PARTS AS THEIR COLLISION PIECES, for P2 on `Scene_2`: each placed part's convex
+ * pieces (`st.world`'s `pieces`, the file's `UCX_`) at its MODEL placement — one body a piece, its part's id beside it; cached per placed set
+ * (`placedKey`). ⛔ Never the part's whole mesh hulled (`placedParts`: a hollow's hull would fill it).
+ */
+let PLACED_PIECES: { readonly key: string; readonly parts: Vec3[][]; readonly ids: string[] } | null = null;
+function placedPieces(st: SceneState): { readonly key: string; readonly parts: readonly (readonly Vec3[])[]; readonly ids: readonly string[] } {
+  const { key, meshes } = placedKey(st);
+  const k = `${key}#pieces`;
+  if (PLACED_PIECES !== null && PLACED_PIECES.key === k) return PLACED_PIECES;
+  const parts: Vec3[][] = [];
+  const ids: string[] = [];
+  for (const m of meshes) {
+    const id = st.idOf.get(m) ?? m.name;
+    const o = st.world.objects.get(id);
+    const at = worldPlacementOf(st.world, id);
+    if (o?.pieces === undefined || at === null) continue;
+    for (const pc of o.pieces) {
+      parts.push(pc.points.map((p) => { const r = qRotate(at.orientation, p); return [r[0] + at.position[0], r[1] + at.position[1], r[2] + at.position[2]] as Vec3; }));
+      ids.push(id);
+    }
+  }
+  PLACED_PIECES = { key: k, parts, ids };
+  return PLACED_PIECES;
+}
+
+/**
  * ⭐⭐⭐ (2026-11-22, S2 — `ORBIT_SURFACE_READOUT.md` §3) WHAT THE READOUT READS FROM HERE (`render/landing_readout.ts`, which this file imports): the frame's
  * face map and its frame, the placed bodies on their model pose with their ids — each a cache already filled by the frame's gizmo (`rawGizmo`).
  */
 const READOUT_SOURCE: ReadoutSource = {
   map: (st) => faceMapOf(st),
   frame: (st) => mapFrame(st),
-  placed: (st) => placedParts(st),
+  placed: (st) => (st.sceneSpec.id === PIECES_SCENE ? placedPieces(st) : placedParts(st)), // ⭐ (GM13 D-G5) `Scene_2`: the collision pieces
   // ⭐ (2026-11-24, `ORBIT_SURFACE_READOUT.md` §15) the drive's own landing — with the DRIVEN gizmo (`mr0`, the readout's last argument) the ring and
   // the HUD line show what the gizmo uses
   drive: (st, n, p) => driveGizmoLanding(st, n, p),

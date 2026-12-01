@@ -10,6 +10,7 @@ import { SCENE_1, SCENE_1_FINAL } from "../../src/content/scene_1";
 import { apply, glbBin, partGeometry } from "../../src/core/glb_geometry";
 import { heldSumsOn, preparePlaced, sumsSize, type ConvexPiece } from "../../src/core/landing_map";
 import { glbJson, readModelCatalog } from "../../src/core/model_catalog";
+import { sliced } from "./scene_slice";
 import type { Vec3 } from "../../src/core/vec";
 
 const file = process.argv.slice(2).find((a) => a.endsWith(".glb")) ?? process.env["GLB"];
@@ -29,11 +30,12 @@ if (!("json" in j)) {
   console.log(`NOT READ: ${j.refusal}`);
   process.exit(2);
 }
-const { catalog, refusals } = readModelCatalog(j.json);
-if (catalog === null) {
+const { catalog: whole, refusals } = readModelCatalog(j.json);
+if (whole === null) {
   console.log(`REFUSED by the game's reader:\n  ${refusals.join("\n  ")}`);
   process.exit(2);
 }
+const catalog = sliced(whole); // ⭐ (GM13 D-G7) the scene's slice (`PARTS`), as the game reads it
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 const timeOf = (f: () => void, n = 5): number => {
   const ts: number[] = [];

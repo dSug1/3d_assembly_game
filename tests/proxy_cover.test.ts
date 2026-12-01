@@ -91,7 +91,7 @@ describe("⭐⭐⭐ V2 — one planted defect each reads exactly its rule", () =
 });
 
 describe("⭐⭐ V3 — `Scene_2`'s report on its quick parts (not rebuilt here — its findings for the future workflows)", () => {
-  it("the plinth (E01): its sides and bottom NOT COVERED, its proxy OPEN — his issue at its root; the pistons and E15 / E16 a resting face only; the heads' hollows deeper than wide, uncapped", () => {
+  it("the plinth (E01) — ⭐ (2026-12-01, GM13 G3 D-G10) REDRAWN: covered and closed (its sides and bottom were NOT COVERED, its proxy OPEN — his issue at its root); the pistons and E15 / E16 a resting face only; the heads' hollows deeper than wide, uncapped", () => {
     const bytes = new Uint8Array(readFileSync(new URL("../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine.glb", import.meta.url)));
     const j = glbJson(bytes);
     if (!("json" in j)) throw new Error(j.refusal);
@@ -101,12 +101,13 @@ describe("⭐⭐ V3 — `Scene_2`'s report on its quick parts (not rebuilt here 
     const parts = readPartSolids(j.json, glbBin(bytes), catalog).filter((p) => quick.has(p.id));
     const f = checkProxyCover(parts);
     expect(f.map((x) => `${x.rule}${x.info ? "(info)" : ""} ${x.part}`)).toEqual(PINNED);
-    expect(f.find((x) => x.part === "E01" && x.rule === "R1")!.detail).toMatch(/NOT COVERED by the proxy: ≈ \d+ mm² \(58\.\d %/);
+    expect(f.filter((x) => x.part === "E01")).toEqual([]);
   }, 120_000);
 });
 /** E01 the plinth; E03 the crankshaft (its nose disc only); E04 an outer surface in one node; E07 – E12 the pistons and E15 / E16 a resting face only; E13 /
  * E14 the heads (their ports and pockets deeper than wide); E17 (its proxy half inward) */
-const PINNED = ["R1 E01", "R2 E01", "R1 E03", "R2 E03", "R1 E04", "R2 E04", "R1 E07", "R1 E08", "R1 E09", "R1 E10", "R1 E11", "R1 E12", "R1b E13", "R1b(info) E13", "R1 E13", "R2 E13",
+// ⭐ (2026-12-01, GM13 G3) − "R1 E01", "R2 E01": the plinth's proxy closed over its part
+const PINNED = ["R1 E03", "R2 E03", "R1 E04", "R2 E04", "R1 E07", "R1 E08", "R1 E09", "R1 E10", "R1 E11", "R1 E12", "R1b E13", "R1b(info) E13", "R1 E13", "R2 E13",
   "R1b E14", "R1b(info) E14", "R1 E14", "R2 E14", "R1 E15", "R1 E16", "R1 E17", "R2 E17"];
 
 describe("⭐ V18 (2026-11-24) — a large place never overflows the stack (S11's measurement: Scene_1's gap under the cube, ~1.6e5 voxels)", () => {

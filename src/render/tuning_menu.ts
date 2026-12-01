@@ -378,6 +378,8 @@ export function installTuningMenu(st: SceneState): void {
             tunable(st, "P2 drives (0 = as deployed, e80a7b0; 1 = the piece's support; 2 = + the gizmo's depth)", "landingDrives", 0, 2, 1),
             // ⭐⭐⭐ (2026-11-24, `ORBIT_SURFACE_LANDING_CAST.md` §6 — S14) P2's engine: the sums built ahead (LIVE) or the cast at query time
             tunable(st, "P2 engine (0 = the sums, before; 1 = the cast)", "landingEngine", 0, 1, 1),
+            // ⭐⭐⭐ (2026-12-01, GM13 G5 — `SCENE_2_REWORK.md` §4.2 D-G5) P2 on `Scene_2`: its parts as their collision pieces
+            tunable(st, "P2 on Scene_2 (0 = Scene_1 alone, 393f27d; 1 = Scene_2 too, its collision pieces)", "landingScene2", 0, 1, 1),
             // ⭐⭐⭐ (2026-11-24, `ORBIT_SURFACE_L1.md` §10 — S11) L1's caps: the fillers between placed parts in the face map
             tunable(st, "L1 caps (0 = none, before; 1 = the fillers)", "surfaceL1", 0, 1, 1),
           ],

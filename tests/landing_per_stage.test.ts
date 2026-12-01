@@ -90,9 +90,10 @@ describe("⭐⭐⭐ S7 — B3 (where the held piece lands) and B5 (the faces tha
     expect(faceOf(st[0]!.faces, "UFM_A_pocket")).toMatchObject({ landable: true, reason: "capped" });
     expect(st[0]!.faces.some((f) => f.node === "UFM_A_cap")).toBe(false);
   });
-  it("V6 — a FROZEN part's faces: landable, their reason FROZEN (the game's face map skips them today — the ledger's row 6)", () => {
+  it("V6 — (2026-12-01, GM13 D-G1) a FROZEN part's (an anchor's) faces: PLACES like any placed part's — the game reads them (no reason \"frozen\")", () => {
     const st = landingPerStage([boxPart("A", [0, 0, 0], [100, 20, 100], true), heldBox("B", 20, 10, 20)], at(["A", "B"]), new Set(["A"]));
-    expect(faceOf(st[0]!.faces, "UFM_A_top")).toMatchObject({ landable: true, reason: "frozen" });
+    expect(faceOf(st[0]!.faces, "UFM_A_top")).toMatchObject({ landable: true, reason: null });
+    expect(st[0]!.placed).toEqual(["A"]); // the anchor still placed first
   });
   it("V7 — BELOW THE SHARE when the face map leaves a face out (the caller's map); the game's own map keeps a box's five faces, a frozen part's none", () => {
     const parts = [boxPart("A", [0, 0, 0], [100, 20, 100]), heldBox("B", 20, 10, 20)];

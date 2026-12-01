@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { glbBin, partGeometry, type Placement } from "../../src/core/glb_geometry";
 import { landingPerStage } from "../../src/core/landing_per_stage";
 import { glbJson, readModelCatalog } from "../../src/core/model_catalog";
+import { sliced } from "./scene_slice";
 import { readPartSolids } from "../../src/core/part_checks";
 import type { FaceMap } from "../../src/input/face_map";
 import { facetsNearShare, facetTowardGoal, gameFaceMap, inFaceMapOf } from "../../src/input/face_map_membership";
@@ -32,11 +33,12 @@ if (!("json" in j)) {
   console.log(`NOT READ: ${j.refusal}`);
   process.exit(2);
 }
-const { catalog, refusals } = readModelCatalog(j.json);
-if (catalog === null) {
+const { catalog: whole, refusals } = readModelCatalog(j.json);
+if (whole === null) {
   console.log(`REFUSED by the game's reader:\n  ${refusals.join("\n  ")}`);
   process.exit(2);
 }
+const catalog = sliced(whole); // ⭐ (GM13 D-G7) the scene's slice (`PARTS`), as the game reads it
 const t0 = performance.now();
 const parts = readPartSolids(j.json, glbBin(bytes), catalog);
 const mm = catalog.unitM * 1000;
@@ -44,12 +46,15 @@ const goals = new Map<string, Placement>(partGeometry(j.json, glbBin(bytes), cat
 const frozen = new Set(catalog.parts.filter((p) => p.frozen).map((p) => p.id));
 const maps = new Map<string, FaceMap | null>();
 const facesAt = new Map<string, readonly StageFace[]>();
+// ⭐ (2026-12-01, GM13 D-G1 — SCENE_2_REWORK.md §4.2) the game leaves NO part of a model out of its face map (an anchor's faces are places: its parts
+// carry no `frozen` in the game); `frozen` orders the stages only (the anchors placed first)
+const leftOut = new Set<string>();
 const stages = landingPerStage(parts, goals, frozen, {
   inFaceMap: (faces, placed) => {
-    const m = gameFaceMap(faces, frozen);
+    const m = gameFaceMap(faces, leftOut);
     maps.set(placed.join("+"), m);
     facesAt.set(placed.join("+"), faces);
-    return inFaceMapOf(m, faces, frozen);
+    return inFaceMapOf(m, faces, leftOut);
   },
 });
 const total = (performance.now() - t0) / 1000;

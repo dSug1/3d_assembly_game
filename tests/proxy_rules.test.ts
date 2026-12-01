@@ -71,7 +71,7 @@ describe("⭐⭐⭐ V2 — one planted defect each reads exactly its rule", () =
 });
 
 describe("⭐⭐ V3 — `Scene_2`'s report (not rebuilt here — its findings for the future workflows)", () => {
-  it("four proxy NODES holding many faces (R7: E02, E04, E05, E06); E03's nose disc over its render's OPEN end (R2: ±89°); E17's proxy half turned inward (R2: ±180°); its resting proxies exempt", () => {
+  it("three proxy NODES holding many faces (R7: E04, E05, E06 — E02 redrawn, GM13 G3); the slice's faces beside a small bevel (R2, his word owed); E03's nose disc over its render's OPEN end (R2: ±89°); E17's proxy half turned inward (R2: ±180°); its resting proxies exempt", () => {
     const bytes = new Uint8Array(readFileSync(new URL("../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine.glb", import.meta.url)));
     const j = glbJson(bytes);
     if (!("json" in j)) throw new Error(j.refusal);
@@ -80,6 +80,9 @@ describe("⭐⭐ V3 — `Scene_2`'s report (not rebuilt here — its findings fo
     const bin = glbBin(bytes);
     const goals = new Map(partGeometry(j.json, bin, catalog).map((g) => [g.id, { position: [0, 0, 0] as Vec3, rotation: g.goal.rotation }]));
     const f = checkProxyFaces(readPartSolids(j.json, bin, catalog), goals);
-    expect(f.map((x) => `${x.rule} ${x.part} ${x.node}`)).toEqual(["R7 E02 UFM_E02_outer", "R2 E03 UFM_E03_nose", "R7 E04 UFM_E04_outer", "R7 E05 UFM_E05_outer", "R7 E06 UFM_E06_outer", "R2 E17 UFM_E17_faces"]);
+    // ⭐ (2026-12-01, GM13 G3 — `SCENE_2_REWORK.md` §4.3) the slice redrawn: − "R7 E02 UFM_E02_outer" (a node a face); + R2 on every face beside a SMALL
+    // BEVEL (the plinth's top edge 2.1 mm, the case's vertical edges 1.4 mm — narrower than w, absorbed by R3, read by R2's angle): his word owed
+    const bevel = [...Array.from({ length: 12 }, (_, i) => `R2 E01 UFM_E01_side_${String(i).padStart(2, "0")}`), "R2 E01 UFM_E01_top", "R2 E02 UFM_E02_end_nx", "R2 E02 UFM_E02_end_px"];
+    expect(f.map((x) => `${x.rule} ${x.part} ${x.node}`)).toEqual([...bevel, "R2 E03 UFM_E03_nose", "R7 E04 UFM_E04_outer", "R7 E05 UFM_E05_outer", "R7 E06 UFM_E06_outer", "R2 E17 UFM_E17_faces"]);
   });
 });
