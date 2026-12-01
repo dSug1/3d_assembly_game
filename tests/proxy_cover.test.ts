@@ -90,6 +90,30 @@ describe("⭐⭐⭐ V2 — one planted defect each reads exactly its rule", () =
   }, T);
 });
 
+/** ⭐ (2026-12-01, F-G2) an 80 × 60 × 80 block of 10 mm cells, a GROOVE 20 wide, 30 deep along z through it — open on top and at both ends: its top CAPPED,
+ *  each end CAPPED, the end caps' top edges ON the top cap's (two mouths meet); `shift` moves the end caps out along z */
+const groove = (shift = 0, extra: ReturnType<typeof face>[] = []) =>
+  cellPart("G", 10, [8, 6, 8], (i, j) => !(i >= 3 && i < 5 && j >= 3), [
+    face("UFM_G_cap_top", [[30, 60, 0], [50, 60, 0], [50, 60, 80], [30, 60, 80]], [0, 1, 0]),
+    face("UFM_G_cap_e0", [[30, 30, -shift], [50, 30, -shift], [50, 60, -shift], [30, 60, -shift]], [0, 0, -1]),
+    face("UFM_G_cap_e1", [[30, 30, 80 + shift], [50, 30, 80 + shift], [50, 60, 80 + shift], [30, 60, 80 + shift]], [0, 0, 1]),
+    ...extra,
+  ], (c) => c[0] > 29.9 && c[0] < 50.1 && c[1] > 29.9 && c[2] > 0.1 && c[2] < 79.9);
+
+describe("⭐⭐ V2b (2026-12-01, his word on F-G2 — `PROXY_AND_COLLISION_RULES.md` §8 item 6) — a CAP MAY MEET A CAP where two mouths meet", () => {
+  it("a groove's top cap and its end caps share the ends' top edges: R1b passes (both anchored on real edges)", () => {
+    expect(checkProxyCover([groove()]).filter((f) => f.rule === "R1b" && !f.info).map((f) => f.node)).toEqual([]);
+  }, T);
+  it("⛔ control — the end caps 1 mm out: off the real edges and off the top cap's rim — R1b", () => {
+    expect(checkProxyCover([groove(1)]).filter((f) => f.rule === "R1b" && !f.info).map((f) => f.node).sort()).toEqual(["UFM_G_cap_e0", "UFM_G_cap_e1", "UFM_G_cap_top"]); // the top cap's ends off both too
+  }, T);
+  it("⛔ control — two caps resting ONLY on each other (in the air): neither anchored — R1b on both", () => {
+    const a = face("UFM_G_cap_airA", [[0, 70, 0], [10, 70, 0], [10, 70, 10], [0, 70, 10]], [0, 1, 0]);
+    const b = face("UFM_G_cap_airB", [[0, 70, 10], [10, 70, 10], [10, 80, 10], [0, 80, 10]], [0, 0, 1]);
+    expect(checkProxyCover([groove(0, [a, b])]).filter((f) => f.rule === "R1b" && !f.info).map((f) => f.node).sort()).toEqual(["UFM_G_cap_airA", "UFM_G_cap_airB"]);
+  }, T);
+});
+
 describe("⭐⭐ V3 — `Scene_2`'s report on its quick parts (not rebuilt here — its findings for the future workflows)", () => {
   it("the plinth (E01) — ⭐ (2026-12-01, GM13 G3 D-G10) REDRAWN: covered and closed (its sides and bottom were NOT COVERED, its proxy OPEN — his issue at its root); the pistons and E15 / E16 a resting face only; the heads' hollows deeper than wide, uncapped", () => {
     const bytes = new Uint8Array(readFileSync(new URL("../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine.glb", import.meta.url)));

@@ -13,7 +13,7 @@
 import { accessorIndices, accessorPoints, compose, apply, nodePlacement, type Placement } from "./glb_geometry";
 import { convexHull3 } from "./hull3";
 import type { ModelCatalog, ModelPart } from "./model_catalog";
-import { PROXY_CURVE_TOL_MM, PROXY_FACE_MIN_MM, PROXY_FLUSH_MM, SURFACE_STEP_MIN_MM } from "./units";
+import { PROXY_CURVE_TOL_MM, PROXY_FACE_MIN_MM, PROXY_FLUSH_MM, PROXY_PROBE_MM, SURFACE_STEP_MIN_MM } from "./units";
 import { cross, dot, qRotate as qRot, sub, type Vec3 } from "./vec";
 import { closestOnTriangle, pointTriangle, triGrid } from "./tri_geom";
 // (S6 — the triangle primitives moved to `tri_geom.ts`, shared with the voxels; re-exported for the checks that import them from here)
@@ -513,6 +513,12 @@ export const B6_APART_DEG = 30;
 export const B6_ELEVATION_BAND_DEG = 15;
 /** ⭐ (R2, his Q2) a facet of a curve spans at most half the hexagon's step either side of its normal (degrees). */
 export const R4_HALF_STEP_DEG = 30;
+/** ⭐ (2026-12-01, his word on F-G1 — `PROXY_AND_COLLISION_RULES.md` §8 item 6) a RIM FILLET turns from its face toward the neighbour, never past
+ *  it: its real surface turns under this from the face (degrees) — a face turned in (±180°), over an opening or a side (±90°) is no fillet */
+export const RIM_FILLET_MAX_DEG = 85;
+/** ⭐ (F-G1) …and turns SHARPLY: within ρ inward it turns back at least this much (degrees — the face map's merge angle; a coarse facet over a
+ *  curve turns back gradually: ≈ 13° for a square over a shaft) */
+export const RIM_FILLET_TURN_DEG = 20;
 
 const angleDeg = (a: Vec3, b: Vec3) => (Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * 180) / Math.PI;
 
@@ -586,15 +592,20 @@ export function checkProxyFaces(parts: readonly PartSolids[], goals?: ReadonlyMa
     let bridged: ((p: Vec3) => boolean) | null = null;
     for (const f of planar) {
       if (f.cap) continue;
-      let { dMax, flat, span, lost } = fidelityOf(f, grid, rn);
+      // ⭐ (2026-12-01, his word on F-G1) a RIM FILLET narrower than w, absorbed by the face (R3), read by its DISTANCE — its samples not judged by the span
+      const rim = rimFillet(f, grid, rn);
+      let { dMax, flat, span, lost } = fidelityOf(f, grid, rn, rim);
       if (lost || (flat && dMax > PROXY_FLUSH_MM) || (!flat && span > R4_HALF_STEP_DEG)) {
         const inC = (bridged ??= insideClosing(rtris));
         const n = f.n!;
         const overBridge = (p: Vec3) => grid.cast(p, n, COVER_STEP_MM + PROXY_CURVE_TOL_MM) === null && inC([p[0] - n[0] * COVER_STEP_MM, p[1] - n[1] * COVER_STEP_MM, p[2] - n[2] * COVER_STEP_MM]);
-        ({ dMax, flat, span, lost } = fidelityOf(f, grid, rn, overBridge));
+        ({ dMax, flat, span, lost } = fidelityOf(f, grid, rn, (p) => rim(p) || overBridge(p)));
       }
+      // ⭐ (2026-12-01, F-G1) the flush read on the face's FLAT samples alone (`overFlat`): a fillet's samples — absorbed, or turned under ±30° —
+      // never hide a face lifted off its flat real face (⛔ `flat` is all-or-nothing: one turned sample took the flush away)
+      const flatOff = flat ? dMax : fidelityOf(f, grid, rn, (p) => !overFlat(f, grid, rn)(p)).dMax;
       if (lost) out.push({ rule: "R2", part: part.id, node: f.name, detail: `no real surface along its normal within 256 mm (a face floating)` });
-      else if (flat && dMax > PROXY_FLUSH_MM) out.push({ rule: "R2", part: part.id, node: f.name, detail: `${dMax.toFixed(2)} mm off its FLAT real face (ON it: ${PROXY_FLUSH_MM} mm at most)` });
+      else if (flatOff > PROXY_FLUSH_MM) out.push({ rule: "R2", part: part.id, node: f.name, detail: `${flatOff.toFixed(2)} mm off its FLAT real face (ON it: ${PROXY_FLUSH_MM} mm at most)` });
       else if (!flat && span > R4_HALF_STEP_DEG) out.push({ rule: "R2", part: part.id, node: f.name, detail: `the real surface under it turns ±${span.toFixed(0)}° from it (a curve's facet ±${R4_HALF_STEP_DEG}° at most; near 90°: it lies over an opening or a side; near 180°: it faces in)` });
     }
   }
@@ -677,6 +688,66 @@ export function fidelityOf(f: ProxyFaceModel, grid: ReturnType<typeof triGrid>, 
         span = Math.max(span, a);
       }
   return { dMax, flat, span, lost };
+}
+/**
+ * ⭐⭐ (2026-12-01, his word on F-G1 — `PROXY_AND_COLLISION_RULES.md` §8 item 6) A SAMPLE ON A RIM FILLET of the face `f`: within w of its rim (its
+ * boundary), its real surface within τ (the nearest point: the fillet's DISTANCE), TURNED from the face (over 1° — a flat real face is judged as
+ * ever, its flush at the rim too) and under `RIM_FILLET_MAX_DEG`, and back on the face's own
+ * surface within ρ (a point ρ in — square to a rim edge within w, or toward the centre — turns ≤ 30° from the face and ≥ 20° less than the sample: a
+ * SHARP turn). A fillet deeper than τ, a face turned
+ * in, a face over an opening, a coarse facet over a curve (a gradual turn): never one.
+ */
+export function rimFillet(f: ProxyFaceModel, grid: ReturnType<typeof triGrid>, rn: readonly (Vec3 | null)[]): (p: Vec3) => boolean {
+  // the face's centre (its triangles' area-weighted centroid): a fillet turns SHARPLY — the point ρ further in, toward the centre, is back on the face's
+  // own surface (within ±30° of it) and turns at least 30° less than the sample (⛔ a coarse facet over a curve — a square over a shaft — turns
+  // gradually: never absorbed)
+  let cx = 0, cy = 0, cz = 0, A = 0;
+  for (const [a, b, c] of f.tris) {
+    const k = cross(sub(b, a), sub(c, a));
+    const ar = Math.hypot(k[0], k[1], k[2]) / 2;
+    (cx += ((a[0] + b[0] + c[0]) / 3) * ar), (cy += ((a[1] + b[1] + c[1]) / 3) * ar), (cz += ((a[2] + b[2] + c[2]) / 3) * ar), (A += ar);
+  }
+  const g: Vec3 = A > 0 ? [cx / A, cy / A, cz / A] : [0, 0, 0];
+  const turnAt = (q: Vec3): number | null => {
+    const on = grid.nearest(q, PROXY_CURVE_TOL_MM + PROXY_PROBE_MM);
+    const m = on === null ? null : rn[on.t];
+    return m === null || m === undefined ? null : angleDeg(m, f.n!);
+  };
+  return (p) => {
+    const near = f.boundary.map(([, e]) => e).filter((e) => pointSegment(p, e.a, e.b) < PROXY_FACE_MIN_MM);
+    if (near.length === 0 || f.n === null) return false;
+    const on = grid.nearest(p, PROXY_CURVE_TOL_MM);
+    const m = on === null ? null : rn[on.t];
+    if (m === null || m === undefined) return false;
+    const a = angleDeg(m, f.n);
+    if (!(a > R7_PLANAR_DEG && a < RIM_FILLET_MAX_DEG)) return false;
+    // ρ in — square to each rim edge within w, and toward the face's centre (⛔ one direction alone: at a face's corner it ran along the other
+    // edge's fillet): the fillet if ANY lands back on the face's own surface with the sharp turn
+    const ways: Vec3[] = [sub(g, p)];
+    for (const e of near) {
+      const v = cross(f.n, sub(e.b, e.a));
+      ways.push(dot(v, sub(g, e.a)) < 0 ? [-v[0], -v[1], -v[2]] : v);
+    }
+    return ways.some((v) => {
+      const L = Math.hypot(v[0], v[1], v[2]);
+      if (!(L > 0)) return false;
+      const s = PROXY_PROBE_MM / L;
+      const aq = turnAt([p[0] + v[0] * s, p[1] + v[1] * s, p[2] + v[2] * s]);
+      return aq !== null && aq <= R4_HALF_STEP_DEG && a - aq >= RIM_FILLET_TURN_DEG;
+    });
+  };
+}
+/** ⭐ (F-G1) a sample of the face `f` over a FLAT real face of its own normal: ON one within the flush, or one met along its normal (≤ 1° from it) */
+export function overFlat(f: ProxyFaceModel, grid: ReturnType<typeof triGrid>, rn: readonly (Vec3 | null)[]): (p: Vec3) => boolean {
+  return (p) => {
+    if (f.n === null) return false;
+    const on = grid.nearest(p, PROXY_FLUSH_MM);
+    if (on !== null && rn[on.t] != null && angleDeg(rn[on.t]!, f.n) <= R7_PLANAR_DEG) return true;
+    let hit = grid.cast(p, f.n, 4);
+    for (let r = 16; hit === null && r <= 256; r *= 4) hit = grid.cast(p, f.n, r);
+    const m = hit === null ? null : rn[hit.t];
+    return m !== null && m !== undefined && angleDeg(m, f.n) <= R7_PLANAR_DEG;
+  };
 }
 /** the distance from `p` to the segment (a, b) */
 export function pointSegment(p: Vec3, a: Vec3, b: Vec3): number {

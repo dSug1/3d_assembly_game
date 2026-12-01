@@ -124,11 +124,19 @@ async function place(
   holder.scaling.setAll(catalog.unitM);
   gltfRoot.parent = holder;
 
-  // ⭐ Only the level's parts (the slice): the others disposed with their subtrees.
+  // ⭐ Only the level's parts (the slice): the others disposed with their subtrees — ⛔⛔ (2026-12-01, his report: *"some of the faces of the case
+  // render black instead of transparent"*; `SCENE_WORKFLOW.md` §10.3 C6) NEVER their materials with them: a material is SHARED between parts (the glass:
+  // the cases, the banks, the heads) — `dispose(false, true)` took the lower case's glass with the upper case, and the case drew in the default grey,
+  // opaque, its faces turned from the light black. A material none of the kept meshes uses is disposed after (its textures kept: shared too).
+  const dropped = new Set<NonNullable<AbstractMesh["material"]>>();
   for (const p of catalog.parts) {
     if (keep.has(p.node)) continue;
-    scene.getTransformNodeByName(p.node)?.dispose(false, true);
+    const node = scene.getTransformNodeByName(p.node);
+    if (node === null) continue;
+    for (const m of node.getChildMeshes(false)) if (m.material !== null) dropped.add(m.material);
+    node.dispose(false, false);
   }
+  for (const mat of dropped) if (!scene.meshes.some((m) => m.material === mat)) mat.dispose(false, false);
 
   const ghosts = new Set(catalog.parts.flatMap((p) => p.ghosts.map((g) => g.node)));
   const debugMat = (name: string, c: Color3, alpha: number): StandardMaterial => {

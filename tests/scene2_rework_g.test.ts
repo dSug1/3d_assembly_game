@@ -11,6 +11,7 @@ import { glbBin } from "../src/core/glb_geometry";
 import { catalogSlice, glbJson, readModelCatalog } from "../src/core/model_catalog";
 import { checkProxyFaces, checkSolids, readPartSolids } from "../src/core/part_checks";
 import { checkCollisionPieces, restingCandidates } from "../src/core/collision_cover";
+import { checkProxyCover } from "../src/core/proxy_cover";
 import { qFromAxisAngle, type Vec3 } from "../src/core/vec";
 import { DEFAULT_CONFIG, validateGestureConfig } from "../src/input/gestureConfig";
 import { heldBodies, p2Scene, PIECES_SCENE, READOUT_SCENE } from "../src/render/landing_readout";
@@ -67,14 +68,18 @@ describe("⭐⭐⭐ V3 — the slice's parts redrawn by the rules (G3: D-G10, D-
   it("B1: on their pieces, facing out, complete — no finding", () => {
     expect(checkSolids(parts).map((f) => `${f.check} ${f.part} ${f.node}`)).toEqual([]);
   }, 60_000);
-  it("one face a node, at least w across, neighbours 30° apart (R7, R3, R4): no finding — R2's bevels apart (§4.3, his word owed)", () => {
-    expect(checkProxyFaces(parts).filter((f) => f.rule !== "R2" && !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual([]);
+  it("one face a node, at least w across, neighbours 30° apart, on its real face (R7, R3, R4, R2 — its bevels absorbed since F-G1): no finding", () => {
+    // ⏳ F-G3 (§4.4, his word owed): the plinth's four top CORNERS — its straddled facet's vertex + its 2.1 mm bevel: 1.6 – 1.9 mm off, over τ
+    expect(checkProxyFaces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual(["R2 E01 UFM_E01_side_00", "R2 E01 UFM_E01_side_03", "R2 E01 UFM_E01_side_06", "R2 E01 UFM_E01_side_09", "R2 E01 UFM_E01_top"]);
   }, 60_000);
   it("the plinth's proxy CLOSED (its top, its bottom, its twelve sides); the case's a node a face, its top and its notches' mouths CAPS", () => {
     const names = (id: string) => parts.find((p) => p.id === id)!.proxy.map((m) => m.name).sort();
     expect(names("E01")).toEqual(["UFM_E01_bottom", ...Array.from({ length: 12 }, (_, i) => `UFM_E01_side_${String(i).padStart(2, "0")}`), "UFM_E01_top"].sort());
     expect(names("E02")).toEqual(["UFM_E02_bottom", "UFM_E02_cap_end_nx", "UFM_E02_cap_end_px", "UFM_E02_cap_top", "UFM_E02_end_nx", "UFM_E02_end_px", "UFM_E02_side_nz", "UFM_E02_side_pz"]);
   });
+  it("covered, closed, its hollows and its notches' channel capped — its caps meeting where two mouths meet (R1, R2, R1b — F-G2): no finding", () => {
+    expect(checkProxyCover(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual([]);
+  }, 120_000);
   it("the pieces true to the render both ways (C-R2): no finding; a resting candidate each (decision 5) — the case's bottom the largest", () => {
     expect(checkCollisionPieces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual([]);
     expect(restingCandidates(parts.find((p) => p.id === "E02")!)[0]?.name).toBe("UFM_E02_bottom");

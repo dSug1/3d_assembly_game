@@ -437,19 +437,29 @@ export function checkProxyCover(parts: readonly PartSolids[], stepMm: number = C
       const total = gs.reduce((s, x) => s + x.len, 0);
       out.push({ rule: "R2", part: part.id, node: "its proxy", detail: `NOT CLOSED: ≈ ${total.toFixed(0)} mm of its faces' edges with no face on the other side, in ${gs.length} place(s) — the longest ≈ ${gs[0]!.len.toFixed(0)} mm round ${at(gs[0]!.c)}` });
     }
-    // ── R1b — a cap ON its mouth: its rim on the real proxy's edges ──
-    for (const f of capFaces) {
-      let off = 0, all = 0, worst = 0;
+    // ── R1b — a cap ON its mouth: its rim on the real proxy's edges — ⭐ (2026-12-01, his word on F-G2 — `PROXY_AND_COLLISION_RULES.md` §8 item 6) or
+    // on ANOTHER cap's rim where two mouths meet, both caps ANCHORED (each with part of its rim on real edges): caps resting on caps alone still read ──
+    const rims = capFaces.map((f) => {
+      const ss: { p: Vec3; d: number }[] = [];
       for (const [, e] of f.boundary) {
         const L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1], e.b[2] - e.a[2]);
         const M = Math.max(1, Math.ceil(L / CLOSED_STEP_MM));
         for (let s = 0; s < M; s++) {
           const u = (s + 0.5) / M;
           const p: Vec3 = [e.a[0] + (e.b[0] - e.a[0]) * u, e.a[1] + (e.b[1] - e.a[1]) * u, e.a[2] + (e.b[2] - e.a[2]) * u];
-          const d = nearEdge(p, -1, true);
-          all++;
-          if (d > PROXY_FLUSH_MM) (off++, (worst = Math.max(worst, d)));
+          ss.push({ p, d: nearEdge(p, -1, true) });
         }
+      }
+      return ss;
+    });
+    const anchored = rims.map((ss) => ss.some((s) => s.d <= PROXY_FLUSH_MM));
+    const onCap = (p: Vec3, i: number): boolean =>
+      anchored[i] === true && capFaces.some((g, j) => j !== i && anchored[j] === true && g.boundary.some(([, e]) => pointSegment(p, e.a, e.b) <= PROXY_FLUSH_MM));
+    for (const [i, f] of capFaces.entries()) {
+      let off = 0, all = 0, worst = 0;
+      for (const { p, d } of rims[i]!) {
+        all++;
+        if (d > PROXY_FLUSH_MM && !onCap(p, i)) (off++, (worst = Math.max(worst, d)));
       }
       if (off > 0) out.push({ rule: "R1b", part: part.id, node: f.name, detail: `the cap's rim OFF the real proxy's edges at ${off} of ${all} samples (${worst === Infinity ? "no real edge near" : `up to ${worst.toFixed(2)} mm`}): a cap sits ON its mouth's rim, flush (${PROXY_FLUSH_MM} mm)` });
     }
