@@ -178,6 +178,31 @@ Vectors red first, each with its control both ways (a deep round edge, a face tu
 off both still R1b); the real-file vectors re-pinned (E01 / E02's R2 and R1b gone, E03's and E17's R2 kept); then the gate on the slice — **exit 0
 expected with no new drawing** (G4 closes); verify; deploy.
 
+* **As built**: F-G1 in `part_checks.ts` (`rimFillet`, `overFlat`; the rule's first form failed a control written before — a square over a shaft
+  passed: the SHARP-turn test added; then the flush on the flat samples, a lifted face no longer hidden); F-G2 in `proxy_cover.ts` (an ANCHORED cap's
+  rim). Vectors (`proxy_rules` V2b, `proxy_cover` V2b, each with its controls) RED against the code before. **The gate on the slice: 18 → 5
+  findings** — the case (E02) passes every rule; ⏳ **F-G3 — the plinth's 4 top CORNERS**: its straddled corner facet's vertex (≈ 1 mm out) meets
+  its 2.1 mm top bevel — 1.6 – 1.9 mm off, over τ (one sample a corner facet; the top's corners). The drawing cannot remove it with two facets a
+  corner (less vertex overshoot pushes the arc outside its piece, C-R2). ⭐ Options for his word: (a) the fillet's distance read against the face's
+  own facet (τ + its recorded sagitta, as R4 exempts a curve's facet); (b) the plinth's top bevel ≤ 1.2 mm (√((1.0 + 1.2)² + 1.2²) − 1.2 ≈ 1.3);
+  (c) an exemption on the plinth. My recommendation: (a). Recorded as a drawing rule: `PART_AUTHORING.md` §6.4 D11.
+
+### 4.5 His reports on the device (2026-12-01, LIVE `257016f`) — two bugs fixed, two answers
+
+* *"the double tap to select the resting face is not working on the case piece"* — the tap on a held `.glb` part NEVER found its face: the body's
+  proxy mesh carries no vertex normals (`getNormal(true)` null), and its winding turned the triangle normal inward (the face opposite) — fixed:
+  the triangle's normal turned to the camera. A SINGLE tap rests the tapped face (a double tap is two taps). → `SCENE_WORKFLOW.md` §10.3 **C7**.
+* *"some of the faces of the case render black instead of transparent"* — G0b's slice (live since `257016f`) disposed the other parts WITH their
+  materials: the shared glass went with the upper case; the case drew in the default grey, its faces from the light black — fixed: the slice keeps
+  every material a kept mesh uses. → **C6**.
+* *"when I rotate the piece, why does the gizmo move?"* — measured (`s2face`'s INFO line): the gizmo stays on the plinth's top (0, 57.7, 0) mm and on
+  the glass (591, 352 px) through a whole turn, P2 at 0 or 1; what moves is the PIECE (and the camera with it) — and, new on `Scene_2` tonight, the
+  WHITE ring (P2's readout from where the piece is, `landingReadout`), which follows the turned piece. His word owed on which ring he saw.
+* *"why does the camera distance r change?"* — the camera keeps its distance to the PIECE, the piece hangs over the gizmo by its REACH: the case
+  (101 × 220 × 358 mm) reaches differently on each face, and close in it STEPS BACK ≈ 180 mm to turn (`PIECE_TURN.md` §4.5) — measured r 2 462 →
+  2 206 (mid-turn) → 2 157 mm (snapped), the piece's centre 1 269 → 1 091 → 964 mm high. `Scene_1`'s cube reaches alike on every face. Holding r
+  through a turn touches the camera follower (the closed orbit): ⏳ his word.
+
 ## 5. The rules that bind `GM13`
 
 * Docs before build; root cause before patch; one owner per thing — no smoothing or undo layer over the logic; a failed build: question the spec
