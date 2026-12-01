@@ -185,9 +185,8 @@ export interface GestureConfig {
   aoOn: number;
   /** ⭐ (2026-11-13) a scene model's STAGE shown: `0` the boot (the parts in their heaps — where a level starts), `1` the final (every part at its goal). */
   modelStage: number;
-  /** ⭐ (2026-11-13) the finger travel (mm) over which a browsed orbit centre reaches its goal — proportionally (`browseGlideAt`). */
-  browseArriveMm: number;
-  /** ⭐ (2026-11-14) the boot's POP AND TUMBLE (`core/boot_anim.ts`): played (`1`) or the heaps shown at once (`0`). */
+  // ⛔⛔ (2026-12-01, GM13-G0b — `SCENE_2_REWORK.md` §4.1 D-S3) `browseArriveMm` (the browsed centre's finger travel) DELETED with the browse glide
+  /** ⭐ (2026-11-14) the boot's POP AND TUMBLE (`core/boot_anim.ts`): played (`1`) or the heaps shown at once (`0` — the default since 2026-12-01, GM13-G0b). */
   bootAnimOn: number;
   /** ⭐ (2026-11-14) the boot's animation (every part at once): the pop (ms), the hold in the air (ms), the fall from 3 units (ms — sets gravity). */
   bootPopMs: number;
@@ -793,12 +792,13 @@ export const DEFAULT_CONFIG: GestureConfig = {
   envIntensity: 1,
   aoOn: 1,
   modelStage: 0,
-  // ⭐ the owner, 2026-11-13: "the center of the orbit shall reach its goal within a travel of xx mm of finger. Its travel shall be proportional to the
-  // finger travel" — then "do 12 mm of travel instead of 30 mm" (30 first: the 2026-09-14 centre blend's value), LINEAR
-  browseArriveMm: 12,
+  // ⛔⛔ (2026-12-01, GM13-G0b — `SCENE_2_REWORK.md` §4.1 D-S3, his word: *"remove the change of orbit center (currently, when I press/left click and
+  // drag the orbit center moves)"*) `browseArriveMm` (12 mm: the browsed centre's finger travel, 2026-11-13) DELETED with the browse glide
   // ⭐ the owner, 2026-11-14: "all the pieces except the floor shall appear with a pop up in the air, then rotate 360 on world pitch while they reach
   // their position on the floor" — the values read off his example videos (the ball: popped in ≈ 170 ms, held ≈ 0.3 s), `BOOT_ANIM_DEFAULT`
-  bootAnimOn: 1,
+  // ⛔⛔ (2026-12-01, GM13-G0b — `SCENE_2_REWORK.md` §4.1 D-S2, his word: *"remove … the introduction where the pieces rotate and land on the floor"*)
+  // OFF by default (1 before): the parts laid at once, no camera sweep — the module (`boot_anim_wiring.ts`) and its slider kept (1 = the introduction back)
+  bootAnimOn: 0,
   bootPopMs: 170,
   // ⭐ the owner: "shorten the pause between the pop up end and the start of rotation/fall" — 300 first (the ball's beat)
   bootHoldMinMs: 50,
@@ -1284,7 +1284,6 @@ export function validateGestureConfig(cfg: GestureConfig): void {
     throw new Error(`modelLayers (${cfg.modelLayers}) must be 0 (the look), 1 (+ collision), 2 (+ face proxies) or 3 (all).`);
   }
   if (cfg.aoOn !== 0 && cfg.aoOn !== 1) throw new Error(`aoOn (${cfg.aoOn}) must be 0 (off) or 1 (on).`);
-  if (!(cfg.browseArriveMm > 0 && cfg.browseArriveMm <= 300)) throw new Error(`browseArriveMm (${cfg.browseArriveMm}) must be in (0, 300] mm.`);
   if (!(Math.abs(cfg.bootCamYawFromDeg) <= 90)) throw new Error(`bootCamYawFromDeg (${cfg.bootCamYawFromDeg}) must be in [−90, 90]°.`);
   if (!(cfg.bootCamFromM >= 0 && cfg.bootCamFromM <= 10)) throw new Error(`bootCamFromM (${cfg.bootCamFromM}) must be in [0, 10] m.`);
   if (cfg.idleOrbitOn !== 0 && cfg.idleOrbitOn !== 1) throw new Error(`idleOrbitOn (${cfg.idleOrbitOn}) must be 0 or 1.`);

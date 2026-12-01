@@ -249,12 +249,12 @@ export interface SceneState {
   /** ⭐ (2026-10-20) the boot gizmo's face normal (a respawn puts it back) */
   bootGizmoNormal?: Vec3 | null;
   pendingPartCentre: { pointerId: number; target: [number, number, number]; normal: [number, number, number] | null; host?: string | null; x: number; y: number; t: number } | null;
-  /** ⭐ (2026-11-13) the meshes a browsing tap may hit: the model's parts (drawn) and its floor (`model_import.ts`). */
+  /**
+   * ⭐ (2026-11-13) the scene model's DRAWN meshes: its parts' render meshes and its floor (`model_import.ts`) — what the pick-up's meshes per part, the
+   * boot animation and the probes read. ⛔ (2026-12-01, GM13-G0b — `SCENE_2_REWORK.md` §4.1 D-S3) no longer browsed: the centre's glide to a point
+   * pressed on them (its state, its frame's finger travel) DELETED.
+   */
   modelBrowse: Set<AbstractMesh>;
-  /** ⭐ (2026-11-13) the centre's GLIDE to a browsed point (`browseGlideAt`): from, to, the finger's travel so far (mm); `null` when none / arrived. */
-  browseGlide: { from: readonly [number, number, number]; to: [number, number, number]; travelledMm: number } | null;
-  /** ⭐ (2026-11-13) this frame's finger travel fed to the centre (mm) — the minimum speed tops it up (`browseMinimumExtraMm`). */
-  browseFingerMm: number;
   /** ⭐ (2026-10-13) how far the piece moved this frame (m) — the quad's check pauses mid-sweep. */
   pieceFrameStepM: number;
   pieceGuardPeak: number;

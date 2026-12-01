@@ -35,7 +35,7 @@ export const IDLE_ORBIT_DEFAULT: IdleOrbitConfig = {
   pitchDeg: 0.5,
   periodS: 6.8, // the video's loop
   fadeInS: 2,
-  catchMm: 12, // the browsed centre's travel (`browseArriveMm`)
+  catchMm: 12, // the browsed centre's travel (12 mm, 2026-11-13 — that glide deleted 2026-12-01, GM13-G0b)
   catchMs: 300,
 };
 

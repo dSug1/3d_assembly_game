@@ -1,4 +1,4 @@
-// ⭐⭐⭐ (2026-11-25, IN14 — `Claude/10_INPUT_TOUCH/spec/PIECE_TURN.md` §7 P2 – P6) THE PIECE ZONE, SMOKE-TESTED headless on `Scene_1` (and `Scene_2`'s pick):
+// ⭐⭐⭐ (2026-11-25, IN14 — `Claude/10_INPUT_TOUCH/spec/PIECE_TURN.md` §7 P2 – P6) THE PIECE ZONE, SMOKE-TESTED headless on `Scene_1` (and `Scene_2`'s held part):
 // the drag in the zone turns the piece and the release snaps it onto a direction; the camera stays; the undo puts it back; A + drag rolls to a stop; the
 // face tap rests the tapped face onto the last quad; close in the piece STEPS BACK, turns, comes back in — never into a part; the touch twist rolls.
 // Real time (not the virtual clock): a smoke test, not a replay. Prints one CHECK line per check; exit 1 on a FAIL.
@@ -437,20 +437,22 @@ try {
     check("lost: the next drag outside the zone orbits", Math.abs(yaw1 - yaw0) > 1e-3, `yaw ${yaw0.toFixed(4)} → ${yaw1.toFixed(4)}; ${JSON.stringify(await S())}`);
   }
 
-  // ── 8. Scene_2: a part picked, then turned in the zone ──
+  // ── 8. Scene_2: the lower case HELD FROM BOOT (⭐ 2026-12-01, GM13-G0b — SCENE_2_REWORK.md §4.1 D-S6, D-S8: no tap pick — the pick-up is commented
+  // out), the slice E01 + E02 alone, no introduction; then turned in the zone ──
   if (run("s2") && sceneIndex === 3) {
+    let held = null;
+    for (let t = 0; t < 10000; t += 250) {
+      held = await ev("window.__st.greenBox ? window.__st.greenBox.name : null");
+      if (held === "E02") break;
+      await sleep(250);
+    }
     await sleep(1000);
-    const p2 = await arr(`(() => { const st = window.__st; const ms = st.scene.meshes.filter((m) => st.modelBrowse.has(m) && m.name.startsWith("E02") && m.isEnabled()); if (!ms.length) return null;
-      let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const m of ms) { m.computeWorldMatrix(true); const b = m.getBoundingInfo().boundingBox; for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], b.minimumWorld.asArray()[k]); hi[k] = Math.max(hi[k], b.maximumWorld.asArray()[k]); } }
-      return window.__z.project([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]); })()`);
-    console.log(`s2: E02 on the glass ${JSON.stringify(p2)}`);
-    await mouse("mouseMoved", p2[0], p2[1], 0);
-    await mouse("mousePressed", p2[0], p2[1], 1);
-    await sleep(50);
-    await mouse("mouseReleased", p2[0], p2[1], 0);
-    await sleep(2500);
-    const held = await ev("window.__st.greenBox ? window.__st.greenBox.name : null");
-    check("s2: the part picked", held === "E02", `held ${held}; ${JSON.stringify(await S())}`);
+    const boot = await arr(`(() => { const st = window.__st; return { bodies: st.scene.meshes.filter((m) => m.metadata?.modelBody === true).map((m) => m.name).sort(),
+      anim: String(st.modelAnimNote ?? ""), episodes: st.episodes?.total ?? null, v: String(st.lastVerdict ?? "").slice(0, 120) }; })()`);
+    check("s2: the slice — E01 + E02 alone are bodies", JSON.stringify(boot.bodies) === JSON.stringify(["E01", "E02"]), JSON.stringify(boot));
+    check("s2: no introduction (no boot animation)", !/boot animation/.test(boot.anim), JSON.stringify(boot));
+    check("s2: E02 held from boot (no tap)", held === "E02", `held ${held}; ${JSON.stringify(await S())}`);
+    check("s2: the boot hold charged no episode", boot.episodes === 0, JSON.stringify(boot));
     if (held === "E02") {
       const c = await centrePx();
       const q0 = await arr("window.__z.q()");

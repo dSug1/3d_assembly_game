@@ -158,7 +158,8 @@ async function place(
     byLayer.get(layer)!.push(m);
   }
 
-  // ⭐⭐ (2026-11-13) BROWSING: a tap on a drawn part or the floor moves the orbit's centre there (`browseTargetOnPress`, `pointer_wiring.ts`)
+  // ⭐⭐ (2026-11-13) the model's DRAWN meshes (the parts' render meshes, the floor) — the pick-up's meshes per part, the boot animation, the probes read
+  // them. ⛔ (2026-12-01, GM13-G0b — `SCENE_2_REWORK.md` §4.1 D-S3) no longer browsed: a press on them moved the orbit's centre there (deleted)
   for (const m of byLayer.get("render")!) st.modelBrowse.add(m);
   if (floorMesh !== undefined) st.modelBrowse.add(floorMesh);
 

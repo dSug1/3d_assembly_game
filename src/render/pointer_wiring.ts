@@ -12,7 +12,7 @@ import { pieceRingRangeM, pieceSolveRuns, respawnStuckPiece } from "./green_box_
 import { worldPlacementOf } from "../core/object_model";
 import { GREEN_PIECE_ORBIT_ZOOM, orbitSlideDirection, orbitSwayDegAt, orbitSwayKinds, orbitSwingAxis, placedBarycentre } from "../input/green_box";
 import { clampCameraRadiusM } from "../input/camera_radius";
-import { browseTargetOnPress, goalLocked, orbitTargetOnPress, orbitTargetOnRelease } from "../input/goal_lock";
+import { goalLocked, orbitTargetOnPress, orbitTargetOnRelease } from "../input/goal_lock";
 import type { Sample } from "../input";
 import { orbitTravelStep, orbitDvPerMm, topPauseOn } from "./green_box_wiring";
 import { pauseYawStep } from "../input/top_pause";
@@ -166,16 +166,9 @@ export function installPointerHandler(st: SceneState): void {
       const newTarget = orbitTargetOnPress(hitId !== undefined && st.router.all().length === 1 && holdRole === null, e.pointerType !== "mouse" || e.isTrusted, goalLocked(hitId, st.goalCommit, st.cfg.lockPlacedPieces === 1), hitAt);
       const hitN = newTarget !== null ? pick?.getNormal(true) : null;
       st.pendingPartCentre = newTarget !== null ? { pointerId: e.pointerId, target: newTarget, normal: hitN ? [hitN.x, hitN.y, hitN.z] : null, host: hitId ?? null, x: s.x, y: s.y, t: s.t } : null;
-      // ⭐⭐ (2026-11-13) BROWSING a scene's model before a part is in hand (`browseTargetOnPress`): EVERY PRESS whose ray hits a PART or the FLOOR
-      // starts the centre's GLIDE there at once (`browseGlideAt`, the render loop — from where the centre is, proportional to the finger's travel),
-      // and that same press drives the orbit (the owner: "at boot, a press modifies the position of the center of the orbit (not any longer the tap
-      // + press). I am ok that each press changes the orbit center at boot")
-      if (st.modelBrowse.size > 0) {
-        const bp = st.scene.pick(e.clientX, e.clientY, (m) => st.modelBrowse.has(m) && m.isEnabled() && m.isVisible, false, st.camera);
-        const at = bp?.hit === true && bp.pickedPoint ? ([bp.pickedPoint.x, bp.pickedPoint.y, bp.pickedPoint.z] as [number, number, number]) : null;
-        const to = browseTargetOnPress(st.router.all().length === 1 && holdRole === null, e.pointerType !== "mouse" || e.button === 0, st.greenBox !== null, at);
-        if (to !== null) st.browseGlide = { from: st.centreBlend.centreM, to, travelledMm: 0 };
-      }
+      // ⛔⛔ (2026-12-01, GM13-G0b — `SCENE_2_REWORK.md` §4.1 D-S3, his word: *"remove the change of orbit center (currently, when I press/left click
+      // and drag the orbit center moves)"*) the BROWSE GLIDE's press (2026-11-13: every press on a scene model's part or floor, no part in hand, started
+      // the centre's glide there) DELETED — a press on the model is the orbit's alone
 
       // ⛔ (2026-11-14, CL1) the empty-space press's centre (`EMPTY_PRESS_MOVES_TARGET`, off since 2026-10-02) and its deferred commit deleted
       // ⛔⛔ (2026-11-13, the owner: *"remove the zoom function entirely"*) no pinch zoom begins here any more
@@ -453,7 +446,7 @@ export function orbitDragStep(st: SceneState, pointerId: number, s: Sample, prev
     st.gizmoTravelPending = { mm: p.mm + Math.hypot(dx, dy) / mmToPx(1), mmX: p.mmX + Math.abs(dx) / mmToPx(1), mmY: p.mmY + Math.abs(dy) / mmToPx(1) };
   } else {
     st.centreBlend.advance(Math.hypot(dx, dy) / mmToPx(1));
-    st.browseFingerMm += Math.hypot(dx, dy) / mmToPx(1); // ⭐ (2026-11-13) the frame's finger travel — the minimum speed tops it up
+    // ⛔ (2026-12-01, GM13-G0b, D-S3) the browse glide's finger travel deleted with it
   }
   syncCentre(st);
   applyCamera(st);

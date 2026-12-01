@@ -510,7 +510,7 @@ export function createScene(
    */
 
   // ⏸⏸ (2026-11-14, the owner: *"no need for a marker. This can be deleted (or, better, commented out)"* — `PICK_AND_PLACE.md` §2 item 2) THE YELLOW
-  // CENTRE MARKER commented out (hidden since 2026-10-02): `st.centreMarker` is `null`, its two writers skip it.
+  // CENTRE MARKER commented out (hidden since 2026-10-02): `st.centreMarker` is `null`, its writer skips it (⛔ 2026-12-01, GM13-G0b: the browse glide's, the other, deleted).
   st.centreMarker = null;
 // ⏸   // ⚠ DIAGNOSTIC ONLY: a small marker at whatever §2 rule 1 chose to orbit around.
 // ⏸   // Without it the barycentre selection is invisible, and "it seems to orbit the right
@@ -610,8 +610,6 @@ export function createScene(
   st.orbitUserV = null;
   st.pendingPartCentre = null;
   st.modelBrowse = new Set();
-  st.browseGlide = null;
-  st.browseFingerMm = 0;
   st.pieceFrameStepM = 0;
   st.pieceGuardPeak = 0;
   st.pieceGuardPeakAt = 0;
