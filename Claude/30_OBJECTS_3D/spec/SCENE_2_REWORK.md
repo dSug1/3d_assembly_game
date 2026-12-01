@@ -55,13 +55,47 @@ The constants are the game's (`src/core/units.ts` → `Assets/Blender/scripts/ru
 
 | # | packet | what | its gate |
 |---|---|---|---|
-| G0 | **set up** | a new worktree (e.g. `../scene2_rework`) on a new branch from `1.0.158-Orbit_surface_Scene_1_closed`, its OWN `npm ci` (a real `node_modules`, never a junction); the one command on today's `.glb` as the baseline (its report kept outside the repo) | the baseline's numbers = §2's |
+| G0 | **set up** | a new worktree (e.g. `../scene2_rework`) on a new branch from `1.0.158-Orbit_surface_Scene_1_closed` (⇢ 2026-12-01: `../scene2_rework` on `1.0.161from1.0.160-Scene_2_rework`, from the workfront `1.0.160-` after `IN14`'s P8), its OWN `npm ci` (a real `node_modules`, never a junction); the one command on today's `.glb` as the baseline (its report kept outside the repo) | the baseline's numbers = §2's |
+| G0b | **the scene simplified** (his word 2026-12-01, §4.1) | the plinth and the lower case alone, no introduction, no centre moved by a press and drag, the pick-up commented out, the lower case held from boot | verify red first; the replay bit for bit on `Scene_1`, `Scene_0`, `Scene_0bis`; the zone probe on `Scene_1` and the new `Scene_2`; his look |
 | G1 | **the study** | §3's six decisions as one study (rules → obstacles and fallbacks → a design from prior art → an audit), in this file; asked to him BEFORE any build | his word on each |
 | G2 | **the build script calls the gate** | `build_engine.py` runs `scene_gate.run_gate(glb)` after its export and stops on anything but 0 (`SCENE_WORKFLOW.md` §11.2 item 2; the helper `scene_gate.py` exists) | the gate FAILS on today's parts (exit 1) — the control |
 | G3 | **the parts redrawn, part by part** | in `build_engine.py`: the proxies closed and on their pieces (D4 – D8), the caps (R1b), the collision pieces by C-R2 – C-R4 (a bore six slabs), a resting candidate each (decision 5); ghosts and seats on the pieces (D2). The plinth first (the host of everything), then the cases, the banks, the pistons, the heads, the exhausts, the pulley | per part: `check_part_solids.ts` passes on it; ⛔ never edit the owner's own `.blend` sources by hand without his word |
 | G4 | **the reach and the landing** | the one command: every part reaches its seat (C1), every way in starts at a place (B4 / C5, after §3.2's decision), the landing map's cost per stage (C2) | `check_scene.ts` exit 0 |
 | G5 | **the game side** | §3.1's rule for the plinth (if (a)); P2 driving on `Scene_2` behind its switch (0 = LIVE); the plunge if decided — each with its vectors, red first | `npm run verify`; G1 bit for bit on his `Scene_1` records at the defaults (nothing of `Scene_1` may move) |
 | G6 | **his look** | `Scene_2` played on the phone with the charts; then `RND6` (the iPhone's black screen on `Scene_2`'s reloads — its own row) | his word |
+
+### 4.1 G0b — the scene simplified before the study (2026-12-01, his word)
+
+His word: *"GM13: before we do G1, we will simplify the scene 2 scene: remove all the pieces and the introduction where the pieces rotate and land on the floor,
+leave only the plinth and the first part to be seated (the lower case), remove the change of orbit center (currently, when I press/left click and drag
+the orbit center moves), comment out the pick up of part. We will simply leave the plinth and the first part to be seated and piece/assembly
+polar/tilted-pole orbits. Then we will proceed to G1."*
+
+Found in the code (2026-12-01, read only): the scene is `src/content/scene_2.ts` (the model line: the `.glb`, the contact file, the boot rule); the plinth is
+**E01** (the boot rule's anchor), the lower case **E02** (step 2, `build_engine.py`); the introduction is `boot_anim_wiring.ts` under `bootAnimOn`;
+the centre moved by a press and drag is the BROWSE GLIDE — with no part held, a press on the model arms `st.browseGlide` (`pointer_wiring.ts`) and the
+drag's travel glides the centre to the point pressed (`render_loop.ts`, `browseArriveMm` 12 mm); the pick-up is `ModelPlay` (`model_bodies_wiring.ts`:
+its first-in-line pointer observer — the tap on the held part, the double tap that puts it down, the cycle, the pick — and the idle blend).
+
+* **D-S1 — the parts**: the descriptor's slice, `parts: ["E01", "E02"]` on the model line (`catalogSlice`: the nodes outside it disposed, no body made).
+  The `.glb` unchanged (G3 redraws it). The boot layout still reads the whole catalogue: E02 lies on its heap slot as today.
+* **D-S2 — no introduction**: `bootAnimOn` default **0** — the parts laid at once, no camera sweep. The module and its slider kept (his comparison;
+  the reworked scene may want an introduction back).
+* **D-S3 — no centre moved by a press and drag**: the browse glide DELETED (its press, its frame, its state, `browseArriveMm`). ⚠ Kept: the piece
+  orbit's own gizmo, which the held piece's ray places on the assembly every frame (`assemblyFrame`) — that IS the piece / assembly orbit, as on `Scene_1`.
+* **D-S4 — the pick-up commented out** (each block marked `GM13-G0b`, restored by uncommenting): the pick, the cycle, the double tap that puts the
+  held part down, the idle blend out to the scene orbit. Kept: the held part drawn at its proxy, the seat and the level's end.
+* **D-S5 — the face tap on the held part kept, at once**: with no double tap left on the held part there is nothing to wait for — its resting face
+  on the tap (⛔ the 300 ms window that waited for a put down).
+* **D-S6 — the lower case held from boot**: the first part by step among the parts sliced (E02), taken at the first frame of play by the pick's own
+  path (the orbited piece, the orbit's state reset, the resting face the one most down, the approach at its own distance, the highest pitch) —
+  ⛔ no episode charged and no camera switch (the view straight at the piece orbit).
+* **D-S7 — after the seat**: as today — E02 seated, the level ends (*"the engine is assembled"*), the scene orbit round the assembly; nothing to pick.
+* **D-S8 — the probes**: `pick_probe.mjs` and `seat_probe.mjs` walk the commented-out flow — PARKED (restored with it); `zone_probe.mjs`'s `s2` takes
+  E02 held from boot (no tap). A check that `Scene_2` boots with E01 + E02 alone, E02 held, no introduction.
+* **Gates**: `npm run verify` with the new vectors red first (the slice, the default, the browse glide gone, the boot hold); the replay BIT FOR BIT
+  on `Scene_1`, `Scene_0`, `Scene_0bis` against the branch's start (nothing of theirs may move); `zone_batch.sh` all pass on `Scene_1` and the new
+  `Scene_2`; then his look on the device.
 
 ## 5. The rules that bind `GM13`
 
