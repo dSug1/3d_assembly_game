@@ -218,7 +218,7 @@ and on a placed part (the gizmo); ALT / CTRL as the held second touch; Scene_2's
 | P5 | the face tap onto the last selected quad; the double tap undo; the empty tap inert | verify + probe | ✅ same |
 | P6 | Scene_2 (the pick at any distance, the flow ignoring the zone's pointers, no zone in the idle blend); the obsolete inputs gated; `INPUTS_TABLE.md`, `TUNING_MENU.md`, `PROVENANCE.md` | verify + probe Scene_2 | ✅ same + docs |
 | P7 | the gates: G-A verify; G-B the switch at 0 bit for bit against `9dacca36`; G-C the probes; an independent review; then DEPLOY; the docs as built | all green | ✅ §8.2 |
-| P8 | ⏳ after his look (given 2026-11-26): the obsolete code deleted (the switch removed) | his word | owed |
+| P8 | the obsolete code deleted, the switch removed — ⭐ his word 2026-12-01 (§10) | verify + the replay bit for bit at the default + the zone probes | 🔧 building |
 
 ## 8. As built (2026-11-25 night)
 
@@ -257,7 +257,7 @@ and on a placed part (the gizmo); ALT / CTRL as the held second touch; Scene_2's
   orbit started within 300 ms: the way back in now starts at once on another press; (8) the undo's history repaired by truncation; the way out's
   queries exact; a roll with nothing to snap to goes back to its base. The probe gained two checks (a blur mid-drag, then the orbit; `Scene_2`: a part
   picked and turned in the zone): all pass.
-* **G-D** his look on the device — ✅ 2026-11-26 on §9.2's build: *"Looks good on device"*; owed on §9.3 (the held press, 200 ms).
+* **G-D** his look on the device — ✅ 2026-11-26 on §9.2's build: *"Looks good on device"*; ✅ 2026-12-01 on §9.3: *"200ms OK"*.
 
 ### 8.3 Known limits (for his look)
 * The zone is a circle (the piece's bounding sphere on the glass, capped at a third of the short side): close in the piece fills more than that;
@@ -361,3 +361,25 @@ His word: *"modify so that a press or left click held on the piece shows the qua
   reads the uncommitted press's time, `heldPressEnds` (the release, a lost release). 3 vectors red first; `npm run verify` 210 files, 2650 vectors;
   `zone_batch.sh` all pass on `Scene_1` (the new `held`, touch and mouse: none at 150 ms, shown at 450 ms, the pose kept to 1e-5, held at the
   release, gone by 820 ms, no history step) and `Scene_2`; `held` shown red on the old wiring (4 FAIL).
+
+## 10. P8 — the switch removed, the obsolete inputs deleted (2026-12-01, his word)
+
+His word: *"IN14: proceed with P8. 200ms OK."* (his looks: §9.2 *"Looks good on device"*, §9.3 *"200ms OK"*).
+
+* **Why it changes nothing**: at the default (`pieceTurnZone` 1) every obsolete path is already dead in EVERY scene — the quads show only by the zone
+  (`pieceTurnQuadsShare`, 0 where the zone is off: no assembly, a piece placed), and the `=== 1` gates silence the quad taps, the empty tap's alignment,
+  the second finger's taps, ALT / CTRL, the turn's whole-check and the carousel wherever they run. Deleting them is a clean-up, proved by the replay.
+* **Deleted**: the switch (`pieceTurnZone`: the field, its validation, its slider, its URL) and, with it, what only the switch at 0 ran (§4.8's list):
+  the quads shown by the distance (65 %) and their size curve (`quadsShownFromM`, `quadSize`, `quadGrowthLogK`); the yaw carousel (`input/quad_carousel.ts`,
+  `quadSliceMaxDeg`, `orientCarousel`, `orientShown`, `shownTag`, `shownDirection`); the tap on a quad (`restingQuadPointer`, `quadPress`, `orientCubeTap`,
+  `quadSide` if nothing else reads it); the tap on empty space's alignment / roll (`orientTapShown`); the second finger's taps on empty space and on a
+  placed part (`holdTapTapsYellow`, the gizmo moved by a SECOND finger's tap — the FIRST finger's tap on a placed part still moves it, unchanged);
+  ALT / CTRL as the held second touch; `Scene_2`'s pick never nearer than 1.05 × the quads' distance; the red quad (`quadTurnFrame`, `quadTurnCheck`,
+  `QUAD_BLOCKED`, `quadCheckRan`); the turn's whole-check before an alignment or a roll (`pieceTurnBlocker` — the step back makes the room first, §4.5);
+  `selectRestingFace`'s old path (the face tap is the zone's, §4.6); `quadTapsAllowed`. Their vectors go with them; the structural ones that named the
+  switch are rewritten to the one path.
+* **Kept, unchanged**: the stuck check and its red pop-up (D-P14: its turns read by `restingPreview` / `pieceTurnVerdict`, paced as before); the first
+  finger's tap on a placed part (the gizmo, `retargetGizmo`); the resting contour (`restingContourShown`); every input of §4.8 not listed above.
+* **Gates**: `npm run verify` (the new vectors red against `8624e9ff`: the config has no `pieceTurnZone`, the source names it nowhere); the replay
+  (`replay_batch.sh`) at the default BIT FOR BIT against `8624e9ff` on `Scene_1`, `Scene_0bis`, `Scene_0` (its `moved:` line read); `zone_batch.sh` all
+  pass on `Scene_1` and `Scene_2`. Then his look.
