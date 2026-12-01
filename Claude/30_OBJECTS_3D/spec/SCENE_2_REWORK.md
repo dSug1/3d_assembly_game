@@ -96,6 +96,15 @@ its first-in-line pointer observer — the tap on the held part, the double tap 
 * **Gates**: `npm run verify` with the new vectors red first (the slice, the default, the browse glide gone, the boot hold); the replay BIT FOR BIT
   on `Scene_1`, `Scene_0`, `Scene_0bis` against the branch's start (nothing of theirs may move); `zone_batch.sh` all pass on `Scene_1` and the new
   `Scene_2`; then his look on the device.
+* **As built and gated (2026-12-01, `072c0f3a`)**: 17 files, +340 / −234. D-S1 `scene_2.ts`'s model line; D-S2 `gestureConfig.ts`; D-S3 the press
+  and frame blocks (`pointer_wiring.ts`, `render_loop.ts`), the state, `browseTargetOnPress` / `browseGlideAt` (`goal_lock.ts`), `browseArriveMm`
+  (menu 151 → 150; `modelBrowse` kept: the model's render meshes); D-S4 six `// ⛔ GM13-G0b` blocks in `ModelPlay` (the put down, the cycle, the
+  pick by a tap, the idle blend, `IDLE_MS`, `partsNear` / `pickParts`), line-commented; D-S5 `due: now`; D-S6 `bootPart()` + `pick(…, boot)` once
+  (`bootHeld`). 16 vectors (`tests/scene2_simplified.test.ts`, `scene_2` / `menu_layout` fixed; `browse_centre` cut to `modelBrowse`;
+  `config_override`'s sample key now `idleCatchMm`) RED against `d3e9ee84` (16 FAIL). `npm run verify` 210 files, **2659** vectors; the replay at the
+  defaults against the branch's start: `Scene_1`, `Scene_0`, `Scene_0bis` — 2 794 frames each, EVERY frame identical; `zone_batch.sh` all pass on
+  `Scene_1` and on `Scene_2` (bodies E01 + E02 alone, no introduction, E02 held from boot, 0 episodes, the zone's drag turns it and snaps it, never
+  into a part). ⏳ His look on the device (not deployed — his word). Next: G0's baseline (`check_scene.ts` on today's `.glb`), then G1.
 
 ## 5. The rules that bind `GM13`
 

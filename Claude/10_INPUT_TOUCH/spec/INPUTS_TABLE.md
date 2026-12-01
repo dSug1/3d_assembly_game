@@ -19,6 +19,8 @@ pinch, the wheel, the boot zoom); around the assembly **the PINCH is the APPROAC
 
 ⭐⭐⭐ **2026-11-14 (`1.0.143from1.0.142-Pick-up-of-parts`) — THE PICK-UP FLOW, a scene's `.glb` parts (`Scene_2`)** →
 [`../../20_GAME_RULES/spec/PICK_AND_PLACE.md`](../../20_GAME_RULES/spec/PICK_AND_PLACE.md): the rows marked *(`.glb` parts)* below; ⛔ no device look yet.
+⛔ **2026-12-01 (`GM13` G0b, branch `1.0.161from1.0.160-Scene_2_rework`)**: on `Scene_2` the pick, the cycle, the double tap that puts down and the idle
+blend COMMENTED OUT, the browse glide DELETED — the lower case held from boot, its face tap at once ([`SCENE_2_REWORK.md`](../../30_OBJECTS_3D/spec/SCENE_2_REWORK.md) §4.1).
 
 ## 0. ⭐⭐⭐ 2026-11-25 (`IN14`, `1.0.159-Orbit_of_piece`): THE PIECE ZONE — the one path since 2026-12-01 (`PIECE_TURN.md` §10: the switch `pieceTurnZone` deleted)
 
