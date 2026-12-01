@@ -188,6 +188,9 @@ and on a placed part (the gizmo); ALT / CTRL as the held second touch; Scene_2's
 
 ## 6. Decisions the lead made (for his review)
 
+✅ **ACCEPTED AS BUILT — all of D-P1 – D-P25** (his word 2026-12-01: *"do I need to make decisions on D-P1 to D-P25 ? I am OK with what has already been built."*). Those his later words replaced stand as
+replaced (D-P1, D-P11 by P8; D-P4, D-P8 by his gains; D-P16 by his 2.00).
+
 * **D-P1** — a switch `pieceTurnZone` (default 1); 0 = LIVE `fe917b8`'s inputs, his comparison on the device. The obsolete code stays until his look (P8).
 * **D-P2** — the zone a circle on the glass (§4.1): 5 mm margin, 9 mm floor, a third of the short side as cap.
 * **D-P3** — the commit (§4.2): the tap slop, or the deadband after the tap time.
