@@ -155,7 +155,6 @@ export function installTuningMenu(st: SceneState): void {
           // ⭐⭐⭐ (2026-11-25, IN14, `PIECE_TURN.md`) a drag started on the held piece turns it; the step back; the roll; the face tap; the undo
           title: "PIECE ZONE",
           sliders: [
-            tunable(st, "piece zone: a drag on the piece turns it (1; 0 = fe917b8's inputs)", "pieceTurnZone", 0, 1, 1),
             tunable(st, "zone: margin round the piece on the glass (mm)", "pieceZoneMarginMm", 0, 30, 1),
             tunable(st, "zone: smallest radius (mm)", "pieceZoneMinMm", 4, 30, 1),
             tunable(st, "zone: largest radius (share of the short side)", "pieceZoneCapShare", 0.1, 0.5, 0.01),
@@ -353,7 +352,7 @@ export function installTuningMenu(st: SceneState): void {
       ],
     },
     {
-      // ⭐ The gizmo, its red / green sections and the faces contour they are cut from; the resting-face quads' shape.
+      // ⭐ The gizmo, its red / green sections and the faces contour they are cut from (⛔ 2026-12-01, IN14 P8: the quads' yaw slice and growth sliders deleted).
       title: "GIZMO & SECTIONS",
       sliders: [
         tunable(st, "sections drawn (green / red): on (1) / off (0)", "sectionLines", 0, 1, 1),
@@ -364,10 +363,6 @@ export function installTuningMenu(st: SceneState): void {
         tunable(st, "gizmo face edge margin (mm)", "gizmoEdgeMarginMm", 0, 20, 0.5),
         // ⭐ prototype (2026-10-11, *"add a slider to hide the pink gizmo"*)
         tunable(st, "yellow gizmo (the orbit centre's ring): shown (0 = hidden; 1 = shown)", "pinkGizmoVisible", 0, 1, 1),
-        tunable(st, "yellow quad: slice of yaw at most (°)", "quadSliceMaxDeg", 10, 180, 1),
-        // ⭐ prototype (2026-10-12, *"create a slider for the power of the scaling distance"*)
-        // ⭐ (2026-10-12, *"instead of power 3 for the quad scale, use a logarythm curve so that the quads and resting face grow faster when they are small"*) — the log curve's steepness (0 = a straight line)
-        tunable(st, "resting-face quads: growth steepness (log curve) with the gizmo's distance", "quadGrowthLogK", 0, 50, 0.5),
       ],
       subsections: [
         {

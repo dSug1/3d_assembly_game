@@ -174,7 +174,7 @@ export interface SceneState {
     readonly second: number;
     first: number | null;
     mode: import("../input/hold_gesture").HoldMode;
-    /** ⭐ (2026-10-11) its press changed the pink face (a new one, aligned to) or named a resting face — then its tap taps nothing (`holdTapTapsYellow`). */
+    /** ⭐ (2026-10-11) its press changed the pink face (a new one, aligned to) or named a resting face (⛔ 2026-12-01, IN14 P8: its tap does nothing any more). */
     pressActed: boolean;
     /** ⭐ (2026-10-12) where the second touch's press hit a PLACED part (`null`: elsewhere) — its TAP moves the orbit centre there. */
     readonly centreAt: readonly [number, number, number] | null;
@@ -199,20 +199,13 @@ export interface SceneState {
       readonly fill: import("@babylonjs/core/Meshes/mesh").Mesh;
       readonly edges: import("@babylonjs/core/Meshes/linesMesh").LinesMesh;
     }[];
-    /** ⭐ (2026-10-12) this frame's growth (the side ÷ the full side, `quadSize`) — the resting face's yellow contour scales by it too (`restingFillFrame`). */
+    /** ⭐ (2026-10-12) this frame's growth (the side ÷ the full side: 1 while shown — ⛔ 2026-12-01, IN14 P8: the size by the distance, `quadSize`, deleted). */
     growth: number;
     /** ⭐ (2026-10-12) the quads shown this frame — the resting face's yellow contour is hidden with them (`restingFillFrame`). */
     shown: boolean;
   } | null;
-  /** ⭐ (2026-10-12) a press on a resting-face quad: the side clicked (the direction to sit against), its press, its last sample, a drag yet. */
-  quadPress: { readonly pointerId: number; readonly side: import("../core/vec").Vec3; readonly pressed: import("../input").Sample; prev: import("../input").Sample; dragging: boolean } | null;
-  /** ⭐ (2026-10-12) THE PINK DIRECTION: the CANDIDATE (the direction facing the camera most from the resting face; −1 none), and the one last
-   * TAPPED (shown instead until the candidate changes — `cand` the candidate then). */
-  orientShown: { candidate: number; clicked: { readonly tag: number; readonly cand: number } | null };
-  /** ⭐ (2026-10-19) the yellow quad's loop (`fixedCarousel`, over the quads' planes), for the quads and the slice it was built for */
-  orientCarousel?: { readonly key: string; readonly c: import("../input/quad_carousel").QuadCarousel } | null;
-  /** ⭐ (2026-10-13) the yellow quad's tap checked: what blocks its turn (`null`: free — yellow; else RED), when and for what it was checked. */
-  quadTurnCheck: { blockedBy: string | null; key: string; at: number };
+  // ⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §10) the press on a quad (`quadPress`), the pink direction by yaw and the one tapped (`orientShown`,
+  // `orientCarousel`) and the red quad's turn check (`quadTurnCheck`) deleted with the switch
   /** ⭐ (2026-10-13) the orbited piece's solver's cost per frame, ms (an exponential mean over ~30 frames) — the HUD reads it. */
   pieceGuardMs: number;
   /** ⭐ (2026-10-13) the solver's cost THIS frame, and the peak of the last 2 s (when it was set). */
@@ -274,8 +267,6 @@ export interface SceneState {
   pieceGuardCarryMs: number;
   /** ⭐ (the third audit) the relocation's search for the piece's place (`key`): the candidate to resume from, −1 when exhausted there. */
   relocateCursor: { key: string; from: number };
-  /** ⭐ (the fifth audit) the red quad's check ran this frame — the stuck check waits a frame (staggered). */
-  quadCheckRan: boolean;
   /** ⭐ (the third audit) the turn in flight is HELD (its next increment refused) — the yellow quad shows red. */
   restAlignHeld: boolean;
   /** ⭐ (2026-10-13) the taps on the orbited piece — a DOUBLE tap while stuck respawns it. */

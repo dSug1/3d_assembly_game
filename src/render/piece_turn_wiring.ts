@@ -1,6 +1,6 @@
 /**
  * ⭐⭐⭐ (2026-11-25, `IN14` — `Claude/10_INPUT_TOUCH/spec/PIECE_TURN.md`; the owner: *"proceed as you recommended (md files, packets)"*) **THE PIECE ZONE,
- * WIRED** — under `pieceTurnZone` 1. The rules are `input/piece_turn.ts`'s; this holds the gesture in flight (`st.pieceTurn`) and calls the actions:
+ * WIRED** — the one path since 2026-12-01 (P8, §10: its switch deleted). The rules are `input/piece_turn.ts`'s; this holds the gesture in flight (`st.pieceTurn`) and calls the actions:
  * - **the zone** (§4.1): a first press within the piece's sphere on the glass (+ margin, floored, capped) — noted, NOT consumed: the router latches it and
  *   its tap is the tap it always was (R3); its MOVES are the zone's;
  * - **the commit** (§4.2) → the TURN under the finger (§4.3, about the piece's centre), the lit quad, the release's SNAP onto it;
@@ -152,9 +152,9 @@ export function newPieceTurnState(): PieceTurnState {
   };
 }
 
-/** ⭐ The zone's rules apply: the switch at 1, a piece in hand round the assembly, not placed. */
+/** ⭐ The zone's rules apply: a piece in hand round the assembly, not placed. */
 export function pieceTurnOn(st: SceneState): boolean {
-  return st.cfg.pieceTurnZone === 1 && st.greenBox !== null && assemblyOn(st) && !st.orbitPiecePlaced;
+  return st.greenBox !== null && assemblyOn(st) && !st.orbitPiecePlaced;
 }
 
 /** ⭐ A new orbit, a pick, a put down, a respawn: everything of the zone forgotten (the history, the last quad, the step back). */
@@ -297,7 +297,7 @@ const dot4 = (a: Quat, b: Quat): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[
 
 /**
  * ⭐⭐ A TURN STARTS (§4.5): the piece's centre held where it is; the way out asked (the frame decides: free at once — TURNING, else OUT). `restore`: what a
- * refused way out puts back. `false`: no piece, the switch at 0.
+ * refused way out puts back. `false`: no piece in the zone (`pieceTurnOn`).
  */
 function beginTurn(st: SceneState, now: number, restore: Restore): boolean {
   const pt = st.pieceTurn;
@@ -359,11 +359,11 @@ export function pieceTurnPre(st: SceneState): void {
 
 /** ⭐ The turn waits while the piece steps out (`restAlignFrame`). */
 export function pieceTurnWaits(st: SceneState): boolean {
-  return st.cfg.pieceTurnZone === 1 && st.pieceTurn.phase === "OUT";
+  return st.pieceTurn.phase === "OUT";
 }
 /** ⭐ The sphere is free: no turn is checked (`restAlignFrame`'s held step skipped). */
 export function pieceTurnFree(st: SceneState): boolean {
-  return st.cfg.pieceTurnZone === 1 && st.pieceTurn.phase === "TURNING";
+  return st.pieceTurn.phase === "TURNING";
 }
 
 /**

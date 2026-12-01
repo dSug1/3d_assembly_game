@@ -4,13 +4,9 @@
  * quads' non-yellow edges highlight and their corresponding face fill 30% more transparent"* · *"Hide the yellow highlight of the resting face when
  * the quads are not shown. When the quads are shown, make the highlight of the resting face green (same as the highlight when sliding)"* ·
  * *"Continue to green highlight the resting face and the coplanar faces boundary when sliding is allowed"*; `RESTING_FACE_ALIGNMENT.md` §30).
- * Pure: what a tap may do, what the resting face's contour shows, how faint a quad is.
+ * Pure: what the resting face's contour shows, how faint a quad is. ⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §10) what a tap may do (`quadTapsAllowed`)
+ * deleted: the piece zone's face tap turns the piece at any distance, a tap on empty space turns nothing.
  */
-
-/** ⭐ A tap on empty space (either touch) turns the piece to the yellow quad, and a tap on the piece makes the face tapped its resting face — only while the quads are SHOWN. */
-export function quadTapsAllowed(quadsShown: boolean): boolean {
-  return quadsShown;
-}
 
 /** ⭐ The resting face's (green) contour: shown with the quads, or while a slide is available or on (the hover's green); hidden otherwise. */
 export function restingContourShown(quadsShown: boolean, slideReady: boolean): boolean {

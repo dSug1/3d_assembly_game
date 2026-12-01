@@ -180,7 +180,7 @@ describe("⭐⭐ prototype — the roll to the next couple of symmetry axes", ()
     expect(roll).toMatch(/const roll = nextCoupleRoll\(from, p\.restingFace\.normal, p\.restingFlush, pinkAxes, view, sense\);/);
     expect(roll).toMatch(/st\.restRoll = \{ \.\.\.rr, couple: \[roll\.rest, roll\.pink\], rolls: rr\.rolls \+ sense \};/); // signed: the net rolls
     expect(roll).toMatch(/st\.restAlign = \{ from: shown, t0: now, base: roll\.q \};/);
-    const p = code("render/pointer_wiring.ts");
+    const p = code("render/piece_turn_wiring.ts"); // ⛔ (2026-12-01, IN14 P8) the face tap is the piece zone's (`pieceZoneFaceTap`)
     expect(p).toMatch(/const carry = st\.restRoll !== null && st\.restRoll\.key === restTargetKey\(st\) \? st\.restRoll\.rolls : 0;/);
     expect(w).toMatch(/st\.restAligned = false;\s*st\.restRoll = null;/); // the respawn
     expect(code("render/hud_paint.ts")).toMatch(/ · a\$\{st\.restRoll\.couple\[0\]\}∥b\$\{st\.restRoll\.couple\[1\]\}/);

@@ -311,7 +311,6 @@ export function alignRestingFace(st: SceneState, now: number, carryRolls = 0): b
       (r.restAxis < 0 ? " (no long axes to pair)" : `, long axes a${r.restAxis} ∥ a${r.pinkAxis}`);
   }
   void paired; // ⭐ the first alignment pairs the LONG axes (above); the rolls use every edge-to-edge couple (2026-10-10)
-  const pinkWas = st.pinkTargetNormal;
   st.pinkTargetNormal = target?.normal ?? null; // ⭐ (2026-10-12) the orientation cube lights this direction's facet
   const pinkAxes: readonly Vec3[] = target?.flush ?? [];
   // ⭐⭐ (2026-10-09, the owner: *"when a new resting face is selected and no change in the pink face, the numbers of rolls applied to the
@@ -335,16 +334,8 @@ export function alignRestingFace(st: SceneState, now: number, carryRolls = 0): b
     }
     if (rolls !== 0 && couple !== null) st.lastVerdict += ` — ${Math.abs(rolls)} roll${Math.abs(rolls) > 1 ? "s" : ""} carried over (${rolls > 0 ? "clockwise" : "counter-clockwise"}): a${couple[0]} ∥ b${couple[1]}`;
   }
-  // ⛔⛔ (2026-10-13, `COLLISION.md` §11) the turn checked WHOLE before it starts — refused when it would push the piece into a part (a turn
-  // cut short would leave the resting face misaligned); nothing changes, no episode — ⭐⭐⭐ (2026-11-25, IN14 §4.5) with the piece zone the STEP BACK makes
-  // the room first (`piece_turn_wiring.ts`): no check here
-  const blockedBy = st.cfg.pieceTurnZone === 1 ? null : pieceTurnBlocker(st, base);
-  if (blockedBy !== null) {
-    st.pinkTargetNormal = pinkWas;
-    st.lastVerdict = `orbit: the turn is blocked by ${blockedBy} — refused`;
-    st.hudDirty = true;
-    return false;
-  }
+  // ⛔⛔ (2026-12-01, IN14 P8) the turn's whole-check before it starts (`pieceTurnBlocker`, `COLLISION.md` §11) deleted — the piece zone's STEP BACK
+  // makes the room first (`piece_turn_wiring.ts`, §4.5)
   st.restAlign = { from: q, t0: now, base }; // ⭐ about the resting face's centre — the anchor (`placeByFaceCentre`)
   st.restAligned = true; // ⭐ from now on the piece no longer turns against the orbit (§2bis)
   // ⭐ (2026-10-09) what it aligned TO — the next tap on the same target ROLLS to the next edge (`rollRestingFace`) against that face's
@@ -434,13 +425,7 @@ export function rollRestingFace(st: SceneState, now: number, sense: 1 | -1 = 1, 
     st.hudDirty = true;
     return false;
   }
-  // ⛔⛔ (2026-10-13, `COLLISION.md` §11) refused when the whole turn is not free — ⭐ (IN14 §4.5) with the piece zone the step back makes the room first
-  const blockedBy = st.cfg.pieceTurnZone === 1 ? null : pieceTurnBlocker(st, roll.q);
-  if (blockedBy !== null) {
-    st.lastVerdict = `orbit: the roll is blocked by ${blockedBy} — refused`;
-    st.hudDirty = true;
-    return false;
-  }
+  // ⛔⛔ (2026-12-01, IN14 P8) the whole-check (`pieceTurnBlocker`) deleted — the piece zone's step back makes the room first (§4.5)
   // ⭐⭐ (2026-10-09) about the resting face's CENTRE — it is the anchor the orbit places (`placeByFaceCentre`), so it stays put
   st.restAlign = { from: shown, t0: now, base: roll.q };
   st.restRoll = { ...rr, couple: [roll.rest, roll.pink], rolls: rr.rolls + sense }; // ⭐ signed: the net rolls (2026-10-10)
@@ -637,7 +622,6 @@ export function respawnStuckPiece(st: SceneState): void {
   syncCentre(st);
   st.pieceMoveBlocked = false;
   st.pieceStuck = STUCK_FRESH;
-  st.quadTurnCheck = { blockedBy: null, key: "", at: 0 };
   st.lastVerdict = "orbit: stuck — double tap on the piece: respawned at its spawn transform (⚠ an episode malus to come)";
   // ⭐ the verdict line is the boot alignment's at the next frame: the HUD's collision slot keeps the respawn for 2 s
   st.lastCollision = "stuck → respawned (⚠ episode malus owed)";
@@ -1270,7 +1254,7 @@ export function pieceSolverEnv(st: SceneState, anchorOf: (q: OrbitQ) => Vec3 = (
 /**
  * ⭐⭐ (2026-10-13, the owner: *"the red message shall appear if all delta position and quad rotations are blocked"*; §12) — is EVERY move of
  * the piece blocked? Its position: the SOLVER's own answer (`stuckProbe`: a small step each way along both ring coordinates). Its turns: every
- * direction's quad tap (aligned to it, or its roll when already aligned there), by the same gap rule (`pieceTurnBlocker`). Asked once the
+ * direction's turn (aligned to it, or its roll when already aligned there), by the same gap rule (`pieceTurnVerdict`). Asked once the
  * input was blocked (or the piece is inside the margin) and the shown piece has caught up: ONE check every `STUCK_EVERY_MS`, in turn
  * (`stuckNext`); a round's verdict holds for its key (§12ter, §12quater).
  */
@@ -1282,9 +1266,6 @@ export function queriesLeft(st: SceneState): number {
 const OUT_OF_FRAME: unique symbol = Symbol("OUT_OF_FRAME");
 
 export function pieceStuckFrame(st: SceneState): void {
-  // ⭐ (the sixth audit) read and cleared FIRST — an early return below left it stale for a later frame
-  const quadRan = st.quadCheckRan;
-  st.quadCheckRan = false;
   const b = st.greenBox;
   const q = st.pieceQ;
   if (b === null || q === null || st.orbitPiecePlaced || worldPlacementOf(st.world, b.name) === null) {
@@ -1296,8 +1277,6 @@ export function pieceStuckFrame(st: SceneState): void {
     if (!stuckKeep(st.pieceStuck.anchor, ringAnchorAt(st, q), STUCK_PROBE_M)) st.pieceStuck = STUCK_FRESH;
     return;
   }
-  // ⭐ (the fifth audit) staggered: not on a frame the red quad's check already ran
-  if (quadRan) return;
   // ⭐⭐⭐ (2026-11-12, F5) within what the frame left: nothing left — asked again on a later frame
   if (queriesLeft(st) < 1) return;
   const t0 = performance.now();
@@ -1339,7 +1318,7 @@ export function pieceStuckFrame(st: SceneState): void {
       const d = st.orientDirs[k - 1]!;
       const roll = aligned !== null && d.normal[0] * aligned[0] + d.normal[1] * aligned[1] + d.normal[2] * aligned[2] > 0.9998;
       const turn = restingPreview(st, d, roll);
-      // ⭐ (F5) the turn's sweep within what is left — cut: undecided (⛔ `pieceTurnBlocker`: unbounded, ~61 at the gap kept)
+      // ⭐ (F5) the turn's sweep within what is left — cut: undecided (⛔ an unbounded sweep: ~61 at the gap kept)
       const v = turn === null ? "a part" : pieceTurnVerdict(st, turn, left - n);
       if (v === "PENDING") throw OUT_OF_FRAME;
       blocked = v !== null;
@@ -1362,15 +1341,10 @@ export function pieceStuckFrame(st: SceneState): void {
 
 /**
  * ⭐⭐⭐ (2026-10-13, `COLLISION.md` §11, §12) — WHAT BLOCKS the orbited piece's turn to `q` about its resting face's centre, the whole turn
- * swept by the gap rule (`turnSweep`, the slerp the alignment plays); `null` when it is free. Read before an align or a roll starts (refused when blocked) and for the
- * yellow quad (red while its tap's turn is blocked).
+ * swept by the gap rule (`turnSweep`, the slerp the alignment plays); `null` when it is free — ⭐ (the sixth audit) under `budget` gap queries,
+ * `"PENDING"` when it ran out (the stuck check asks again on its next turn). ⛔ (2026-12-01, IN14 P8) `pieceTurnBlocker` (the whole-check before an
+ * align or a roll, and the red quad's) deleted: read by the stuck check alone.
  */
-export function pieceTurnBlocker(st: SceneState, q: Quat): string | null {
-  const v = pieceTurnVerdict(st, q, Infinity);
-  return v === "PENDING" ? "a part" : v;
-}
-
-/** ⭐ (the sixth audit) the turn's verdict under `budget` gap queries — `"PENDING"` when it ran out (the red quad asks again next frame). */
 export function pieceTurnVerdict(st: SceneState, q: Quat, budget: number): string | null | "PENDING" {
   const b = st.greenBox;
   const p = st.orbitPieces.find((o) => o.mesh === b);

@@ -11,7 +11,6 @@ import {
   pieceRespawnArmed,
   keepSense,
   orbitFrame,
-  quadCheckBudget,
   stuckGate,
   turnSweep,
   relocationKey,
@@ -691,13 +690,12 @@ describe("⭐⭐⭐ §12 — the orbited piece's solver", () => {
       expect(s.position && s.turns && !s.fast).toBe(true);
     });
 
-    it("⭐ the two paced checks never share a frame: the stuck check skips the frame the red quad's ran", () => {
+    it("⛔ (2026-12-01, IN14 P8) the two paced checks' staggering deleted with the red quad's check: the stuck check alone", () => {
       const g = readFileSync(new URL("../src/render/green_box_wiring.ts", import.meta.url), "utf8").replace(/\s+/g, " ");
-      // ⭐ (the sixth audit) read and cleared FIRST, before any early return
-      expect(g).toContain("const quadRan = st.quadCheckRan; st.quadCheckRan = false;");
-      expect(g).toContain("if (quadRan) return;");
+      expect(g).not.toContain("quadCheckRan");
+      expect(g).not.toContain("if (quadRan) return;");
       const c = readFileSync(new URL("../src/render/orient_cube.ts", import.meta.url), "utf8").replace(/\s+/g, " ");
-      expect(c).toContain("if (budget === null) return; st.quadCheckRan = true;");
+      expect(c).not.toContain("quadCheckRan");
     });
   });
 
@@ -791,12 +789,7 @@ describe("⭐⭐⭐ §12 — the orbited piece's solver", () => {
       expect(rested).toBe(false);
     });
 
-    it("⭐⭐⭐ THE RED QUAD is asked while the piece MOVES, with what the frame's solve left (⛔ paused at > 3 mm a frame: red almost to the far ring)", () => {
-      // due on a changed key after the pace, whatever the motion; the budget is the cap minus the solve's queries
-      expect(quadCheckBudget(true, 120, 100, 24, 6)).toBe(18);
-      expect(quadCheckBudget(true, 50, 100, 24, 6)).toBeNull(); // the pace
-      expect(quadCheckBudget(false, 500, 100, 24, 0)).toBeNull(); // nothing changed
-      expect(quadCheckBudget(true, 500, 100, 24, 23)).toBeNull(); // the solve took the frame
+    it("⭐⭐⭐ a turn's sweep within a budget (⛔ 2026-12-01, IN14 P8: the red quad's schedule, `quadCheckBudget`, deleted with its check)", () => {
       // FREE AT ONCE when clear by more than the turn's whole sweep: one query
       let n = 0;
       expect(turnSweep(() => (n++, 0.2), Math.PI / 2, 0.08, 0.001, 24, 24)).toBeNull();

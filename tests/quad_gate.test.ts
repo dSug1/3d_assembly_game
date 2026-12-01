@@ -2,36 +2,32 @@
  * GOLDEN VECTORS — prototype: **THE QUADS GATE THE TURN** (2026-10-15, the owner; `input/quad_gate.ts`, `RESTING_FACE_ALIGNMENT.md` §30): a tap
  * turns the piece or picks its resting face only while the quads are shown; the hosting face's yellow is deleted; the resting face's contour is
  * green and shown with the quads or a slide; the unlit quads 30 % fainter; the quads hidden at 65 % of the farthest distance.
+ * ⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §10) the gate on the taps (`quadTapsAllowed`) and the quads by the distance (`quadsShownFromM`) deleted with
+ * the switch: the piece zone's face tap turns the piece at any distance, a tap on empty space turns nothing, the quads show by its gesture.
  */
 import { readFileSync, existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { QUAD_UNLIT_FILL_SHARE, quadEdgeAlpha, quadFillAlpha, quadTapsAllowed, restingContourShown } from "../src/input/quad_gate";
+import * as quadGate from "../src/input/quad_gate";
+import { QUAD_UNLIT_FILL_SHARE, quadEdgeAlpha, quadFillAlpha, restingContourShown } from "../src/input/quad_gate";
+import * as orientationSet from "../src/core/orientation_set";
 import { DEFAULT_CONFIG, validateGestureConfig } from "../src/input/gestureConfig";
-import { quadsShownFromM } from "../src/core/orientation_set";
 
 const code = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8").replace(/\s+/g, " ");
 
 describe("⭐⭐⭐ the quads gate the turn (2026-10-15, the owner: *\"Allow the quad rotation on tap only if the quads are shown. Also, allow the resting face selection by tap on piece only if quads are shown.\"*)", () => {
-  it("⭐⭐⭐ a tap turns the piece, or picks its resting face, only while the quads are shown", () => {
-    expect(quadTapsAllowed(true)).toBe(true);
-    expect(quadTapsAllowed(false)).toBe(false);
-  });
-  it("⭐⭐⭐ wired: the tap on empty space (first and second touch, through `orientTapShown`) and the tap on the piece (`selectRestingFace`) ask it first", () => {
-    const q = code("render/orient_cube.ts");
-    const tapShown = q.slice(q.indexOf("export function orientTapShown"));
-    expect(tapShown.indexOf("if (!quadTapsAllowed(st.restingQuads?.shown === true)) return false;")).toBeGreaterThan(0);
-    expect(tapShown.indexOf("if (!quadTapsAllowed(st.restingQuads?.shown === true)) return false;")).toBeLessThan(tapShown.indexOf("orientCubeTap(st, tag)"));
+  it("⛔⛔ (2026-12-01, IN14 P8) the gate deleted: the face tap is the piece zone's (`pieceZoneFaceTap`, at any distance), the tap on empty space turns nothing", () => {
+    expect("quadTapsAllowed" in quadGate).toBe(false);
     const p = code("render/pointer_wiring.ts");
-    const sel = p.slice(p.indexOf("function selectRestingFace"));
-    expect(sel.indexOf("if (!quadTapsAllowed(st.restingQuads?.shown === true)) return false;")).toBeGreaterThan(0);
-    expect(sel.indexOf("if (!quadTapsAllowed(st.restingQuads?.shown === true)) return false;")).toBeLessThan(sel.indexOf("restOnTappedFace(st, faceId)"));
-    expect(code("render/hold_wiring.ts")).toContain("orientTapShown(st)"); // the second touch's tap goes through the same gate
+    const sel = p.slice(p.indexOf("export function selectRestingFace"));
+    expect(sel).toContain("if (st.orbitPiecePlaced) return false; // ⭐ (2026-10-14) a piece placed in its goal keeps its faces return pieceZoneFaceTap(st, faceId); }");
+    expect(code("render/orient_cube.ts")).not.toContain("function orientTapShown");
+    expect(code("render/hold_wiring.ts")).not.toContain("orientTapShown(st)");
   });
-  it("⭐⭐⭐ the hosting face's yellow (and red) is DELETED, and with it the supporting face as the mating direction: the shown direction is the tapped one, else the candidate", () => {
+  it("⭐⭐⭐ the hosting face's yellow (and red) is DELETED, and with it the supporting face as the mating direction — ⛔ (2026-12-01, P8) the lit quad is the piece zone's", () => {
     expect(existsSync(new URL("../src/input/support_face.ts", import.meta.url))).toBe(false);
     const q = code("render/orient_cube.ts");
     expect(q).not.toMatch(/supportFace|supportHighlight|support-face-outline/);
-    expect(q).toContain("return st.orientShown.clicked?.tag ?? st.orientShown.candidate;");
+    expect(q).toContain("restingQuadsFrame(st, pieceTurnLit(st));");
     expect(code("render/scene_state.ts")).not.toMatch(/supportFace|supportHighlight/);
   });
 });
@@ -75,7 +71,7 @@ describe("⭐⭐ the quads (2026-10-15, the owner: *\"Make the quads' non-yellow
     expect(() => validateGestureConfig({ ...DEFAULT_CONFIG, quadUnlitAlpha: -0.1 })).toThrow();
     expect(() => validateGestureConfig({ ...DEFAULT_CONFIG, quadUnlitAlpha: 1.1 })).toThrow();
     const q = code("render/orient_cube.ts");
-    expect(q).toContain("x.edges.alpha = quadEdgeAlpha(lit, st.cfg.quadUnlitAlpha) * share;"); // ⭐ (2026-11-25, IN14 §4.3) × the piece zone's fade (1 at `pieceTurnZone` 0)
+    expect(q).toContain("x.edges.alpha = quadEdgeAlpha(lit, st.cfg.quadUnlitAlpha) * share;"); // ⭐ (2026-11-25, IN14 §4.3) × the piece zone's fade
     expect(q).toContain("(x.fill.material as StandardMaterial).alpha = quadFillAlpha(lit, st.cfg.quadUnlitAlpha) * share;");
     expect(q).not.toMatch(/QUAD_EDGE_ALPHA|QUAD_ALPHA\b/); // one place: `quad_gate.ts` and the tunable
     // ⭐ (2026-11-13) the opacity in RENDERING, the yellow gizmo's switch in GIZMO & SECTIONS (just below it before)
@@ -87,9 +83,9 @@ describe("⭐⭐ the quads (2026-10-15, the owner: *\"Make the quads' non-yellow
     expect(m).toContain('tunable(st, "yellow gizmo (the orbit centre\'s ring): shown (0 = hidden; 1 = shown)", "pinkGizmoVisible", 0, 1, 1)');
     expect(m).not.toContain('"pink gizmo (the orbit centre');
   });
-  it("⭐⭐ hidden nearer than 65 % of the farthest distance — ⛔ half", () => {
-    expect(quadsShownFromM(6)).toBeCloseTo(3.9, 12);
-    expect(quadsShownFromM(1)).toBeCloseTo(0.65, 12);
+  it("⛔⛔ (2026-12-01, IN14 P8) no longer hidden by the distance (65 % of the farthest — ⛔ half before): shown by the piece zone's gesture", () => {
+    expect("quadsShownFromM" in orientationSet).toBe(false);
+    expect(code("render/orient_cube.ts")).toContain("const share = pieceTurnQuadsShare(st, performance.now());");
   });
 });
 
@@ -112,9 +108,9 @@ describe("⛔⛔ the quads' edges never faded (2026-10-15, the owner: *\"the sli
 });
 
 describe("⭐⭐ the audit of 2026-10-15 (Fable): the quads' distance from the gizmo's TARGET, not the ring mesh", () => {
-  it("⭐⭐ with the yellow gizmo hidden its mesh is not placed — the quads (and so the tap gate and the resting contour) read the target the ring is drawn at", () => {
+  it("⛔ (2026-12-01, IN14 P8) no distance read any more (the quads by the distance deleted) — and never the ring mesh's", () => {
     const q = code("render/orient_cube.ts");
-    expect(q).toContain("const gizmo = st.centreBlend.targetM;");
+    expect(q).not.toContain("st.centreBlend.targetM");
     expect(q).not.toContain("st.pinkRing?.position");
   });
 });

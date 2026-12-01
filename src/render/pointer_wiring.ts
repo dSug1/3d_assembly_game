@@ -1,14 +1,12 @@
 /**
  * THE POINTER HANDLER — every press, move and release, routed by `IN2` and dispatched to the rules; it holds calls, not rules. ⛔⛔ (2026-11-02) no
  * press holds a part any more: the parts' translation, rotation, alignment, snap and undo are deleted (the code is at commit `d8134eb`) — every press
- * is the orbit's, the approach's, the pinch's, the held second touch's, the slide's or the quads'.
+ * is the orbit's, the approach's, the pinch's, the held second touch's, the slide's or the piece zone's (⛔ 2026-12-01, IN14 P8: the quads' taps deleted).
  *
  * ⭐ Split out of `scene.ts` on 2026-09-26 (the owner: *"make everything as much modular as
  * possible"*). Every function takes the scene's `st: SceneState` first.
  */
 import { elevationGainScale } from "../input/orbit";
-import { quadTapsAllowed } from "../input/quad_gate";
-import { orientTapShown, restingQuadPointer, shownDirection } from "./orient_cube";
 import { pieceRespawnArmed, pieceTapAction } from "../input/piece_orbit_solver";
 import { pieceRingRangeM, pieceSolveRuns, respawnStuckPiece } from "./green_box_wiring";
 import { worldPlacementOf } from "../core/object_model";
@@ -16,7 +14,7 @@ import { GREEN_PIECE_ORBIT_ZOOM, orbitSlideDirection, orbitSwayDegAt, orbitSwayK
 import { clampCameraRadiusM } from "../input/camera_radius";
 import { browseTargetOnPress, goalLocked, orbitTargetOnPress, orbitTargetOnRelease } from "../input/goal_lock";
 import type { Sample } from "../input";
-import { alignRestingFace, orbitTravelStep, orbitDvPerMm, restOnTappedFace, restTargetKey, topPauseOn } from "./green_box_wiring";
+import { orbitTravelStep, orbitDvPerMm, topPauseOn } from "./green_box_wiring";
 import { pauseYawStep } from "../input/top_pause";
 import { approachDistance, closeInGain, isApproachKey, ORBIT_PITCH_MAX_RAD, orbitDy } from "../input/assembly_orbit";
 import { approachInput, approachRelease, assemblyOn, pieceOrbitOn, seamOutFeed, tiltClampStep, zoneFinger } from "./assembly_wiring";
@@ -122,12 +120,7 @@ export function installPointerHandler(st: SceneState): void {
       st.hudDirty = true;
       return;
     }
-    // ⭐⭐ (2026-10-12, §21) A PRESS IN THE ORIENTATION CUBE'S WINDOW IS THE CUBE'S — before the router: it never orbits
-    // ⭐⭐ (2026-10-12) a press on a resting-face quad is the quads' (a tap aligns to its side; a drag orbits)
-    if (restingQuadPointer(st, info.type, e, s, (id, ss, prev) => orbitDragStep(st, id, ss, prev))) {
-      st.hudDirty = true;
-      return;
-    }
+    // ⛔⛔ (2026-12-01, IN14 P8) a press on a resting-face quad (`restingQuadPointer`: a tap aligned to its side) deleted — no tap on a quad
 
     if (info.type === PointerEventTypes.POINTERDOWN) {
       const pick = info.pickInfo;
@@ -249,11 +242,9 @@ export function installPointerHandler(st: SceneState): void {
       } else if (st.modelTapTaken === e.pointerId) {
         st.modelTapTaken = null; // ⭐ (2026-11-14) the pick-up flow took this tap (the held part's, a cycle's — `model_bodies_wiring.ts`)
       } else if (st.hold === null && e.pointerId !== MOUSE_SECOND_ID && tapped) {
-        // ⭐⭐ (2026-10-12, *"a left click / first touch tap on empty is equivalent to a left click / first touch tap on the polyhedron pink face"*) —
-        // a TAP elsewhere taps the cube's face SHOWN — ⭐⭐⭐ (2026-11-25, IN14 §4.7) the piece zone: a single tap there does nothing, a DOUBLE tap undoes
-        if (st.cfg.pieceTurnZone === 1) {
-          if (!gizmoTapped) pieceZoneEmptyTap(st, routed.pressed, s.t);
-        } else orientTapShown(st);
+        // ⭐⭐⭐ (2026-11-25, IN14 §4.7) a TAP elsewhere — the piece zone: a single tap there does nothing, a DOUBLE tap undoes (⛔ 2026-12-01, P8: the tap
+        // on empty space aligning to the yellow quad, `orientTapShown`, deleted)
+        if (!gizmoTapped) pieceZoneEmptyTap(st, routed.pressed, s.t);
       }
     }
     st.hudDirty = true;
@@ -324,9 +315,6 @@ export function forgetPointers(st: SceneState): void {
 export function orbitDragStep(st: SceneState, pointerId: number, s: Sample, prev: Sample): void {
   const dx = s.x - prev.x;
   const dy = s.y - prev.y;
-  // ⭐⭐ (2026-10-12, *"… keep on rolling the resting piece on this quad until the next delta position"*) — a drag drops the quad tapped:
-  // the yellow quad is the candidate again
-  if (dx !== 0 || dy !== 0) st.orientShown.clicked = null;
   if (st.greenBox !== null) {
     // ⭐ The orbit finger's own tracker — the camera reads from it whether the input is MOVING, per axis.
     if (st.orbitMotion === null || st.orbitMotion.pointerId !== pointerId) {
@@ -472,25 +460,11 @@ export function orbitDragStep(st: SceneState, pointerId: number, s: Sample, prev
 }
 
 /**
- * ⭐⭐ prototype — **THE FACE HIT BECOMES THE RESTING FACE**, aligned (§13): a tap on the orbited piece (any touch, any button), or the desktop's
- * key pressed over it (2026-10-11). ⭐ (2026-10-09) the pink face unchanged since the last alignment: its rolls carry over to the new resting
- * face, at once. One episode; the highlights shown, then held and faded. `false` if nothing was aligned.
+ * ⭐⭐ prototype — **THE FACE HIT BECOMES THE RESTING FACE**, aligned (§13): a tap on the orbited piece (any touch, any button). `false` if nothing was aligned.
+ * ⭐⭐⭐ (2026-11-25, IN14 §4.6, his second and fourth modifications) the piece zone's: at any distance, onto the last selected quad, else the nearest
+ * (`pieceZoneFaceTap`). ⛔ (2026-12-01, P8) its old path (only while the quads showed, onto the yellow quad) deleted.
  */
 export function selectRestingFace(st: SceneState, faceId: string): boolean {
   if (st.orbitPiecePlaced) return false; // ⭐ (2026-10-14) a piece placed in its goal keeps its faces
-  // ⭐⭐⭐ (2026-11-25, IN14 §4.6, his second and fourth modifications) the piece zone: at any distance, onto the last selected quad, else the nearest
-  if (st.cfg.pieceTurnZone === 1) return pieceZoneFaceTap(st, faceId);
-  // ⭐⭐⭐ (2026-10-15, the owner: *"allow the resting face selection by tap on piece only if quads are shown"*)
-  if (!quadTapsAllowed(st.restingQuads?.shown === true)) return false;
-  // ⭐⭐ (2026-10-14, the owner: *"a tap on the green-turquoise piece will select it as the resting face and align it with the current yellow-highlighted quad or part's face"*) — aligned to the direction SHOWN now (the yellow quad; ⛔ the gizmo's supporting face is deleted, 2026-10-15)
-  // — ⛔ it aligned to the direction last TAPPED, whatever was yellow
-  const shown = shownDirection(st);
-  if (shown !== null) st.pinkDir = shown;
-  const carry = st.restRoll !== null && st.restRoll.key === restTargetKey(st) ? st.restRoll.rolls : 0;
-  if (!(restOnTappedFace(st, faceId) && alignRestingFace(st, performance.now(), carry))) return false;
-  st.episodes.touch(--st.episodeSeq, true, true);
-  st.episodes.sync(true);
-  st.lastVerdict = st.lastVerdict.replace("orbit: tap 1 — ", `orbit: ${faceId} — the resting face now; `);
-  st.hudDirty = true;
-  return true;
+  return pieceZoneFaceTap(st, faceId);
 }

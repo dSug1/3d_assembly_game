@@ -586,11 +586,8 @@ export function createScene(
   st.orientDirs = [];
   st.orientDirty = true;
   st.restingQuads = null;
-  st.quadPress = null;
-  st.orientShown = { candidate: -1, clicked: null };
   st.pieceTurn = newPieceTurnState(); // ⭐⭐⭐ (2026-11-25, IN14) the piece zone
   st.modelIdle = 0;
-  st.quadTurnCheck = { blockedBy: null, key: "", at: 0 };
   st.pieceGuardMs = 0;
   st.pieceGuardFrameMs = 0;
   st.pieceDeferred = false;
@@ -622,7 +619,6 @@ export function createScene(
   st.pieceStuck = STUCK_FRESH;
   st.pieceGuardCarryMs = 0;
   st.relocateCursor = { key: "", from: 0 };
-  st.quadCheckRan = false;
   st.restAlignHeld = false;
   st.pinkDir = null;
   st.pinkTargetNormal = null;
@@ -668,13 +664,13 @@ export function createScene(
   st.scoreOverlay = createScoreOverlay();
   st.lastCollision = "";
   st.lastCollisionAt = -Infinity;
-  // ⭐⭐⭐ **THE MOUSE'S SECOND TOUCH** (ALT / CTRL, the orbit's held one) and the wheel. ⛔ One call, at
+  // ⭐⭐⭐ **THE MOUSE'S LAYER** (the left button, Alt / F10 kept from the browser's menu) and the wheel. ⛔ One call, at
   // Babylon's own pre-pointer seam: no DOM event is stopped or created, only `pointerType ===
   // "mouse"` is looked at, and the scene's gesture code below is untouched.
   // ⛔⛔ (2026-11-13, the owner: *"remove the zoom function entirely"*) the WHEEL ZOOM deleted — the wheel does nothing (the page does not scroll)
-  st.mouseLayer = attachMouseSecondTouch(st.canvas, st.scene,
-  // ⭐⭐ (2026-10-11, `RESTING_FACE_ALIGNMENT.md` §20) ALT / CTRL is the orbit's HELD SECOND TOUCH whenever a piece is orbited
-  () => st.greenBox !== null && st.cfg.pieceTurnZone !== 1); // ⭐⭐⭐ (2026-11-25, IN14 §4.8) the piece zone: ALT / CTRL no longer the held second touch
+  // ⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §4.8) ALT / CTRL no longer the orbit's HELD SECOND TOUCH (2026-10-11, `RESTING_FACE_ALIGNMENT.md` §20): no
+  // predicate given, the key never presses it
+  st.mouseLayer = attachMouseSecondTouch(st.canvas, st.scene);
   // ⭐⭐ TUNABLES MAY BE OVERRIDDEN FROM THE URL, so a number can be A/B'd ON THE
   // DEVICE without a rebuild — e.g. `?rollFilterBeta=0&rollAngle=45`. Every value
   // here is an `IN5` placeholder, and `IN5` is a device procedure. ⛔ ONE config

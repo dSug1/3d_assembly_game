@@ -65,19 +65,20 @@ describe("⭐⭐ wired — the orbit step, the turns, the red quad", () => {
     const c = flat("render/collision_wiring.ts");
     expect(c).toContain("return { shapes: SHAPES, bounds: BOUNDS, skinM: skin, bisectIterations: 8, exempt: (a, b) => frozen(a) || frozen(b) || hiddenOrbited(st, a) || hiddenOrbited(st, b) };");
   });
-  it("⭐⭐ a turn checked WHOLE before it starts — the align and the roll refused when blocked (nothing changes, no episode)", () => {
+  it("⛔⛔ (2026-12-01, IN14 P8 — `PIECE_TURN.md` §4.5) a turn NO LONGER checked whole before it starts (`pieceTurnBlocker`): the piece zone's step back makes the room first", () => {
     const g = flat("render/green_box_wiring.ts");
-    // ⭐ (2026-11-25, IN14 §4.5) with the piece zone the step back makes the room first: checked only at `pieceTurnZone` 0
-    expect(g).toContain("const blockedBy = st.cfg.pieceTurnZone === 1 ? null : pieceTurnBlocker(st, base); if (blockedBy !== null) { st.pinkTargetNormal = pinkWas;");
-    expect(g).toContain("const blockedBy = st.cfg.pieceTurnZone === 1 ? null : pieceTurnBlocker(st, roll.q); if (blockedBy !== null) {");
+    expect(g).not.toContain("function pieceTurnBlocker");
+    expect(g).not.toContain("pieceTurnBlocker(st,");
+    expect(g).not.toContain("const pinkWas = st.pinkTargetNormal;");
+    expect(g).not.toMatch(/orbit: the (turn|roll) is blocked by/);
   });
-  it("⭐⭐ *\"highlight the quad in red instead of yellow and back to yellow when rotation is allowed again\"* — its tap's turn checked (at most every 100 ms)", () => {
+  it("⭐⭐ *\"highlight the quad in red instead of yellow and back to yellow when rotation is allowed again\"* — ⛔ (2026-12-01, IN14 P8) its tap's own check deleted (`quadTurnFrame`, `QUAD_CHECK_MS`); red while the turn is HELD", () => {
     const c = flat("render/orient_cube.ts");
-    expect(c).toContain("const q = restingPreview(st, dir, roll); const v = q === null ? null : pieceTurnVerdict(st, q, budget); if (v === \"PENDING\") return; qc.key = key; qc.at = now; qc.blockedBy = v;");
+    expect(c).not.toContain("function quadTurnFrame");
+    expect(c).not.toContain("QUAD_CHECK_MS");
     expect(c).not.toContain("QUAD_PAUSE_STEP_M"); // ⭐ (the sixth audit) no longer paused while the piece moves
-    expect(c).toContain("x.edges.color = lit ? (st.quadTurnCheck.blockedBy !== null || st.restAlignHeld ? QUAD_BLOCKED : QUAD_LIT) : QUAD_EDGE;"); // ⭐ red while held too (the third audit)
-    expect(c).toContain('r ? [r.w, r.x, r.y, r.z].map((x) => x.toFixed(4)).join(",") : "", sceneSignature(st)].join("|");'); // ⭐ re-judged when a part moves
-    expect(c).toContain("const QUAD_CHECK_MS = 100;");
+    expect(c).toContain("x.edges.color = lit ? (st.restAlignHeld ? QUAD_BLOCKED : QUAD_LIT) : QUAD_EDGE;"); // ⭐ red while held (the third audit)
+    expect(code("render/scene_state.ts")).not.toContain("quadTurnCheck:");
   });
 });
 

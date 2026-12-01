@@ -42,9 +42,9 @@ describe("⭐⭐⭐ the orientation cube, wired (2026-10-12, *\"Start with 2, si
     const g = code("render/green_box_wiring.ts");
     expect(g).toMatch(/const d = st\.pinkDir;\s*if \(d === null\) return null;\s*return \{\s*label: `cube \$\{dirLabel\(d\.normal\)\}`,/); // ⭐ (2026-10-12) the cube's facet ONLY
     expect(g).toContain("st.pinkTargetNormal = target?.normal ?? null;");
-    const c = code("render/orient_cube.ts");
-    expect(c).toMatch(/if \(st\.restAligned && st\.restRoll !== null && dirIndex\(st, st\.pinkTargetNormal\) === tag\) \{\s*acted = rollRestingFace\(st, now, 1\);/);
-    expect(c).toMatch(/st\.pinkDir = dir;\s*acted = alignRestingFace\(st, now\);/); // ⛔ (2026-10-12) no scene pink face to clear
+    // ⛔ (2026-12-01, IN14 P8) the quad's tap (`orientCubeTap`) deleted: the piece zone's snap sets the virtual pink face (its lit quad), the roll is its own
+    expect(code("render/orient_cube.ts")).not.toMatch(/function orientCubeTap|rollRestingFace|alignRestingFace/);
+    expect(code("render/piece_turn_wiring.ts")).toMatch(/st\.pinkDir = dir;\s*ok = alignRestingFace\(st, now\);/); // ⛔ (2026-10-12) no scene pink face to clear
     // ⛔ (2026-10-12, *"Alignment of resting face shall be with the cube only"*) — nothing ever clears the cube's facet: no part's face takes its
     // place; the boot sets the cube's +y (`BOOT_UP`)
     expect(code("render/hold_wiring.ts")).not.toContain("st.pinkDir = null");
@@ -65,8 +65,9 @@ describe("⭐⭐ the boot fix (2026-10-12, *\"Fix the boot\"*): with no pink fac
 });
 
 describe("⛔ the candidate direction (2026-10-19)", () => {
-  it("⛔ the quad facing the camera most (`candidateFace`) is deleted — the yellow quad is chosen by yaw (`quad_carousel.test.ts`)", () => {
+  it("⛔ the quad facing the camera most (`candidateFace`) is deleted — ⛔ (2026-12-01, IN14 P8) and the yellow quad by yaw after it (`input/quad_carousel.ts`)", () => {
     expect(existsSync(new URL("../src/input/orient_window.ts", import.meta.url))).toBe(false); // the module deleted whole (its last rules gone)
+    expect(existsSync(new URL("../src/input/quad_carousel.ts", import.meta.url))).toBe(false); // ⭐ (P8) the lit quad is the piece zone's
   });
 });
 
@@ -86,52 +87,29 @@ describe("⭐⭐ the resting-face quads (2026-10-12, *\"at the center of the res
   });
 });
 
-import { quadSide, quadSize, quadsShownFromM } from "../src/core/orientation_set";
+import * as orientationSet from "../src/core/orientation_set";
 describe("⭐⭐ the quads: their size with the gizmo's distance, capped; a click aligns to the side clicked (2026-10-12)", () => {
-  it("⭐ *\"grow with the distance of the piece to the pink gizmo\"* — (d/dRef)^power; *\"change the power 1.5 of the quads scaling to 3, maintain the 1.4 max scale\"* — never above 1; a slider", () => {
-    // ⭐⭐ *\"instead of power 3 for the quad scale, use a logarythm curve so that the quads and resting face grow faster when they are small\"* — ln(1 + k·t) / ln(1 + k), k = 9
-    const k = DEFAULT_CONFIG.quadGrowthLogK;
-    expect(k).toBe(9);
-    const f = (tt: number) => Math.log1p(k * tt) / Math.log1p(k);
-    // ⭐⭐ (2026-10-12, *"the 1.4 shall be reached at the maximum distance … There shall be no plateau"* → *"the min scale of the quads at the
-    // minimum distance shall be 0.1. the curve with the power (i.e. power 3) shall best fit those max and min scales at max and min distances"*)
-    expect(quadSize(0.1, 0.1, 5, k, 0.02, 0.5)).toBeCloseTo(0.02, 12); // the minimum at the nearest
-    expect(quadSize(5, 0.1, 5, k, 0.02, 0.5)).toBeCloseTo(0.5, 12); // the maximum at the farthest
-    expect(quadSize(3, 0.1, 5, k, 0.02, 0.5)).toBeLessThan(0.5); // ⛔ no plateau between the boot's 3 m and the farthest
-    expect(quadSize(2.55, 0.1, 5, k, 0.02, 0.5)).toBeCloseTo(0.02 + 0.48 * f(0.5), 12); // halfway: ln(5.5) / ln(10) = 0.74 — past a straight line's ½
-    expect(f(0.5)).toBeGreaterThan(0.5);
-    expect(f(0.1)).toBeCloseTo(Math.log(1.9) / Math.log(10), 12); // a tenth of the way: 0.28 of the growth — fastest when small
-    expect(quadSize(2.55, 0.1, 5, 0, 0.02, 0.5)).toBeCloseTo(0.26, 12); // k = 0: a straight line
-    expect(quadSize(9, 0.1, 5, k, 0.02, 0.5)).toBe(0.5);
-    expect(quadSize(0, 0.1, 5, k, 0.02, 0.5)).toBe(0.02);
-    expect(quadSize(1, 0.1, 5, k, 0.9, 0.5)).toBe(0.5); // a minimum above the maximum: the maximum
+  it("⛔⛔ (2026-12-01, IN14 P8) the size by the gizmo's distance (`quadSize`, `quadGrowthLogK`) and the quads hidden nearer than 65 % of the farthest (`quadsShownFromM`) deleted — at full size, shown by the piece zone's gesture", () => {
+    const m = orientationSet as unknown as Record<string, unknown>;
+    for (const k of ["quadSize", "quadSide", "quadsShownFromM", "QUADS_SHOWN_FROM_SHARE"]) expect(m[k]).toBeUndefined();
+    expect((DEFAULT_CONFIG as unknown as Record<string, unknown>).quadGrowthLogK).toBeUndefined();
     const c = flat("render/orient_cube.ts");
     expect(c).toContain("const QUAD_SIZE = 1.4;");
     expect(c).not.toContain("QUAD_MIN"); // ⭐ *"make the quad minimum one pixel"* (it was 0.01)
     expect(c).toContain("const onePx = trackingMetresPerPx(Math.hypot(at[0] - cam.x, at[1] - cam.y, at[2] - cam.z), st.camera.fov, st.canvas.clientHeight);");
-    // ⭐⭐ *\"the scale 0.1 should be reached at half the maximal distance. below this, the quads shall be hidden. fit the power curve accordingly\"*
-    expect(quadsShownFromM(6)).toBeCloseTo(3.9, 12); // ⭐ (2026-10-15) 65 % of the farthest (it was half)
-    // ⭐ (2026-11-25, IN14 §4.3) with the piece zone (`pieceTurnZone` 1) shown by its gesture at full size; at 0 by the distance, as before
-    expect(c).toContain("const from = quadsShownFromM(range.maxM);");
-    expect(c).toContain("const show = st.greenBox !== null && p.mesh.isEnabled() && (p.mesh.isVisible || p.mesh.metadata?.modelBody === true) && (zone ? share > 0 : d >= from);");
-    expect(c).toContain("const side = zone ? full : quadSize(d, from, range.maxM, st.cfg.quadGrowthLogK, onePx, full);");
-    expect(c).toContain("const side = zone ? full : quadSize(d, from, range.maxM, st.cfg.quadGrowthLogK, onePx, full); q.growth = side / full; q.root.scaling.setAll(side);");
-    expect(c).toContain("if (!q.quads.some((k) => k.fill.isVisible)) return false;");
+    expect(c).toContain("const show = st.greenBox !== null && p.mesh.isEnabled() && (p.mesh.isVisible || p.mesh.metadata?.modelBody === true) && share > 0;");
+    expect(c).toContain("q.growth = 1; // ⭐ at full size q.root.scaling.setAll(full);");
+    expect(c).not.toContain("quadSize(");
     expect(c).not.toContain("dRef");
     expect(c).not.toContain("GIZMO_RING_PX");
-    expect(c).not.toContain("GIZMO_RING_PX");
-    expect(code("render/tuning_menu.ts")).toContain('"quadGrowthLogK", 0, 50, 0.5)');
+    expect(code("render/tuning_menu.ts")).not.toContain('"quadGrowthLogK"');
   });
-  it("⭐ *\"click on one side or the other of the quad are differentiated so the piece can turn 180 degrees\"* — the normal on the eye's side", () => {
-    expect(quadSide([1, 0, 0], [0, 0, 0], [5, 1, 0])).toEqual([1, 0, 0]);
-    expect(quadSide([1, 0, 0], [0, 0, 0], [-5, 1, 0])).toEqual([-1, -0, -0]);
-  });
-  it("⭐ wired: a first press nearer than the scene on a quad is the quads'; a tap → `orientCubeTap` on the side's direction; a drag orbits", () => {
+  it("⛔⛔ (2026-12-01, IN14 P8) the tap on a quad deleted (`restingQuadPointer`, `orientCubeTap`, the side clicked `quadSide`)", () => {
     const c = flat("render/orient_cube.ts");
-    expect(c).toContain("if (other?.hit === true && other.distance < hit.distance - 0.005) return false;");
-    expect(c).toContain("const tag = st.orientDirs.findIndex((dd) => dot(dd.normal, p.side) >= SAME_DIR); if (tag >= 0) orientCubeTap(st, tag);");
-    expect(c).toContain("if (p.dragging) orbit(e.pointerId, s, p.prev);");
-    expect(flat("render/pointer_wiring.ts")).toContain("if (restingQuadPointer(st, info.type, e, s, (id, ss, prev) => orbitDragStep(st, id, ss, prev))) {");
+    expect(c).not.toContain("function restingQuadPointer");
+    expect(c).not.toContain("function orientCubeTap");
+    expect(flat("render/pointer_wiring.ts")).not.toContain("restingQuadPointer(");
+    expect(code("render/scene_state.ts")).not.toContain("quadPress:");
   });
 });
 
@@ -148,14 +126,12 @@ describe("⛔⛔ the window deleted; the quads carry it (2026-10-12, *\"remove t
     const cfg = DEFAULT_CONFIG as unknown as Record<string, unknown>;
     for (const k of ["orientCubeSizePct", "orientWindowXPct", "orientWindowYPct", "orientWindowFollow"]) expect(cfg[k]).toBeUndefined();
   });
-  it("⭐⭐ the PINK direction: the candidate (facing the camera most from the resting face), or the one tapped until the candidate changes", () => {
+  it("⭐⭐ the LIT direction: the piece zone's (⛔ 2026-12-01, IN14 P8: the pink direction by yaw, `carouselQuad`, and the one tapped, `orientShown`, deleted)", () => {
     const c = flat("render/orient_cube.ts");
-    expect(c).toContain("const k = at === null ? -1 : carouselQuad(st.orientCarousel.c, Math.atan2(cam.z - g.z, cam.x - g.x), prevPlane);"); // ⭐ (2026-10-19) by yaw
-    expect(c).not.toContain("sh.clicked.cand !== cand"); // ⭐ (2026-10-12) kept until the next drag, not until the candidate changes
-    expect(c).toContain("restingQuadsFrame(st, st.cfg.pieceTurnZone === 1 ? pieceTurnLit(st) : shownTag(st));"); // ⭐ (2026-11-25, IN14) the piece zone's lit quad at 1
-    // ⛔ (2026-10-15) the gizmo's supporting face as the mating direction is deleted: the tapped one, else the candidate
-    expect(c).toContain("return st.orientShown.clicked?.tag ?? st.orientShown.candidate;");
-    expect(c).toContain("st.orientShown.clicked = { tag, cand: st.orientShown.candidate };");
+    expect(c).not.toContain("carouselQuad(");
+    expect(c).toContain("restingQuadsFrame(st, pieceTurnLit(st)); // ⭐⭐⭐ (IN14 §4.3) the piece zone: its lit quad");
+    expect(c).not.toContain("st.orientShown");
+    expect(code("render/scene_state.ts")).not.toMatch(/orientShown:|orientCarousel\?:/);
   });
   it("⭐⭐ *\"highlight in yellow the quad which corresponds to the pink face of the cube\"* — the pink direction's plane, not the resting face's", () => {
     const c = flat("render/orient_cube.ts");
@@ -163,24 +139,25 @@ describe("⛔⛔ the window deleted; the quads carry it (2026-10-12, *\"remove t
     expect(c).toContain("const lit = pn !== null && Math.abs(dot(x.normal, pn)) >= SAME_DIR;");
     expect(c).not.toContain("QUAD_SAME");
   });
-  it("⭐ a tap on empty space taps the pink direction (through the quads)", () => {
-    expect(flat("render/orient_cube.ts")).toContain("const tag = shownTag(st); return tag >= 0 && orientCubeTap(st, tag);");
-    expect(flat("render/pointer_wiring.ts")).toContain("orientTapShown(st)");
+  it("⛔⛔ (2026-12-01, IN14 P8) a tap on empty space no longer taps the pink direction: a single tap does nothing, a double tap undoes (§4.7)", () => {
+    expect(flat("render/orient_cube.ts")).not.toContain("function orientTapShown");
+    expect(flat("render/pointer_wiring.ts")).not.toContain("orientTapShown(st)");
+    expect(flat("render/pointer_wiring.ts")).toContain("if (!gizmoTapped) pieceZoneEmptyTap(st, routed.pressed, s.t);");
   });
 });
 
 describe("⛔⛔ the piece before any quad (2026-10-12, *\"make sure the click/touch on the faces of the green piece to select the resting face takes precedence to the click/touch on any quad\"*)", () => {
-  it("⭐ a ray meeting the orbited piece is the piece's — checked before any quad is picked", () => {
+  it("⛔ (2026-12-01, IN14 P8) no quad is picked any more: the quads are never pickable, the piece's tap the only one", () => {
     const c = flat("render/orient_cube.ts");
-    const piece = c.indexOf("if (st.scene.pick(x, y, (m) => m === piece)?.hit === true) return false;");
-    expect(piece).toBeGreaterThan(0);
-    expect(piece).toBeLessThan(c.indexOf("const hit = st.scene.pick(x, y, (m) => fills.includes(m as Mesh));"));
+    expect(c).not.toContain("fills.includes(m as Mesh)");
+    expect(c).toContain("fill.isPickable = false;");
+    expect(c).toContain("edges.isPickable = false;");
   });
 });
 
 describe("⭐⭐ the resting face's yellow contour scales as the quads (2026-10-12, *\"scale the yellow highlight of the resting face in the same way as the quads\"*)", () => {
   it("⭐ the quads' growth kept each frame; the fill (its contour's parent) scaled by it about the face's centre", () => {
-    expect(flat("render/orient_cube.ts")).toContain("q.growth = side / full; q.root.scaling.setAll(side);");
+    expect(flat("render/orient_cube.ts")).toContain("q.growth = 1; // ⭐ at full size q.root.scaling.setAll(full);"); // ⭐ (2026-12-01, IN14 P8) at full size
     const g = flat("render/green_box_wiring.ts");
     // ⭐⭐ *\"same for the outline as for the quads: min 1 pixel, hidden below half max distance\"*
     // ⭐ (2026-10-14) shown in the MIRROR too (the quads hidden, growing again toward the gizmo)
@@ -193,7 +170,8 @@ describe("⭐⭐ the resting face's yellow contour scales as the quads (2026-10-
   });
 });
 
-import { elevationAtDistance, orbitOffset, pieceDistanceRange } from "../src/input/orbit";
+import * as orbitModule from "../src/input/orbit";
+import { elevationAtDistance, orbitOffset } from "../src/input/orbit";
 import { sceneConfig } from "../src/input/scene_rig";
 import { SCENE_1 } from "../src/content/scene_1";
 import { clampPieceRadiusM } from "../src/input/green_box";
@@ -205,11 +183,8 @@ describe("⭐⭐ the 1st and 4th rings at 6 m (5 m, then mirrored at 51°, both 
     expect(orbitOffset(cfg, 0, 0, 1).radiusM).toBeCloseTo(5.9944, 4);
     expect(clampPieceRadiusM(5.99, cfg)).toBeCloseTo(5.99, 12);
     expect(clampPieceRadiusM(7, cfg)).toBe(6);
-    // ⭐ the range the quads' size spans: the waist's nearest to the 1st / 4th ring's farthest
-    const range = pieceDistanceRange(cfg);
-    expect(range.maxM).toBeCloseTo(5.9944, 4);
-    expect(range.minM).toBeGreaterThan(0.08);
-    expect(range.minM).toBeLessThan(0.2);
+    // ⛔ (2026-12-01, IN14 P8) the range the quads' size spanned (`pieceDistanceRange`) deleted with the quads by the distance
+    expect("pieceDistanceRange" in orbitModule).toBe(false);
   });
   it("⭐ the boot: on the way up to the 1st ring, where the rings are 3 m from the centre", () => {
     expect(SCENE_1.orbit?.bootDistanceM).toBe(3);
@@ -232,10 +207,9 @@ describe("⭐ the quads seen through the piece (2026-10-12, *\"show the quads ev
 });
 
 describe("⭐⭐ the quad tapped stays yellow until the next drag (2026-10-12, *\"if one quad is clicked, it becomes the yellow quad since the left click/first touch on empty will keep on rolling the resting piece on this quad until the next delta position\"*)", () => {
-  it("⭐ an orbit drag step that moves drops it; nothing else does", () => {
-    expect(flat("render/pointer_wiring.ts")).toContain("const dy = s.y - prev.y; // ⭐⭐ (2026-10-12, *\"… keep on rolling the resting piece on this quad until the next delta position\"*) — a drag drops the quad tapped: // the yellow quad is the candidate again if (dx !== 0 || dy !== 0) st.orientShown.clicked = null;");
-    const c = code("render/orient_cube.ts");
-    expect(c.match(/clicked = null/g)).toBeNull();
+  it("⛔ (2026-12-01, IN14 P8) no quad is tapped any more: the drag drops nothing", () => {
+    expect(flat("render/pointer_wiring.ts")).not.toContain("st.orientShown.clicked = null");
+    expect(code("render/orient_cube.ts").match(/clicked = null/g)).toBeNull();
   });
 });
 
@@ -244,7 +218,7 @@ describe("⛔ the quads' reachability alert deleted (2026-10-19, the owner: *\"r
     expect(existsSync(new URL("../src/input/orient_window.ts", import.meta.url))).toBe(false);
     expect(flat("render/hud_paint.ts")).not.toContain("ringQuadAlert");
     expect(flat("render/orient_cube.ts")).not.toContain("ringQuadCheck");
-    expect(flat("render/orient_cube.ts")).toContain("const k = at === null ? -1 : carouselQuad(st.orientCarousel.c, Math.atan2(cam.z - g.z, cam.x - g.x), prevPlane);");
+    expect(flat("render/orient_cube.ts")).not.toContain("carouselQuad("); // ⛔ (2026-12-01, IN14 P8) the yellow by yaw deleted too: the piece zone's lit quad
   });
 });
 
