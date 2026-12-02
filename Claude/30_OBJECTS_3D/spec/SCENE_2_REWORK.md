@@ -186,8 +186,18 @@ expected with no new drawing** (G4 closes); verify; deploy.
   corner (less vertex overshoot pushes the arc outside its piece, C-R2). ⭐ Options for his word: (a) the fillet's distance read against the face's
   own facet (τ + its recorded sagitta, as R4 exempts a curve's facet); (b) the plinth's top bevel ≤ 1.2 mm (√((1.0 + 1.2)² + 1.2²) − 1.2 ≈ 1.3);
   (c) an exemption on the plinth. My recommendation: (a). Recorded as a drawing rule: `PART_AUTHORING.md` §6.4 D11.
+* ⭐ **F-G3 DECIDED and BUILT (2026-12-02, his word *"(a) for the corners"*)** — measured before the build (each failing sample printed): my
+  reading above was WRONG. One sample a face failed, and its real surface lay WITHIN τ — 1.29 mm under a corner facet (0.8 mm below the top), 0.29 mm
+  under the top's corner. What failed was the rim fillet's TURN, read at the NEAREST point: at a straddled corner that point lies on the vertical
+  wall beside (20° from the facet) or at the bevel's start (15° from the top) — never the sharp turn (≥ 20°) the rule asks — while R2 reads the
+  bevel UNDER the sample (45°, 46°). The root cause fixed in the check (`rimFillet`): the turn read under the sample, where R2 reads; the distance
+  still at the nearest point, within τ. (a)'s allowance (τ + the facet's sagitta) NOT built: no sample needs it (the geometric ≈ 1.6 mm lies at the
+  facet's very vertex, which no rule samples) — a tolerance widened with no measured need. Vector `proxy_rules` V2c (the plinth's corner in small:
+  a rounded plan corner, its straddled facets, a 2.1 mm round bevel all round) RED against the code before (6 × R2); its control (the bevel 8 mm:
+  deeper than τ) R2 both ways; the real-file pins: E01's R2 gone. **The gate on the slice: exit 0 — G4 CLOSED.** verify: 212 files,
+  2678 vectors. Not deployed (the offline checks only — the game identical to LIVE `b975edc`).
 
-### 4.5 His reports on the device (2026-12-01, LIVE `257016f`) — two bugs fixed, two answers
+### 4.5 His reports on the device (2026-12-01, LIVE `257016f`) — two bugs fixed (LIVE `b975edc`, 2026-12-02), two answers
 
 * *"the double tap to select the resting face is not working on the case piece"* — the tap on a held `.glb` part NEVER found its face: the body's
   proxy mesh carries no vertex normals (`getNormal(true)` null), and its winding turned the triangle normal inward (the face opposite) — fixed:
