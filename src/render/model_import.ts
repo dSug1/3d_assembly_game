@@ -27,6 +27,7 @@ import { contactFactors, positionKey, readContactFile, type ContactFile } from "
 import { bootWithRetries, type BootLayout, type BootPose } from "../core/boot_heaps";
 import { bootAnimator, type BootAnimator } from "./boot_anim_wiring"; // ANIMATION MODULE: boot
 import { makeModelBodies } from "./model_bodies_wiring";
+import { sortGlass } from "./glass_sort";
 import { bodyFrame, type BodyFrame } from "../core/model_bodies";
 import { glbBin, partFaces, partGeometry, type Placement } from "../core/glb_geometry";
 import { checkSolidsAtImport, readPartSolids } from "../core/part_checks";
@@ -187,6 +188,8 @@ async function place(
       mat.useRadianceOverAlpha = false;
     }
   }
+  // ⭐⭐ (2026-12-02, his report: the held case read inside out as it turned — `SCENE_WORKFLOW.md` §10.3 C8) the glass drawn BACK TO FRONT
+  sortGlass(st, render);
   st.shadowLevelSeen = null;
 
   // ⭐⭐ (2026-11-13, `SCENE_SETUP.md` §6.2 item 4) THE FINAL STAGE DOES NOT MOVE: every mesh's world matrix frozen (no recomputation per frame;

@@ -59,6 +59,9 @@ const CHART_EDGE_DIR_DEG = 0.25;
 const CHART_AXIS_DEG = 0.5;
 /** ⭐ A frame is SQUARE to a cap (one of its layouts) when its axis's component along the cap's normal is at most this (≈ 1.15°). */
 const CHART_SQUARE_COS = 0.02;
+/** ⭐ (2026-12-02 night, D-T5 reopened) a polygon cap's layout is square to a MAJOR edge direction: its edges at least this share of the longest direction's
+ *  (the REST rule's ¼, `RESTING_MIN_SHARE`) — a chamfer is none. */
+const CHART_LAYOUT_EDGE_SHARE = 0.25;
 /** ⭐ `costOn`: a frame's axis laid in the face's plane shorter than this (the axis near the face's normal) gives no section — the cost 180°. */
 const CHART_NO_SECTION = 0.05;
 /** ⭐ `upAt`: an up laid square to the view shorter than this (the view near the up) gives any heading — no up. */
@@ -400,7 +403,8 @@ export interface ChartAssignment {
  * 3. what is left: the RINGS chart about gravity;
  * 4. THE WHOLE RULE (D-Z5), the frames by their area, largest first: a frame whose faces, with the faces at home under gravity (columns or rings) that are
  *    CELLS in it at no cost (≤ `CHART_FREE_DEG`), cover more than `wholeShare` of the contour serves those too;
- * 5. each cap's SQUARE LAYOUTS: the candidate frames square to it (`CHART_SQUARE_COS`) in which it is a CELL, each held AXIS+ and AXIS-.
+ * 5. each cap's SQUARE LAYOUTS: the candidate frames square to it (`CHART_SQUARE_COS`) in which it is a CELL — ⭐ (2026-12-02, D-T5 reopened) or, square
+ *    to one of its own edges, not BROKEN (a polygon cap: a layout per edge direction) — each held AXIS+ and AXIS-.
  */
 export function assignCharts(faces: readonly ChartFace[], o: ChartOpts = DEFAULT_CHART_OPTS): ChartAssignment {
   const N = faces.length;
@@ -488,13 +492,36 @@ export function assignCharts(faces: readonly ChartFace[], o: ChartOpts = DEFAULT
   const homes = home as ChartHome[];
   const kind: HomeKind[] = homes.map((h, i) => (h.frame >= 0 ? frames[h.frame]!.kinds[i]! : h.rings ? (isEnd(i) ? "CAP" : "SKEW") : W.kinds[i]!));
   // each cap's square layouts (the tilted pole, generalised)
+  // ⭐⭐⭐ (2026-12-02 night — D-T5 REOPENED, `TILTED_POLE_CLOSE_IN.md` §5, O6; his report on `Scene_2`'s plinth, a 12-sided top) a cap that is NOT a
+  // rectangle takes a layout square to EACH of its own edges — the frames square to the cap and to one of its edges in which it is not BROKEN (BENT,
+  // a FAN): the entry edge's layout then taken (`capTiltHeading`'s `along`), the other edges slanted on the glass, their exits turning by their own
+  // angle. ⛔ D-C2 (a CELL only): no layout on any other polygon — no tilt, the square camera on the face left, the dy stalled at the pole (W8, F3, F4).
+  // A rectangle's frames are its CELLS: its four layouts unchanged, in the same order. ⭐⭐ (the same night, measured on the plinth) its MAJOR edges only:
+  // an edge direction whose edges add up to `CHART_LAYOUT_EDGE_SHARE` of the longest direction's at least — ⛔ every edge: a layout square to a 27 mm
+  // chamfer had the tiny corner facet beyond it as the tilted chart's END — a cap there, polar: the camera square to the rounded corner, the orbit
+  // pinned at its pole (his *"the camera stays on an oblique view around a vertical rounded corner and the orbit does not work"*). A regular polygon, a
+  // disc: every edge (all alike); a chamfer's entry takes the nearest major layout (`capTiltHeading`'s `along`).
+  const squareToAnEdge = (a: Vec3, f: ChartFace): boolean => {
+    const dirs: { e: Vec3; l: number }[] = [];
+    f.pts.forEach((p, k) => {
+      const e = sub(f.pts[(k + 1) % f.pts.length]!, p);
+      const l = len(e);
+      if (!(l > 0)) return;
+      const u = mul(e, 1 / l);
+      const d = dirs.find((x) => Math.abs(dot(x.e, u)) > 1 - CHART_SQUARE_COS * CHART_SQUARE_COS);
+      if (d !== undefined) d.l += l;
+      else dirs.push({ e: u, l });
+    });
+    const most = Math.max(...dirs.map((d) => d.l));
+    return dirs.some((d) => d.l >= CHART_LAYOUT_EDGE_SHARE * most && Math.abs(dot(a, d.e)) < CHART_SQUARE_COS);
+  };
   const layouts = new Map<number, ChartHome[]>();
   for (let i = 0; i < N; i++) {
     if (kind[i] !== "CAP") continue;
     const list: ChartHome[] = [];
     frames.forEach((c, k) => {
       if (Math.abs(dot(c.axis, faces[i]!.n)) > CHART_SQUARE_COS) return;
-      if (c.kinds[i] === "CELL") {
+      if (c.kinds[i] === "CELL" || (c.kinds[i] !== "BROKEN" && squareToAnEdge(c.axis, faces[i]!))) {
         list.push({ frame: k, rings: false, axis: c.axis, mode: "AXIS+" });
         list.push({ frame: k, rings: false, axis: c.axis, mode: "AXIS-" });
       }
@@ -523,7 +550,8 @@ const CHART_AXIS_CLEAN = 1e-9;
  * candidate headings the `hs` for which `capTilt(hs, n)` builds a layout — its F-vertical (F's `[0, 1, 0]` in the world) along the layout's up (`axis`
  * for AXIS+, its opposite for AXIS-), on a rectangle four headings 90° apart along its own edges; the one nearest today's (`tiltHeading(n, yaw)`) —
  * ⭐ today's value ITSELF when it is a candidate within `CHART_TILT_SAME_RAD`, else that candidate unwrapped next to it. `null`: no tilt — a side face
- * however steep (⛔ `holdsPole`'s 45°), a cap that is not a rectangle (D-C2), a facet not on the contour (a virtual cap: a pole held by an edge, D-C6).
+ * however steep (⛔ `holdsPole`'s 45°), ~~a cap that is not a rectangle (D-C2)~~ (⭐ 2026-12-02, D-T5 reopened: a polygon cap takes a layout per edge),
+ * a facet not on the contour (a virtual cap: a pole held by an edge, D-C6).
  * ⭐⭐⭐ (2026-11-16, `TILTED_POLE_CLOSE_IN.md` §16 — package C2W, W5) `along`: the heading CARRIED IN by the entry edge (`free_face.ts`'s
  * `freeEntryHeading`, a direction in the cap's plane) — the candidate whose F-vertical lies nearest it is taken (a tie: the first in the layouts' order),
  * still unwrapped next to today's (`tiltHeading`) and today's value itself when it is that candidate. ⛔ The snapped yaw's nearest alone: on a cap turned

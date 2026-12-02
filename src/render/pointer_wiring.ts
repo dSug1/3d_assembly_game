@@ -381,7 +381,10 @@ export function orbitDragStep(st: SceneState, pointerId: number, s: Sample, prev
     // ⭐⭐⭐ (2026-11-16, `TILTED_POLE_CLOSE_IN.md` §8, step C3) …and for the way out's turn, while it is alive (`seamOutFeed`): an orbit started finishes it
     if (asmOn && !shiftApproach) seamOutFeed(st, 0, Math.hypot(db.dx, db.dy) / mmToPx(1));
     // ⭐ prototype (green box), 2026-10-02: the orbit's own step, recorded for its INERTIA after the finger lifts (`OrbitInertia`).
-    st.orbitInertia.record(s.t, st.orbit.yaw - yaw0, travel.du); // ⭐ (2026-10-21) the TRAVEL taken — a coast goes on through the pause
+    // ⭐ (2026-10-21) the TRAVEL taken — a coast goes on through the pause. ⭐⭐ (2026-12-02 night, `Scene_2`'s walks — `SCENE_2_REWORK.md` §4.7) × the
+    // CLOSE-IN GAIN `kd`, as the step applied (the yaw recorded is the step applied, `kd` in it): ⛔ the pitch's travel recorded without it coasted at the
+    // far pace after the finger lifted — 1 / kd times the finger's (on `Scene_2`'s top, close in: 0.7 mm a frame under the finger, then 42 – 81 mm a frame)
+    st.orbitInertia.record(s.t, st.orbit.yaw - yaw0, travel.du * kd);
     void v0;
     // ⭐⭐ prototype (green box), the owner 2026-10-02: *"apply the sway to other objects when the green piece orbits"* → *"build
     // 1-3"*: the held body's own TRIGGER (`SwayWatcher` on the orbit finger) — but a SWING of the scene, as a block, about the

@@ -512,7 +512,13 @@ export function assignCharts(faces: Face[]) {
     let bent = 0;
     for (const c of charts) {
       if (Math.abs(dot(c.a, faces[i]!.n)) > 0.02) continue;
-      if (c.type[i] === "CELL") { list.push({ c, mode: "AXIS+" }); list.push({ c, mode: "AXIS-" }); } else if (c.type[i] === "BENT") bent++;
+      // ⭐ (2026-12-02 night, D-T5 reopened — `TILTED_POLE_CLOSE_IN.md` §5) or, not BROKEN, square to one of the cap's own edges: a polygon cap's layout per edge
+      const dirs: { e: V; l: number }[] = [];
+      faces[i]!.pts.forEach((p, k) => { const q = faces[i]!.pts[(k + 1) % faces[i]!.pts.length]!; const e: V = [q[0] - p[0], q[1] - p[1], q[2] - p[2]]; const l = Math.hypot(e[0], e[1], e[2]); if (!(l > 0)) return;
+        const u: V = [e[0] / l, e[1] / l, e[2] / l]; const d = dirs.find((x) => Math.abs(dot(x.e, u)) > 1 - 0.02 * 0.02); if (d !== undefined) d.l += l; else dirs.push({ e: u, l }); });
+      const most = Math.max(...dirs.map((d) => d.l));
+      const edgeSquare = dirs.some((d) => d.l >= 0.25 * most && Math.abs(dot(c.a, d.e)) < 0.02); // ⭐ its MAJOR edge directions (a chamfer none)
+      if (c.type[i] === "CELL" || (c.type[i] !== "BROKEN" && edgeSquare)) { list.push({ c, mode: "AXIS+" }); list.push({ c, mode: "AXIS-" }); } else if (c.type[i] === "BENT") bent++;
     }
     capHomes.set(i, list);
     capNote.push(`${faces[i]!.pts.length}-gon: ${list.length} square${list.length === 0 ? ` (${bent} bent)` : ""}`);

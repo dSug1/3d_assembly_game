@@ -91,14 +91,14 @@ describe("⭐⭐⭐ a cap's tilt heading from its square layouts (`capTiltHeadin
       }
     }
   });
-  it("⭐ a cap that is not a rectangle (a pentagon, a triangle — D-C2): no tilt", () => {
+  it("⭐ a cap that is not a rectangle (a pentagon, a triangle) — ⭐ (2026-12-02 night, D-T5 REOPENED: `TILTED_POLE_CLOSE_IN.md` §5) a tilt at every yaw: the layout square to one of its edges (⛔ D-C2: none)", () => {
     for (const sides of [5, 3]) {
       const { C, A } = atlas(mapOf(uprightPrism(sides)));
       const cs = caps(C);
       expect(cs.length).toBe(2);
       for (const f of cs) {
         expect(A.kind[C.indexOf(f)]).toBe("CAP");
-        for (const y of YAWS) expect(capTiltHeading(A, C, f.index, f.n, y)).toBeNull();
+        for (const y of YAWS) expect(capTiltHeading(A, C, f.index, f.n, y)).not.toBeNull();
       }
     }
   });

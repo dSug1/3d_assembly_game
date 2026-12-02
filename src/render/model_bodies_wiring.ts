@@ -255,7 +255,11 @@ class ModelPlay {
         //   this.pending = { kind: "put" };
         // } else if (pr.heldFace !== null) this.single = { faceId: pr.heldFace, due: now + this.st.cfg.doubleTapWindow };
         // ⭐ GM13-G0b (§4.1 D-S5): no double tap left to wait for — the tapped face rests AT ONCE (the next frame; ⛔ the 300 ms window)
-        if (pr.heldFace !== null) this.single = { faceId: pr.heldFace, due: now };
+        // ⭐⭐ (2026-12-02, his report: *"when I double tap on the face … the piece rotates twice and this face as a result is not the final resting
+        // face"* — `SCENE_WORKFLOW.md` §10.3 C9) the SECOND tap of a double tap selects nothing: the first rested its face at once and the piece is
+        // turning — ⛔ read as a second face tap, it hit the face then under the finger and turned the piece again
+        const kind = this.taps.record({ x: pr.x, y: pr.y, t: pr.t }, now);
+        if (kind !== "DOUBLE_TAP" && pr.heldFace !== null) this.single = { faceId: pr.heldFace, due: now };
         if (this.cycle !== null) this.cycle.armed = false;
         return;
       }
