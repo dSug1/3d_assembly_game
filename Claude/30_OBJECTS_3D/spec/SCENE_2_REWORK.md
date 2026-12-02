@@ -213,6 +213,12 @@ expected with no new drawing** (G4 closes); verify; deploy.
   2 206 (mid-turn) → 2 157 mm (snapped), the piece's centre 1 269 → 1 091 → 964 mm high. `Scene_1`'s cube reaches alike on every face. Holding r
   through a turn touches the camera follower (the closed orbit): ⏳ his word.
 
+### 4.6 The glass slightly more opaque (2026-12-02, his word *"make the transparent pieces slightly more opaque in the blender file and then export again properly. deploy"*)
+
+* `build_engine.py`'s `Glass` material: alpha **0.43 → 0.55** (metallic 1, roughness 0.75 kept) — the one material of every transparent piece (the
+  cases, the banks, the heads' discs). The full build (step 10: the `.blend`, the contact bake, the `.glb`, the gate on the slice — exit 0),
+  `b44c048d`; nothing in the game overrides the alpha. verify 2678. DEPLOYED main `0fc212e`. ⏳ his look.
+
 ## 5. The rules that bind `GM13`
 
 * Docs before build; root cause before patch; one owner per thing — no smoothing or undo layer over the logic; a failed build: question the spec
