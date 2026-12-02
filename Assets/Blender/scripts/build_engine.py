@@ -158,10 +158,11 @@ def textured(m, image):
 
 
 MAT = {
-    "glass": material("Glass", (1, 1, 1), metallic=1.0, roughness=0.75, alpha=0.43),   # ⭐ the owner's file, 2026-11-13 (*"I have changed
+    "glass": material("Glass", (1, 1, 1), metallic=1.0, roughness=0.75, alpha=0.55),   # ⭐ the owner's file, 2026-11-13 (*"I have changed
         # the material of the glass. see my world0_scene_2_engine_owner.blend file. apply the same"*, after *"too transparent"*): metallic 1,
         # roughness 0.3025, alpha 0.43 (0, 0.03, 0.26 before) — then *"INCREASE the roughness of the glass material to 0.75"*: a frosted,
-        # reflecting glass; its sheen tint and specular 0.507 are not glTF's
+        # reflecting glass; its sheen tint and specular 0.507 are not glTF's — ⭐ 2026-12-02 *"make the transparent pieces slightly more
+        # opaque"*: alpha 0.55 (0.43 before)
     "chrome": material("Chrome", srgb("C9CDD2"), metallic=1, roughness=0.14),
     "chromeH": material("ChromeHammered", srgb("C9CDD2"), metallic=1, roughness=0.2),
     "dark": material("Dark", srgb("55595F"), metallic=0.5, roughness=0.45),
