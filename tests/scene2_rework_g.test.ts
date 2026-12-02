@@ -69,8 +69,8 @@ describe("⭐⭐⭐ V3 — the slice's parts redrawn by the rules (G3: D-G10, D-
     expect(checkSolids(parts).map((f) => `${f.check} ${f.part} ${f.node}`)).toEqual([]);
   }, 60_000);
   it("one face a node, at least w across, neighbours 30° apart, on its real face (R7, R3, R4, R2 — its bevels absorbed since F-G1): no finding", () => {
-    // ⏳ F-G3 (§4.4, his word owed): the plinth's four top CORNERS — its straddled facet's vertex + its 2.1 mm bevel: 1.6 – 1.9 mm off, over τ
-    expect(checkProxyFaces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual(["R2 E01 UFM_E01_side_00", "R2 E01 UFM_E01_side_03", "R2 E01 UFM_E01_side_06", "R2 E01 UFM_E01_side_09", "R2 E01 UFM_E01_top"]);
+    // ⭐ (2026-12-02, F-G3 — §4.4, his word "(a) for the corners") the plinth's four top CORNERS pass: the rim fillet's turn read under the sample
+    expect(checkProxyFaces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual([]);
   }, 60_000);
   it("the plinth's proxy CLOSED (its top, its bottom, its twelve sides); the case's a node a face, its top and its notches' mouths CAPS", () => {
     const names = (id: string) => parts.find((p) => p.id === id)!.proxy.map((m) => m.name).sort();
