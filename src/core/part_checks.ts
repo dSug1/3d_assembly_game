@@ -691,8 +691,8 @@ export function fidelityOf(f: ProxyFaceModel, grid: ReturnType<typeof triGrid>, 
 }
 /**
  * ⭐⭐ (2026-12-01, his word on F-G1 — `PROXY_AND_COLLISION_RULES.md` §8 item 6) A SAMPLE ON A RIM FILLET of the face `f`: within w of its rim (its
- * boundary), its real surface within τ (the nearest point: the fillet's DISTANCE), TURNED from the face (over 1° — a flat real face is judged as
- * ever, its flush at the rim too) and under `RIM_FILLET_MAX_DEG`, and back on the face's own
+ * boundary), its real surface within τ (the nearest point: the fillet's DISTANCE), the real surface UNDER it (along the face's normal, where R2
+ * reads — F-G3) TURNED from the face (over 1° — a flat real face is judged as ever, its flush at the rim too) and under `RIM_FILLET_MAX_DEG`, and back on the face's own
  * surface within ρ (a point ρ in — square to a rim edge within w, or toward the centre — turns ≤ 30° from the face and ≥ 20° less than the sample: a
  * SHARP turn). A fillet deeper than τ, a face turned
  * in, a face over an opening, a coarse facet over a curve (a gradual turn): never one.
@@ -716,8 +716,12 @@ export function rimFillet(f: ProxyFaceModel, grid: ReturnType<typeof triGrid>, r
   return (p) => {
     const near = f.boundary.map(([, e]) => e).filter((e) => pointSegment(p, e.a, e.b) < PROXY_FACE_MIN_MM);
     if (near.length === 0 || f.n === null) return false;
-    const on = grid.nearest(p, PROXY_CURVE_TOL_MM);
-    const m = on === null ? null : rn[on.t];
+    // its DISTANCE: the nearest real surface within τ
+    if (grid.nearest(p, PROXY_CURVE_TOL_MM) === null) return false;
+    // ⭐ (2026-12-02, F-G3 — his word "(a) for the corners") its TURN read UNDER the sample, along the face's normal — the surface R2 judges there (⛔ at
+    // the nearest point: at a straddled corner it is the wall beside or the fillet's start, 15 – 20° — never a sharp turn: the plinth's corners)
+    const hit = grid.cast(p, f.n, PROXY_FACE_MIN_MM);
+    const m = hit === null ? null : rn[hit.t];
     if (m === null || m === undefined) return false;
     const a = angleDeg(m, f.n);
     if (!(a > R7_PLANAR_DEG && a < RIM_FILLET_MAX_DEG)) return false;

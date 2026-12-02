@@ -92,6 +92,44 @@ describe("⭐⭐ V2b (2026-12-01, his word on F-G1 — `PROXY_AND_COLLISION_RULE
   });
 });
 
+/** ⭐ (2026-12-02, F-G3 — his word *"(a) for the corners"*) THE PLINTH'S CORNER in small: a block 160 × 160 (plan x, y), 57.7 tall (z), ONE plan corner
+ *  ROUNDED (r 46, 24 steps), its top edge all round a ROUND BEVEL `b` (3 steps, Blender's `bevel` profile 0.5) in its render; its proxy the SHARP
+ *  outline STRADDLING the arc (`build_engine.py` `straddled_rect`: two facets 30° and 60°, at k·r from the arc's centre, k 0.97) — a node a face */
+const straddledCorner = (b: number, L = 80, r = 46, Z = 57.7 / 2, k = 0.97): PartSolids => {
+  const c = L - r;
+  const outline = (d: number): [number, number][] => [[-(L - d), -(L - d)], [L - d, -(L - d)], ...Array.from({ length: 25 }, (_, i): [number, number] => [c + (r - d) * Math.cos((Math.PI / 2) * (i / 24)), c + (r - d) * Math.sin((Math.PI / 2) * (i / 24))]), [-(L - d), L - d]];
+  const rings: [number, [number, number][]][] = [[-Z, outline(0)], ...Array.from({ length: 4 }, (_, i): [number, [number, number][]] => [Z - b + b * Math.sin((Math.PI / 2) * (i / 3)), outline(b - b * Math.cos((Math.PI / 2) * (i / 3)))])];
+  const render: PartMesh[] = [];
+  for (let s = 0; s + 1 < rings.length; s++) {
+    const [z0, p0] = rings[s]!, [z1, p1] = rings[s + 1]!;
+    p0.forEach((_, i) => {
+      const j = (i + 1) % p0.length;
+      const q: Vec3[] = [[p0[i]![0], p0[i]![1], z0], [p0[j]![0], p0[j]![1], z0], [p1[j]![0], p1[j]![1], z1], [p1[i]![0], p1[i]![1], z1]];
+      render.push(face(`r${s}_${i}`, q, [p0[j]![1] - p0[i]![1], -(p0[j]![0] - p0[i]![0]), (p0[i]![0] - p1[i]![0]) * Math.sign(p0[i]![0]) + 0.01]));
+    });
+  }
+  const [zt, top] = rings[rings.length - 1]!;
+  render.push(face("r_top", top.map(([x, y]): Vec3 => [x, y, zt]), [0, 0, 1]), face("r_bottom", outline(0).map(([x, y]): Vec3 => [x, y, -Z]), [0, 0, -1]));
+  // the proxy's outline: the sides on the block's own lines, the corner two facets STRADDLING the arc (each line: its normal's angle, its distance)
+  const lines: [number, number][] = [[0, r], [30, k * r], [60, k * r], [90, r]];
+  const corner = lines.slice(1).map(([a2, d2], i): [number, number] => {
+    const [a1, d1] = lines[i]!;
+    const [c1, s1, c2, s2] = [Math.cos((a1 * Math.PI) / 180), Math.sin((a1 * Math.PI) / 180), Math.cos((a2 * Math.PI) / 180), Math.sin((a2 * Math.PI) / 180)];
+    const det = c1 * s2 - s1 * c2;
+    return [c + (d1 * s2 - d2 * s1) / det, c + (c1 * d2 - c2 * d1) / det];
+  });
+  return part("K", prismFaces([[-L, -L], [L, -L], ...corner, [-L, L]], Z, "UFM_K"), [mesh("K_render", render)]);
+};
+
+describe("⭐⭐ V2c (2026-12-02, his word on F-G3 — `PROXY_AND_COLLISION_RULES.md` §8 item 6) — a rim fillet's TURN read UNDER the sample, where R2 reads", () => {
+  it("the plinth's corner: its straddled facets' and its top's samples by the bevel ABSORBED (the nearest point: the wall beside, the bevel's start)", () => {
+    expect(rules(straddledCorner(2.1))).toEqual([]);
+  });
+  it("⛔ control — the same corner, its top bevel 8 mm: DEEPER than τ — still R2", () => {
+    expect(rules(straddledCorner(8))).toContain("R2");
+  });
+});
+
 describe("⭐⭐ V3 — `Scene_2`'s report (not rebuilt here — its findings for the future workflows)", () => {
   it("three proxy NODES holding many faces (R7: E04, E05, E06 — E02 redrawn, GM13 G3); the slice's bevels absorbed (F-G1); E03's nose disc over its render's OPEN end (R2: ±89°); E17's proxy half turned inward (R2: ±180°); its resting proxies exempt", () => {
     const bytes = new Uint8Array(readFileSync(new URL("../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine.glb", import.meta.url)));
@@ -103,8 +141,8 @@ describe("⭐⭐ V3 — `Scene_2`'s report (not rebuilt here — its findings fo
     const goals = new Map(partGeometry(j.json, bin, catalog).map((g) => [g.id, { position: [0, 0, 0] as Vec3, rotation: g.goal.rotation }]));
     const f = checkProxyFaces(readPartSolids(j.json, bin, catalog), goals);
     // ⭐ (2026-12-01, GM13 G3 — `SCENE_2_REWORK.md` §4.3, §4.4) the slice redrawn: − "R7 E02 UFM_E02_outer" (a node a face); its faces beside a SMALL
-    // BEVEL (the plinth's 2.1 mm top edge, the case's 1.4 mm vertical edges) pass since his word on F-G1 (a rim fillet read by its distance) — but the
-    // plinth's four top CORNERS (its straddled corner facet's vertex ≈ 1 mm out + the bevel: 1.6 – 1.9 mm, over τ): F-G3, his word owed (§4.4)
-    expect(f.map((x) => `${x.rule} ${x.part} ${x.node}`)).toEqual([...["R2 E01 UFM_E01_side_00", "R2 E01 UFM_E01_side_03", "R2 E01 UFM_E01_side_06", "R2 E01 UFM_E01_side_09", "R2 E01 UFM_E01_top"], "R2 E03 UFM_E03_nose", "R7 E04 UFM_E04_outer", "R7 E05 UFM_E05_outer", "R7 E06 UFM_E06_outer", "R2 E17 UFM_E17_faces"]);
+    // BEVEL (the plinth's 2.1 mm top edge, the case's 1.4 mm vertical edges) pass since his word on F-G1 (a rim fillet read by its distance) — the
+    // plinth's four top CORNERS too since F-G3 (2026-12-02, his word "(a) for the corners": the fillet's turn read under the sample, V2c)
+    expect(f.map((x) => `${x.rule} ${x.part} ${x.node}`)).toEqual(["R2 E03 UFM_E03_nose", "R7 E04 UFM_E04_outer", "R7 E05 UFM_E05_outer", "R7 E06 UFM_E06_outer", "R2 E17 UFM_E17_faces"]);
   });
 });
