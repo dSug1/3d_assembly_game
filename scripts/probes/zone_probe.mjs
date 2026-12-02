@@ -473,6 +473,48 @@ try {
       check("s2: never into a part", (await num("window.__z.gap()")) >= 0, `gap ${((await num("window.__z.gap()")) * 1000).toFixed(2)} mm`);
     }
   }
+  // ── 8b. Scene_2: THE HELD CASE (⭐ 2026-12-01, his reports: *"the double tap to select the resting face is not working on the case piece"*, *"some of
+  // the faces of the case render black instead of transparent"*, *"when I rotate the piece, why does the gizmo move?"*, *"why does the camera distance
+  // r change?"* — SCENE_WORKFLOW.md §10.3 C6, C7): its glass kept by the slice; a tap on its face rests that face; the turn read (information) ──
+  if (run("s2face") && sceneIndex === 3) {
+    for (let t = 0; t < 10000 && (await ev("window.__st.greenBox ? window.__st.greenBox.name : null")) !== "E02"; t += 250) await sleep(250);
+    await idle();
+    const mats = await arr(`(() => window.__st.scene.meshes.filter((m) => /^E02_/.test(m.name) && m.isVisible).map((m) => ({ n: m.name, mat: m.material ? m.material.name : null, a: m.material ? m.material.alpha : null })))()`);
+    check("s2face: the held case's render meshes keep their GLASS (a material, alpha < 1) — the slice disposes no shared material (C6)", mats.length > 0 && mats.every((m) => m.mat !== null && m.a < 1), JSON.stringify(mats));
+    const c = await centrePx();
+    const f0 = (await S()).face;
+    await mouse("mousePressed", c[0], c[1], 1);
+    await mouse("mouseReleased", c[0], c[1], 0);
+    const end = await idle();
+    check("s2face: a single tap on a face of the held case rests that face (C7)", end.face !== f0 && (await num("window.__z.alignErr()")) < 0.5, `faces ${f0} → ${end.face}; ${end.v}`);
+    const f1 = end.face;
+    const c2 = await centrePx();
+    await mouse("mousePressed", c2[0], c2[1], 1);
+    await mouse("mouseReleased", c2[0], c2[1], 0);
+    await sleep(120);
+    await mouse("mousePressed", c2[0], c2[1], 1, 2);
+    await mouse("mouseReleased", c2[0], c2[1], 0, 2);
+    const end2 = await idle();
+    console.log(`INFO s2face: a double tap on the case: faces ${f1} → ${end2.face}; ${end2.v}`);
+    if (env.SHOT) {
+      await ev(`(() => { for (const el of document.querySelectorAll('[data-role="hud"]')) el.style.display = "none"; return true; })()`);
+      await sleep(300);
+      (await import("node:fs")).writeFileSync(env.SHOT, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+      await ev(`(() => { for (const el of document.querySelectorAll('[data-role="hud"]')) el.style.display = ""; return true; })()`);
+    }
+    // the turn read: the gizmo's world point and its point on the glass, the camera's distance to the orbit's centre, the piece's anchor
+    const giz = async () => arr(`(() => { const st = window.__st; const g = st.asmGizmo ?? st.asmGizmoAt; const cam = window.__z.cam(); const t = st.camera.target ?? st.camera.getTarget();
+      return { g: g ? g.map((x) => +(x * 1000).toFixed(1)) : null, px: g ? window.__z.project(g).map((x) => Math.round(x)) : null, r: +(Math.hypot(cam[0] - t.x, cam[1] - t.y, cam[2] - t.z) * 1000).toFixed(0), anchor: st.pieceAnchor ? st.pieceAnchor.map((x) => +(x * 1000).toFixed(0)) : null, off: st.pieceTurn.offset ? +(Math.hypot(...st.pieceTurn.offset) * 1000).toFixed(0) : 0 }; })()`);
+    const cg = await centrePx();
+    const g0 = await giz();
+    await mouse("mousePressed", cg[0], cg[1], 1);
+    for (let i = 1; i <= 20; i++) { await mouse("mouseMoved", cg[0] + i * 3, cg[1] + i * 4, 1); await sleep(16); }
+    const g1 = await giz();
+    await mouse("mouseReleased", cg[0] + 60, cg[1] + 80, 0);
+    await idle();
+    const g2 = await giz();
+    console.log(`INFO s2turn (mm, px): before ${JSON.stringify(g0)} | mid-turn ${JSON.stringify(g1)} | snapped ${JSON.stringify(g2)}`);
+  }
 
   const err = await ev("window.__recErr ?? null");
   check("no error in the page's ticker", err === null, String(err));

@@ -11,7 +11,7 @@ import { glbBin, partGeometry, type Placement } from "../src/core/glb_geometry";
 import { glbJson, readModelCatalog } from "../src/core/model_catalog";
 import { checkProxyFaces, readPartSolids, type PartMesh, type PartSolids } from "../src/core/part_checks";
 import type { Vec3 } from "../src/core/vec";
-import { at0, face, hollowCase, hull, mesh, part, pocketBox, shaft } from "./helpers/proxy_shapes";
+import { at0, face, hollowCase, hull, mesh, part, pocketBox, prismFaces, shaft } from "./helpers/proxy_shapes";
 
 const rules = (p: PartSolids, goals?: ReadonlyMap<string, Placement>) => checkProxyFaces([p], goals).map((f) => f.rule + (f.info ? "(info)" : ""));
 
@@ -70,8 +70,30 @@ describe("⭐⭐⭐ V2 — one planted defect each reads exactly its rule", () =
   });
 });
 
+/** ⭐ (2026-12-01, F-G1) a 100 × 60 × 80 box whose top-right edge (along z) is ROUNDED (radius `b`, `n` steps) in its render; its proxy the SHARP box
+ *  (the fillet absorbed, R3) — `lift` raises the proxy's top off its flat real face */
+const roundedEdge = (b: number, n: number, lift = 0): PartSolids => {
+  const prof: [number, number][] = [[-50, 0], [50, 0], [50, 60 - b]];
+  for (let k = 1; k < n; k++) prof.push([50 - b + b * Math.cos((Math.PI / 2) * (k / n)), 60 - b + b * Math.sin((Math.PI / 2) * (k / n))]);
+  prof.push([50 - b, 60], [-50, 60]);
+  const proxy = prismFaces([[-50, 0], [50, 0], [50, 60], [-50, 60]], 40, "UFM_B").map((f) => (lift === 0 ? f : { ...f, points: f.points.map((q): Vec3 => (q[1] > 59.999 ? [q[0], q[1] + lift, q[2]] : q)) }));
+  return part("B", proxy, [mesh("B_render", prismFaces(prof, 40, "r"))]);
+};
+
+describe("⭐⭐ V2b (2026-12-01, his word on F-G1 — `PROXY_AND_COLLISION_RULES.md` §8 item 6) — a RIM FILLET narrower than w read by its DISTANCE", () => {
+  it("a 2 mm round edge (4 steps) ABSORBED: the faces beside it pass R2 (its samples within w of the rim, within τ, turning under 85°)", () => {
+    expect(rules(roundedEdge(2, 4))).toEqual([]);
+  });
+  it("⛔ control — a 20 mm round edge (6 steps): DEEPER than τ, still R2 (its own facets, R4)", () => {
+    expect(rules(roundedEdge(20, 6)).filter((r) => r === "R2").length).toBeGreaterThanOrEqual(2);
+  });
+  it("⛔ control — over the 2 mm fillet, the top lifted 1 mm off its FLAT real face: its flush still judged (R2)", () => {
+    expect(rules(roundedEdge(2, 4, 1))).toContain("R2");
+  });
+});
+
 describe("⭐⭐ V3 — `Scene_2`'s report (not rebuilt here — its findings for the future workflows)", () => {
-  it("three proxy NODES holding many faces (R7: E04, E05, E06 — E02 redrawn, GM13 G3); the slice's faces beside a small bevel (R2, his word owed); E03's nose disc over its render's OPEN end (R2: ±89°); E17's proxy half turned inward (R2: ±180°); its resting proxies exempt", () => {
+  it("three proxy NODES holding many faces (R7: E04, E05, E06 — E02 redrawn, GM13 G3); the slice's bevels absorbed (F-G1); E03's nose disc over its render's OPEN end (R2: ±89°); E17's proxy half turned inward (R2: ±180°); its resting proxies exempt", () => {
     const bytes = new Uint8Array(readFileSync(new URL("../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine.glb", import.meta.url)));
     const j = glbJson(bytes);
     if (!("json" in j)) throw new Error(j.refusal);
@@ -80,9 +102,9 @@ describe("⭐⭐ V3 — `Scene_2`'s report (not rebuilt here — its findings fo
     const bin = glbBin(bytes);
     const goals = new Map(partGeometry(j.json, bin, catalog).map((g) => [g.id, { position: [0, 0, 0] as Vec3, rotation: g.goal.rotation }]));
     const f = checkProxyFaces(readPartSolids(j.json, bin, catalog), goals);
-    // ⭐ (2026-12-01, GM13 G3 — `SCENE_2_REWORK.md` §4.3) the slice redrawn: − "R7 E02 UFM_E02_outer" (a node a face); + R2 on every face beside a SMALL
-    // BEVEL (the plinth's top edge 2.1 mm, the case's vertical edges 1.4 mm — narrower than w, absorbed by R3, read by R2's angle): his word owed
-    const bevel = [...Array.from({ length: 12 }, (_, i) => `R2 E01 UFM_E01_side_${String(i).padStart(2, "0")}`), "R2 E01 UFM_E01_top", "R2 E02 UFM_E02_end_nx", "R2 E02 UFM_E02_end_px"];
-    expect(f.map((x) => `${x.rule} ${x.part} ${x.node}`)).toEqual([...bevel, "R2 E03 UFM_E03_nose", "R7 E04 UFM_E04_outer", "R7 E05 UFM_E05_outer", "R7 E06 UFM_E06_outer", "R2 E17 UFM_E17_faces"]);
+    // ⭐ (2026-12-01, GM13 G3 — `SCENE_2_REWORK.md` §4.3, §4.4) the slice redrawn: − "R7 E02 UFM_E02_outer" (a node a face); its faces beside a SMALL
+    // BEVEL (the plinth's 2.1 mm top edge, the case's 1.4 mm vertical edges) pass since his word on F-G1 (a rim fillet read by its distance) — but the
+    // plinth's four top CORNERS (its straddled corner facet's vertex ≈ 1 mm out + the bevel: 1.6 – 1.9 mm, over τ): F-G3, his word owed (§4.4)
+    expect(f.map((x) => `${x.rule} ${x.part} ${x.node}`)).toEqual([...["R2 E01 UFM_E01_side_00", "R2 E01 UFM_E01_side_03", "R2 E01 UFM_E01_side_06", "R2 E01 UFM_E01_side_09", "R2 E01 UFM_E01_top"], "R2 E03 UFM_E03_nose", "R7 E04 UFM_E04_outer", "R7 E05 UFM_E05_outer", "R7 E06 UFM_E06_outer", "R2 E17 UFM_E17_faces"]);
   });
 });

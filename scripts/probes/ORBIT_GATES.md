@@ -617,6 +617,9 @@ introduction, no episode — and `pick_probe.mjs`, `seat_probe.mjs` are PARKED w
 ⭐ (2026-12-01, `GM13` G1 / G5 — `SCENE_2_REWORK.md` §4.2) `s2` also reads THE PLINTH A PLACE (E01 not frozen, committed, the face map built from it:
 D-G1) and P2 DRIVING on `Scene_2` (the drive's held part its 15 collision pieces: D-G5). The export gate on a scene's slice:
 `npx vite-node scripts/surface/check_scene.ts -- <glb> --parts=E01,E02` (≈ 30 s on `Scene_2`'s slice; D-G7).
+⭐ (2026-12-01, `SCENE_WORKFLOW.md` §10.3 C6, C7) `ONLY=s2face`: the held case keeps its GLASS (the slice disposes no shared material); a single
+tap on a face of it rests that face; an INFO line reads a turn (the gizmo's world point and its point on the glass, the camera's r, the piece's
+anchor); `SHOT=<png>` saves a screenshot (HUD hidden) — ⭐ every new scene's probe runs these on its held parts.
 ⭐ (2026-11-26, `PIECE_TURN.md` §9.2) `ONLY=turnroll`: a drag turns the piece, a second finger lands — the pose unchanged at the landing (no snap),
 the twist rolls about the face's normal; the second lifts — snapped, and the first finger turns the piece again; its lift — snapped, ONE history
 step; then the same with A pressed and released during a mouse drag. The twist scenario reads its stop as the pose's turn (≈ 90°), not the roll count.

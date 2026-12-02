@@ -330,8 +330,14 @@ class ModelPlay {
     const ray: Ray = this.st.scene.createPickingRay(x, y, null, this.st.camera);
     const info = ray.intersectsMesh(m, false);
     if (!info.hit) return null;
-    const n = info.getNormal(true);
+    // ⛔⛔ (2026-12-01, his report: *"the double tap to select the resting face is not working on the case piece"*; `SCENE_WORKFLOW.md` §10.3 C7) the
+    // hit's normal from its TRIANGLE (`getNormal(true, false)`): the body's proxy mesh carries NO vertex normals (positions and indices only), so the
+    // vertex normal (`getNormal(true)`) was always null — no face was ever found, the tap did nothing
+    const n = info.getNormal(true, false);
     if (n === null) return null;
+    // ⭐ (C7) turned to FACE THE CAMERA: a face the camera's ray hits faces it — the hand-built proxy's winding (glTF's right-handed indices in
+    // Babylon's left-handed frame) turned its triangle normal inward: the tap picked the face OPPOSITE the one tapped (the resting face itself)
+    if (n.x * ray.direction.x + n.y * ray.direction.y + n.z * ray.direction.z > 0) n.scaleInPlace(-1);
     const topo = this.st.topoOf.get(m.name);
     const q = m.rotationQuaternion ?? Quaternion.Identity();
     let best: { id: string; d: number } | null = null;
