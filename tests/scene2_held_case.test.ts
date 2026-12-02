@@ -17,6 +17,15 @@ describe("⭐ C6 — a scene's slice disposes the other parts, NEVER a material 
   });
 });
 
+describe("⭐ C9 (2026-12-02, his report: a double tap on a face turned the piece TWICE) — the second tap of a double tap selects nothing", () => {
+  const s = src("model_bodies_wiring.ts");
+  it("the tap recorded (`taps.record`); a DOUBLE_TAP's second tap sets no face — the first's face rests at once", () => {
+    expect(s).toMatch(/const kind = this\.taps\.record\(\{ x: pr\.x, y: pr\.y, t: pr\.t \}, now\);/);
+    expect(s).toMatch(/if \(kind !== "DOUBLE_TAP" && pr\.heldFace !== null\) this\.single = \{ faceId: pr\.heldFace, due: now \};/);
+    expect(s).not.toMatch(/^\s*if \(pr\.heldFace !== null\) this\.single = \{ faceId: pr\.heldFace, due: now \};/m);
+  });
+});
+
 describe("⭐ C7 — the tap on a held .glb part reads the TRIANGLE's normal, turned to the camera (his 'double tap … not working on the case')", () => {
   const s = src("model_bodies_wiring.ts");
   it("`getNormal(true, false)` — the proxy mesh carries no vertex normals; the normal turned against the ray (its winding unknown)", () => {

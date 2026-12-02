@@ -89,7 +89,8 @@ describe("⭐ GM13 G0b — Scene_2 simplified (SCENE_2_REWORK.md §4.1)", () => 
     const f = "render/model_bodies_wiring.ts";
     it("the pick by a tap, the cycle, the double tap that puts the part down: no longer live, kept commented", () => {
       const l = live(f);
-      for (const k of ['this.pending = { kind: "pick"', 'this.pending = { kind: "cycle"', 'this.pending = { kind: "put" }', "this.taps.record(", "private partsNear(", "private pickParts("])
+      // ⭐ (2026-12-02 night, C9) `this.taps.record(` live again: the second tap of a double tap selects nothing (`scene2_held_case.test.ts` C9)
+      for (const k of ['this.pending = { kind: "pick"', 'this.pending = { kind: "cycle"', 'this.pending = { kind: "put" }', "private partsNear(", "private pickParts("])
         expect(l.includes(k), k).toBe(false);
       const s = raw(f);
       expect(s).toMatch(/\/\/ this\.pending = \{ kind: "pick", id: near\[0\]!, others: near\.slice\(1\) \};/);
@@ -119,7 +120,8 @@ describe("⭐ GM13 G0b — Scene_2 simplified (SCENE_2_REWORK.md §4.1)", () => 
   describe("D-S5 — the face tap on the held part AT ONCE", () => {
     it("the tapped face due now (⛔ after the double-tap window); the tap still the flow's", () => {
       const l = flat(live("render/model_bodies_wiring.ts"));
-      expect(l).toContain("this.st.modelTapTaken = e.pointerId; if (pr.heldFace !== null) this.single = { faceId: pr.heldFace, due: now };");
+      // ⭐ (2026-12-02 night, C9) …the tap recorded: a double tap's second selects nothing
+      expect(l).toContain('this.st.modelTapTaken = e.pointerId; const kind = this.taps.record({ x: pr.x, y: pr.y, t: pr.t }, now); if (kind !== "DOUBLE_TAP" && pr.heldFace !== null) this.single = { faceId: pr.heldFace, due: now };');
       expect(l).not.toContain("due: now + this.st.cfg.doubleTapWindow");
     });
   });

@@ -378,6 +378,13 @@ def mesh_object(name, bm, mat, part, coll, role="render", origin=None, smooth=No
     if extra_mats:
         for m in extra_mats:
             me.materials.append(m)
+    # ⭐ (2026-12-02, D15 — PART_AUTHORING.md §6.4) every face's material index ON the mesh's slots: the booleans, bisects and dissolves leave
+    # garbage indices (560, 1023 …) past them — Blender draws those with the LAST slot, but the glTF exporter makes a PRIMITIVE of each index: the
+    # glass case came out as 2 – 3 meshes of one material, the engine sorted them by distance and the glass flipped inside out as the piece turned
+    last = len(me.materials) - 1
+    for poly in me.polygons:
+        if poly.material_index > last:
+            poly.material_index = last
     if smooth is None:                           # ⭐ EVERY visible part auto smooth (the owner, 2026-11-13: *"shade auto smooth all the parts in the scene"*)
         smooth = role == "render"
     if smooth:                                   # shade smooth, AUTO SMOOTH 30° (Blender's own): a round piece needs > 12 sides to read round under it;
@@ -3016,6 +3023,9 @@ def check_glb(path, keep, label="the export"):
             bad.append(f"{len(gl[k])} {k} exported")
     if any(m.get("doubleSided") for m in gl.get("materials", [])):
         bad.append("a material double-sided")
+    _split = [me["name"] for me in gl.get("meshes", []) if len({pr.get("material") for pr in me["primitives"]}) < len(me["primitives"])]
+    if _split:   # ⭐ (D15) one primitive a material: a mesh split into primitives of ONE material is drawn in an order that flips (the glass)
+        bad.append(f"{len(_split)} meshes split into primitives of the SAME material (face material indices past the slots): {_split[:4]}")
     if any("uri" in im for im in gl.get("images", [])):
         bad.append("an image NOT embedded")
     verts = sum(gl["accessors"][pr["attributes"]["POSITION"]]["count"] for me in gl.get("meshes", []) for pr in me["primitives"])
