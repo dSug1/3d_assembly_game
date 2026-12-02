@@ -34,7 +34,7 @@ blend COMMENTED OUT, the browse glide DELETED — the lower case held from boot,
 | tablet | first finger started in the zone (wherever now) + a second finger: twist / tap | the roll from the pose as it is (no snap, `PIECE_TURN.md` §9.2): continuous, the twist × the roll gain (8:1); the second's lift snaps it (the lit quad, the nearest stop) and the first finger turns again / one stop clockwise |
 | desktop | A at the zone press or any time during the zone drag: dx / A + a click in the zone | the roll from the pose as it is (no snap, §9.2): dx right clockwise (2°/mm × the roll gain 8 = 16°/mm); snapped at the release, or at A's and the drag turns again / one stop |
 | both | a press / left click HELD still in the zone (no drag) | the quads after 200 ms (`PIECE_TURN.md` §9.3), the one it sits on lit; at the release held 300 ms, then faded; nothing turns |
-| both | a tap / click on a face of the piece | its resting face, onto the last selected quad, else the nearest direction; the quads flash |
+| both | a tap / click on a face of the piece | its resting face, onto the last selected quad, else the nearest direction; the quads flash — ⭐ (2026-12-02, `Scene_2`'s held `.glb` part — `SCENE_WORKFLOW.md` §10.3 C9) a DOUBLE tap there is ONE: the first tap's face; the second selects nothing |
 | both | a double tap / double click on empty space (the floor, a loose part) | the undo: the last turn, face or roll (one episode) |
 | both | close in, any turn | the piece steps back along its approach line until it can turn, turns, steps back in |
 

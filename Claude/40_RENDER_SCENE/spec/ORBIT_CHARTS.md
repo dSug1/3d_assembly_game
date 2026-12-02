@@ -508,7 +508,9 @@ Step 1 changes nothing on the screen: no module is imported by the game. Through
   view rolled 30° or the sections turned 30° on the glass. No scene has one.
 * **D-C2 — a level face that is not a rectangle** (a pentagon or a triangle cap): no frame makes it a cell. Default: polar at every distance. The
   other ways: bent toward its far corner (what today's tilt gives), or a new layout of its own — straight parallels from the entry edge, a camera
-  turn at every other exit. No scene has one.
+  turn at every other exit. No scene has one. ⭐ **2026-12-03 — REOPENED** with D-T5 (`Scene_2`'s plinth, a 12-sided top): a polygon cap takes a
+  layout square to each of its MAJOR edge directions — [`TILTED_POLE_CLOSE_IN.md`](TILTED_POLE_CLOSE_IN.md) §5 D-T5,
+  [`SCENE_2_REWORK.md`](../../30_OBJECTS_3D/spec/SCENE_2_REWORK.md) §4.7.
 * **D-C3 — the two bounds**, 45° (the cost of a tilted rectangle) and 30° (the turn at a frame's border): guesses, each a slider.
 * **D-C4 — `Scene_0`'s two top faces without their tilt** (§6): the visible change of step 2.4, judged there.
 * **D-C5 — fans whose faces are not all broken** (an icosahedron's middle band): RINGS, never a patchwork of partial fans. No scene has one.
