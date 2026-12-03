@@ -245,6 +245,7 @@ rotations of piece and orbit at various distances and alignment of resting face 
 **Before → after, the same itinerary and seed** (close in on the plinth): no tilt → the tilt made at the approach; the top's dx 0 mm (spinning
 17.7°/frame) → 258 mm, its dy → 265 / 250 mm, over its rim 281 mm, round the long sides and corners 239 / 436 mm; frames at the LIMIT 81 + 81 → 0;
 stalls → none past a drag's first frames; the view ≤ 0.3° a frame; the coast never faster than the finger's last pace; the double tap ONE face.
+⇢ 2026-12-03 corrected (§4.9): the gizmo read every normal INWARD — the close-in legs' travel *"over its rim … round the long sides"* stayed ON THE TOP.
 
 **Found, NOT fixed — his word owed:**
 
@@ -297,6 +298,50 @@ the earlier blocks) — none of tonight's.
   before → after, the same seed: the view's roll after the switch **109° → 0°** (the up blended from the piece orbit's to the world's within the
   switch's 600 ms, frames 8 – 40), seated 2 / 2 both ways; the replays BIT FOR BIT on `Scene_1`, `Scene_0`, `Scene_0bis` (2794 / 2794 frames,
   the baselines recorded on the code before); `npm run verify` 216 files, 2691 vectors pass. ⏳ his look on the device (rule 5).
+
+### 4.9 His question of 2026-12-03 — the contours not always seen (his words: *"why I cannot always see the green and red contours ? … the red contour on the top face … only when the camera is close to the level of the top face"*; then *"update the md files to avoid reoccurence in future scenes"*)
+
+* **Measured** (a scratch probe, seed 1, the lines' every vertex cast against the drawn plinth): the section lines lay **2 mm INSIDE** the plinth — on
+  the top at 55.66 mm where the top is drawn at 57.66; on a side inside its wall — hidden by its own surface, seen only grazing the top's level.
+* **The root cause** — every cast on a `.glb` part read the normal INWARD. The core keeps a body's triangles outward by `cross(b − a, c − a)`
+  (`bodyFrame`); `makeModelBodies` handed that list to the engine as it was, and the engine's picking reads `cross(a − b, c − b)` — the opposite. The
+  lines are lifted 2 mm along the cast's normal: into the part. The gizmo's face normal inward everywhere on `Scene_2` (the walks' boot line: the top
+  read `(0, −1, 0)`); C7's guard (a tap's normal turned to the camera) was the same root, patched downstream.
+* **The fix — BUILT, GATED, PARKED**: the proxy handed in the engine's winding, in one place (`proxyMesh`, the triangles reversed) → the patch and its
+  vector (`tests/proxy_engine_winding.test.ts`: a ray from outside reads the outward normal — RED on the old order, 3 FAIL) in
+  `../_saved_patches/contours_outward_normals_2026-12-03/`. Before → after at the same pose: the lines 2 mm OUTSIDE (59.66 mm on the top), the green
+  line seen in 5 of 6 clean frames (0 before). The replays BIT FOR BIT on `Scene_1`, `Scene_0`, `Scene_0bis` (2794 / 2794 — only `Scene_2` has `.glb`
+  bodies).
+* **⛔ Why parked — the close-in orbit read the inward normal too.** The walks (`s2_walks.mjs`, seed 1) before → after: far out the same millimetres;
+  close in the gizmo now LEAVES the top — before, it never did (every close-in leg read `(0, −1, 0)`: §4.7's *"round the long sides and corners
+  239 / 436 mm"* was travel ON THE TOP) — and stalls on a rounded corner's facet `(−0.87, 0, 0.5)` (60 / 60, 90 / 90 frames), the view turning 12° in
+  a frame, rolled 23 – 43° (19 warnings against 12; both tables beside the patch). §4.7's close-in work (D-T5 reopened, D-N1) was built and measured on
+  the inward normal: re-studied on the right one before the fix ships — ⏳ his word.
+* → `SCENE_WORKFLOW.md` §10.3 **C15**.
+
+### 4.10 His report of 2026-12-03 — the view changing during the roll (his words: *"the same issue still exists when the piece rolls (A + delta position): during the piece roll, the isometric view changes. fix it."*)
+
+* **Measured** (`scripts/probes/s2_zone_view.mjs`, seed 1, an oblique view 9° up): through the roll the camera's yaw, elevation, up and target HELD,
+  its DISTANCE following the roll's angle — 2304 → 2180 → 2308 → 2180 mm (124 mm); the turn the same (2303 → 2152 → 2302): the whole scene zoomed in
+  and out as the long case turned end-on and side-on, the case itself still.
+* **The root cause** — `PIECE_TURN.md` R5 (*"the camera stays"*) held for the zone's OFFSET, not for what the picture reads. The camera hangs behind
+  the ring's place and looks at the gizmo's foot, and BOTH carry the piece's LIFT (`liftOf`: its hull past the resting face's centre toward the
+  gizmo, at its pose NOW — the world follows the mesh every frame); a turn or a roll changes a long piece's lift (the case: 108 mm); the zone's
+  offset holds the drawn piece still (`pivotOffset`), the camera moved — its distance with the place, its target with the foot (10 mm in the turn).
+  `Scene_1`'s piece hid it; on `Scene_2` the zone probe's *"far: the camera stays"* had FAILED since G0b (92 mm), counted among the known FAILs.
+* **The fix — one owner a phase** (as C14's switch: two poses, each written whole): through the zone's gesture (OUT, TURNING) the camera keeps the
+  pose it was drawn with in the last frame before it (`pieceTurn.picHold`, taken at `beginTurn` — a gesture during the blend back starts from where
+  the blend had come); once it is over (BACK, then IDLE) blended back to the picture's pose (τ 120 ms, `pictureHold`) while the piece comes back
+  in. Behind `zoneCameraHold` (1; 0 = `7bb92c85`): the seeded replays turn the piece in the zone too.
+* **The gates**: `tests/picture_hold.test.ts` (5 vectors; RED on the mutant *the picture's pose itself* — 2 FAIL, the controls green);
+  `s2_zone_view.mjs` before → after: the camera through the roll **104.9 → 0.00 mm**, through the turn **137.5 → 0.00 mm** (the largest step a
+  frame 66 / 50 mm mid-gesture → 14 / 18 mm in the blend after it); the replays at `zoneCameraHold` 0 BIT FOR BIT (`Scene_1`, `Scene_0`,
+  `Scene_0bis`, 2794 / 2794), at 1 the camera within 3.4 mm and the piece's turn within 3.4e-4 in the replays' zone turns, the gizmo and the
+  piece's place identical (1e-14); `zone_batch.sh` `Scene_1` all pass, `Scene_2` 8 → 7 FAIL (*"the camera stays"* now passes; the 7 others the
+  same at 0 and 1); `npm run verify` 217 files, 2696 vectors. ⏳ his look (rule 5).
+* **Found, not fixed**: the A key pressed in the zone before the roll commits moves the camera 8.8 mm sideways (0.2°, settling over 11 frames) —
+  before the gesture, so not R5's; noted.
+* → `SCENE_WORKFLOW.md` §10.3 **C16**; `PIECE_TURN.md` §11.
 
 ## 5. The rules that bind `GM13`
 

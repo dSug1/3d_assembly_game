@@ -59,6 +59,7 @@ the undo several steps within the hold, no redo, one episode each.
   pick / cycle / put down).
 * **R4 — never into a part.** No turn ever takes the piece into a placed or loose part (`COLLISION.md` §11): close in the piece STEPS BACK to turn (§4.5).
 * **R5 — the camera stays.** A turn moves neither the camera nor the orbit; the reference orbit (`3b7a479` + the surface work) is untouched outside the zone.
+  ⇢ 2026-12-03 kept on a long piece too: through the gesture the camera keeps the pose it was drawn with when it began (§11).
 * **R6 — mm on the glass** (rule 3): every threshold a slider in mm or degrees, one constant in one place.
 * **R7 — one driver.** Once a second finger (or A) rolls, the first finger's own motion is inert until it lifts (`METHOD.md`: a driver and a validator, never a blend).
   ⇢ 2026-11-26 (his word, §9.2): until the SECOND lifts (or A) — then the first drives the turn again; one driver at a time, still never a blend.
@@ -393,3 +394,11 @@ His word: *"IN14: proceed with P8. 200ms OK."* (his looks: §9.2 *"Looks good on
   structural vectors of 12 files rewritten to the one path. `npm run verify` 209 files, **2649** vectors; the replay at the default against `738e06b8`:
   `Scene_1`, `Scene_0`, `Scene_0bis` — 2 794 frames each, EVERY frame identical, every field's largest difference 0 (the camera moved 386 – 488 m);
   `zone_batch.sh` all pass on `Scene_1` and `Scene_2`. ✅ P8 done — his look owed on the build (rule 5).
+
+## 11. R5 on a long piece (2026-12-03, his report: *"during the piece roll, the isometric view changes"*)
+
+R5 held for the zone's offset but not for what the picture reads: the ring's place the camera hangs behind and the gizmo's foot it looks at both carry
+the piece's lift at its pose now, and a long piece's lift changes as it turns or rolls (`Scene_2`'s case: the camera slid 105 mm through a roll, 138 mm
+through a turn). Through the gesture (OUT, TURNING) the camera now keeps the pose it was drawn with when the gesture began (`pieceTurn.picHold`,
+`pictureHold`), blended back to the picture's once it is over (τ 120 ms); behind `zoneCameraHold` (1; 0 = `7bb92c85`). The why, the measures and the
+gates → `Claude/30_OBJECTS_3D/spec/SCENE_2_REWORK.md` §4.10; the rule for every scene → `SCENE_WORKFLOW.md` §10.3 C16.
