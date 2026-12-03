@@ -279,6 +279,25 @@ normals), the materials identical. The zone probe: `Scene_1` ALL PASS; `Scene_2`
 moving 92 mm with the case's turn far out, his r question; the held press's quads at 315 ms on the slower scene; the boot's episodes counted after
 the earlier blocks) — none of tonight's.
 
+### 4.8 His report of 2026-12-03 — the view tilted after the seat (his words: *"when the case is seated, the camera moves strangely to a tilted view … fix that"*)
+
+* **Measured** (`scripts/probes/s2_seat_view.mjs`, seed 1: the case held from boot, set on its goal — the capture, the commit, the seat, the level's
+  end): the camera glides to the scene orbit (its elevation 87° → 41°, as designed: the rings' place nearest the camera's direction, the centre to the
+  assembly) but its UP stays the piece orbit's, `[1, −0.02, 0]` — horizontal, as it must be looking straight down on the plinth's top: the view
+  ROLLED 109° for the rest of the level (his screenshot: the same picture).
+* **The root cause** — the camera's up had NO OWNER in the scene orbit. The piece orbit writes the up every frame (the picture's: over a level face,
+  looking down, it lies across the view). The scene orbit's writer, `applyCamera` (`render/camera_rig.ts`), wrote the position and the target, never
+  the up; the switch (`model_bodies_wiring.ts` `cameraBlends`) blends towards the pose it reads back off the camera — its up the one left there: the
+  blend went from the piece orbit's up to itself. Present since the pick-up flow (2026-11-14) wherever a seat or a put-down came from a view that
+  was not upright; on `Scene_2` the seat is made close in over the top, looking down (§4.7 #2), so the view was rolled after every seat.
+* **The fix — one owner**: the scene orbit writes the WORLD's up (`applyCamera`, BEFORE the position — the arc-rotate camera reads its angles in its
+  up's frame); the switch then blends the up from the piece orbit's to the world's over its 600 ms. An up already the world's is left untouched
+  (`Scene_0`, `Scene_0bis`; `Scene_1`'s camera is the green box's own writer's) → `SCENE_WORKFLOW.md` §10.3 **C14**.
+* **The gates**: `tests/scene_orbit_upright.test.ts` (3 vectors; RED against the code before — 2 FAIL, the control green); `s2_seat_view.mjs`
+  before → after, the same seed: the view's roll after the switch **109° → 0°** (the up blended from the piece orbit's to the world's within the
+  switch's 600 ms, frames 8 – 40), seated 2 / 2 both ways; the replays BIT FOR BIT on `Scene_1`, `Scene_0`, `Scene_0bis` (2794 / 2794 frames,
+  the baselines recorded on the code before); `npm run verify` 216 files, 2691 vectors pass. ⏳ his look on the device (rule 5).
+
 ## 5. The rules that bind `GM13`
 
 * Docs before build; root cause before patch; one owner per thing — no smoothing or undo layer over the logic; a failed build: question the spec
