@@ -627,3 +627,17 @@ step; then the same with A pressed and released during a mouse drag. The twist s
 none before 150 ms, the quads first drawn within 200 – 290 ms (⇢ the wait 200 ms since his word; fixed sleeps could not tell 200 from 300) with nothing turned and no commit; the release — still shown at 120 ms, hidden by 820 ms; no history step, the pose kept.
 ⚠ To lift ONE touch point: `Input.dispatchTouchEvent` `touchEnd` NAMING it (`touchPoints: [{ id, x, y }]`) — a `touchMove` without it lifts nothing
 (measured 2026-11-26).
+
+## ⭐ (2026-12-02 night) `Scene_2`'s walks — `s2_walks.mjs` (`Claude/30_OBJECTS_3D/spec/SCENE_2_REWORK.md` §4.7)
+
+`REC=<recording.json> bash scripts/probes/s2_walks.sh` — about 8 minutes, DETERMINISTIC (the replay probe's virtual clock: the same frames every run).
+A player's itinerary on `Scene_2` (the case held from boot, at the top's pole): far out a dx, off the pole, round the top, down onto a side, along it,
+back up; the piece turned far; the approach in (A + drag) on the top until close in; close in on the top both ways, over its rim, along a side round
+the corners, back up; the piece turned close in; its faces tapped and a DOUBLE tap (one face, one turn — C9); a seat tried; out again. Every frame
+recorded (`REC`); per leg: frames, the finger moving, STALLS (≤ 0.05 mm a frame under a moving finger — ⚠ at a pole a dx spins the view: a stall by
+design), the gizmo's travel and its largest step, the view's turn a frame, its roll off the world's vertical on a face that is not level, the frames
+at the orbit's LIMIT, the tilts made, the holds, the gap to the parts; the verdicts as they change. The pace under the finger against the COAST after
+it lifts: `node scripts/probes/s2_pace.mjs a_rec.json b_rec.json`.
+`DIAG=bottom|trap` — one test each (the bottom pole left; the drag's calls traced). ⚠ Learnt building it: a press must start ≥ 250 px from the piece
+on the glass (else the piece zone TURNS it) and INSIDE THE CANVAS (1182 × 704 in the 1200 × 800 window — a press below it lands on `<html>`: nothing,
+read as a stall); its start chosen by the drag's direction (room to move); `OUT` is the server helper's folder — the recording goes to `REC`.

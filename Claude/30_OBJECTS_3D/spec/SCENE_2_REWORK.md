@@ -219,6 +219,66 @@ expected with no new drawing** (G4 closes); verify; deploy.
   cases, the banks, the heads' discs). The full build (step 10: the `.blend`, the contact bake, the `.glb`, the gate on the slice — exit 0),
   `b44c048d`; nothing in the game overrides the alpha. verify 2678. DEPLOYED main `0fc212e`. ⏳ his look.
 
+### 4.7 His reports of 2026-12-02 evening — the overnight run (his words: *"finish everything, do not ask me questions nor decisions, if decisions to be made make those decisions and record them. when I come back tomorrow morning I will judge your fixes."*)
+
+His reports on LIVE `0fc212e`: (1) *"during the orbit of the piece, if the orbit keeps long enough, at one point the perspective of the piece switches to
+another type of perspective"*; (2) *"the close-in orbit is not working: either the camera stays on an oblique view around a vertical rounded corner and the
+orbit does not work, or the orbit is locked on one vertical face … the tilted-pole orbit is not working on the top face nor bottom face of the plinth"*,
+then *"possible on top face of the plinth but it is extremely difficult, does not respond well, keeps the view tilted and the piece does not move"*; (3)
+the seat — WITHDRAWN (*"the case can be seated"*); (4) *"when I double tap on the face … the piece rotates twice"*; then *"make several paths of
+rotations of piece and orbit at various distances and alignment of resting face and attempts to seat the piece and check for other bugs"*.
+
+**The walks** — a new deterministic probe, `scripts/probes/s2_walks.mjs` (`ORBIT_GATES.md`, its last section; the pace against the coast:
+`s2_pace.mjs`): a player's itinerary on `Scene_2`, every frame recorded. ⚠ The boot pose is drawn afresh every game (its seed): the walks fix it
+(`SEED`, `bootSeed=1`) — the same itinerary BEFORE and AFTER the fixes, the same frames far out (the fixes act close in only).
+
+**Root causes found, and fixed** (each a rule for the next scenes):
+
+| # | his report | measured — the root cause | the fix | the rule |
+|---|---|---|---|---|
+| 1 | the perspective switching | the glass blends without depth — what is drawn LAST lies on top: the case's triangles in the file's order (inside out from half the views), and its faces split into 2 meshes of ONE material (the upper case 7, each bank 3 — the faces' material indices garbage past the one slot, 560, 1023 …) that the engine sorts by distance — their order FLIPPED as the piece turned | the glass drawn back to front (`core/depth_sort.ts`, `render/glass_sort.ts`: re-sorted when the camera or the mesh moves); the faces' indices clamped on the slots (`build_engine.py` `mesh_object`), the export's read-back refusing a mesh split into primitives of one material — the `.glb` rebuilt | `SCENE_WORKFLOW.md` §10.3 **C8**, `PART_AUTHORING.md` §6.4 **D15** |
+| 2 | the top: no tilted pole, *"keeps the view tilted, the piece does not move"* | the plinth's top and bottom are 12-SIDED (its rounded corners two facets each): a cap that is not a rectangle took NO square layout (D-C2 / D-T5, kept 2026-11-16 *"we may reopen … when we build game scenes"*) — close in no tilt, the orbit polar: the gizmo at the top's pole (elevation 1.00, LIMIT, 81 frames of 81), a dx SPINS the view 17.7° a frame and moves it 0 mm (W8, F3, F4 of the test scenes) | ⭐ **D-T5 REOPENED** (decided, his word): a polygon cap takes a layout square to each MAJOR edge direction (`orbit_charts.ts`, the prototype `chart_lib.ts`; the port check PASS on the 35 shapes) — the plinth's two long ones: four layouts, as a rectangle's | `TILTED_POLE_CLOSE_IN.md` §5 D-T5; **C10** below |
+| 3 | *"an oblique view around a vertical rounded corner and the orbit does not work"* | measured on (2)'s first build (a layout per EVERY edge): a layout square to a 27 mm CHAMFER makes the corner facet beyond it the tilted chart's END — a cap there, polar: the camera square to the rounded corner, the elevation pinned at its pole (v 0.864, 240 frames), the orbit dead | the layouts on MAJOR edge directions only (`CHART_LAYOUT_EDGE_SHARE` ¼ — the REST rule's share); a chamfer's entry takes the nearest major layout | **C10** |
+| 4 | *"does not respond well"* | close in, AFTER the finger lifts the gizmo flew on: the orbit's coast recorded the pitch's travel WITHOUT the close-in gain `kd` (the yaw recorded as applied, `kd` in it — the gain came 2026-11-12, after the coast) — 0.7 mm a frame under the finger, then 42 – 81 mm a frame, 351 – 494 mm after the lift | `pointer_wiring.ts`: the coast records `travel.du × kd` — the coast at the finger's pace (after: no coast faster than the finger's last pace) | `tests/orbit_coast_close_in.test.ts`; every scene |
+| 5 | the double tap turns twice | the face tap AT ONCE (G0b, D-S5: no put-down left to wait for) made a double tap two face taps — the second on the face then under the finger | the second tap of a double tap selects nothing (`model_bodies_wiring.ts`) | **C9**; `INPUTS_TABLE.md` §0 |
+
+**Before → after, the same itinerary and seed** (close in on the plinth): no tilt → the tilt made at the approach; the top's dx 0 mm (spinning
+17.7°/frame) → 258 mm, its dy → 265 / 250 mm, over its rim 281 mm, round the long sides and corners 239 / 436 mm; frames at the LIMIT 81 + 81 → 0;
+stalls → none past a drag's first frames; the view ≤ 0.3° a frame; the coast never faster than the finger's last pace; the double tap ONE face.
+
+**Found, NOT fixed — his word owed:**
+
+* **F-N1 — the gizmo's pace varies with the faces' size**, close in: in the columns chart every face gets its angles by its normals, and the close-in
+  gain turns degrees into millimetres with ONE lever (the assembly's radius) — on the plinth a 27 mm corner facet takes the yaw of a 515 mm side, the
+  58 mm side band half the pitch: under the finger the gizmo runs 0.5 – 10.6 mm a frame by the place (dx 5.2, dy 0.5 – 10.6 on the tilted top),
+  bursts of 10 – 16 mm a frame across the chamfer levels. ⭐ Proposed: the close-in gain from the LOCAL lever (the place's millimetres per degree
+  where the gizmo is) — it changes `Scene_1`'s close-in feel, the reference: not built.
+* **F-N2 — far out one drag crosses the plinth**: from the top's pole a 90 px drag carries the gizmo over a side onto the plinth's BOTTOM (742 mm —
+  the far gain sweeps 180° of pitch in ≈ 90 mm of finger, as on `Scene_1`; the 58 mm side takes almost none of it). The bottom rests on the floor
+  — a place by design on the test scenes (`Scene_0bis`'s bottom face); in a GAME scene nothing ever goes there: his word on a face lying on the floor.
+* ⛔ Not a bug (measured, the probe's): a "trap" at the bottom's pole was the probe's presses below the canvas.
+
+**Decisions taken tonight (his to judge):** D-N1 D-T5 reopened, option (a) on the major edges (2, 3); D-N2 the coast fixed for every scene (4); D-N3 the local
+lever NOT built (F-N1: it moves the reference); D-N4 the bottom kept a place (F-N2).
+
+**His words, 2026-12-03 morning:** on F-N1 *"uneven speed close in: capture in md files for future improvement build"* — queued as **`RND9`**
+(the close-in gain from the LOCAL lever, behind a switch: 0 = LIVE, `Scene_1` bit for bit; his look at 1) → [`RND9.md`](../../00_CORE/queue_notes/RND9.md); D-N3
+stands (nothing built now); the rule meanwhile `SCENE_WORKFLOW.md` §10.3 **C12**, `PART_AUTHORING.md` §6.4 **D17** (draw for the part, never for the
+pace). On F-N2 *"bottom face: face lying on the floor: keep as current"* — **D-N4 CONFIRMED**: a part's face lying on the floor stays a place
+(**C13**; the floor itself stays no part). *"make sure the md files capture those issues so future scene workflows and blender workflows do not
+repeat them"* — the registers: `SCENE_WORKFLOW.md` §10.3 C8 – C13 (the coast **C11**), `PART_AUTHORING.md` §6.4 D15 – D17; the WALKS a step of
+every scene's headless proof (`SCENE_WORKFLOW.md` §6.4 W6). The docs DEPLOYED (the game as `dfc04b03`).
+
+**The gates**: `npm run verify` 215 files, 2688 vectors pass; the new vectors RED against the code before (the polygon caps ×3, the coast, C9 — the box's
+control green both ways; D15 red on the `.glb` before); the port check (`chart_assign_check.ts`) PASS on the 35 shapes. **The replays** (baselines
+recorded before any change): option (a) alone is BIT FOR BIT on `Scene_1` and `Scene_0bis` (2794 / 2794 frames), `Scene_0` within 1.8e-10 (the
+last-digit noise); the COAST's fix moves them from the first close-in release (frames 1239 / 1239 / 1144) — measured no worse: `Scene_1` the gizmo's
+step 99th 68 → 68 mm, largest 80 → 79, frames over 50 mm 144 → 144, the view's turn 99th 9.4° → 9.4°; `Scene_0bis` the piece's largest step
+1031 → 920 mm. The `.glb` rebuilt (step 10, the gate on the slice PASS): one primitive a glass part, every mesh's corners identical (positions,
+normals), the materials identical. The zone probe: `Scene_1` ALL PASS; `Scene_2` 4 FAIL, all present on the code before (8 FAIL there — the camera
+moving 92 mm with the case's turn far out, his r question; the held press's quads at 315 ms on the slower scene; the boot's episodes counted after
+the earlier blocks) — none of tonight's.
+
 ## 5. The rules that bind `GM13`
 
 * Docs before build; root cause before patch; one owner per thing — no smoothing or undo layer over the logic; a failed build: question the spec
