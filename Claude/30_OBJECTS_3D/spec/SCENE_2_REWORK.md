@@ -261,6 +261,14 @@ stalls → none past a drag's first frames; the view ≤ 0.3° a frame; the coas
 **Decisions taken tonight (his to judge):** D-N1 D-T5 reopened, option (a) on the major edges (2, 3); D-N2 the coast fixed for every scene (4); D-N3 the local
 lever NOT built (F-N1: it moves the reference); D-N4 the bottom kept a place (F-N2).
 
+**His words, 2026-12-03 morning:** on F-N1 *"uneven speed close in: capture in md files for future improvement build"* — queued as **`RND9`**
+(the close-in gain from the LOCAL lever, behind a switch: 0 = LIVE, `Scene_1` bit for bit; his look at 1) → [`RND9.md`](../../00_CORE/queue_notes/RND9.md); D-N3
+stands (nothing built now); the rule meanwhile `SCENE_WORKFLOW.md` §10.3 **C12**, `PART_AUTHORING.md` §6.4 **D17** (draw for the part, never for the
+pace). On F-N2 *"bottom face: face lying on the floor: keep as current"* — **D-N4 CONFIRMED**: a part's face lying on the floor stays a place
+(**C13**; the floor itself stays no part). *"make sure the md files capture those issues so future scene workflows and blender workflows do not
+repeat them"* — the registers: `SCENE_WORKFLOW.md` §10.3 C8 – C13 (the coast **C11**), `PART_AUTHORING.md` §6.4 D15 – D17; the WALKS a step of
+every scene's headless proof (`SCENE_WORKFLOW.md` §6.4 W6). The docs DEPLOYED (the game as `dfc04b03`).
+
 **The gates**: `npm run verify` 215 files, 2688 vectors pass; the new vectors RED against the code before (the polygon caps ×3, the coast, C9 — the box's
 control green both ways; D15 red on the `.glb` before); the port check (`chart_assign_check.ts`) PASS on the 35 shapes. **The replays** (baselines
 recorded before any change): option (a) alone is BIT FOR BIT on `Scene_1` and `Scene_0bis` (2794 / 2794 frames), `Scene_0` within 1.8e-10 (the

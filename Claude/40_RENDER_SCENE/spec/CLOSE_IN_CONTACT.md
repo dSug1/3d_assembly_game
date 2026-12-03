@@ -184,6 +184,9 @@ the drag (`orbitDragStep`: dx and dy × `kd`); the coast records the scaled step
 **Vectors**: `tests/close_in_gain.test.ts` (5: the contact's 1 : 1 from the probed gain, full from `fullM` out, linear and monotonic, degenerate inputs, the
 wiring, the tunables; RED on `e6be90c` — the function absent); four suites' source pins of the drag line updated (`* kd`). **1660**.
 **The tilted pole — no regression**: `tilt_probe.mjs`'s 38 scenarios (1.0 m and out: the gain 1 there) none worse than on `a3047f9`.
+⚠ (2026-12-02, `SCENE_2_REWORK.md` §4.7 #4) *"the coast records the scaled steps"* held for the YAW only: the pitch's travel was recorded without
+`kd` until `dfc04b03` — close in the gizmo flew on after the finger lifted (`SCENE_WORKFLOW.md` §10.3 C11). ⏳ (2026-12-03) the gain's lever is the
+ASSEMBLY's radius: close in the pace varies with the faces' size (F-N1, C12) — the local lever queued: [`RND9`](../../00_CORE/queue_notes/RND9.md).
 
 ## 9. The trial's last commit (`473fe76`, 2026-11-12; recorded here 2026-11-13 — the trial left its md as it was)
 
