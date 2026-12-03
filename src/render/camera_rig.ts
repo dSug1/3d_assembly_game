@@ -107,6 +107,12 @@ export function applyCamera(st: SceneState) {
     st.greenBoxRigM = [c.x + pose.offsetM[0] * k, c.y + pose.offsetM[1] * k, c.z + pose.offsetM[2] * k];
     return;
   }
+  // ⭐⭐ (2026-12-03, his report on `Scene_2`: *"when the case is seated, the camera moves strangely to a tilted view"* — `SCENE_2_REWORK.md` §4.8,
+  // `SCENE_WORKFLOW.md` §10.3 C14) THE SCENE ORBIT OWNS ITS UP — the world's: the piece orbit leaves its own on the camera (over a level face, looking
+  // down, across the view) and the switch to the scene orbit blends to what it reads back here. ⚠ BEFORE the position: the arc-rotate camera reads
+  // its angles in its up's frame. An up already the world's left as it is.
+  const u = st.camera.upVector;
+  if (u.x !== 0 || u.y !== 1 || u.z !== 0) st.camera.upVector = new Vector3(0, 1, 0);
   st.camera.setPosition(
     st.orbitCentreM.add(
       new Vector3(
