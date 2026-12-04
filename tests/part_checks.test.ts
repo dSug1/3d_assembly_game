@@ -27,7 +27,8 @@ describe("⭐⭐⭐ V1 — B1 on `Scene_2`'s exported file", () => {
     expect(findings.map((f) => `${f.check} ${f.part} ${f.node}`)).toEqual([
       // ⛔ (2026-11-23, corrected) the RESTING PROXIES (`…_rest`) are VIRTUAL by design (the 11-13 principle): no longer read as off their solids
       // ⭐ (2026-12-01, GM13 G3) − "B1e E01 UFM_E01_top", "B1h E01 UFM_*", "B1e E02 UFM_E02_outer": the slice's parts redrawn by the rules
-      "B1h E03 UFM_*", "B1e E04 UFM_E04_outer", "B1e E05 UFM_E05_outer",
+      // ⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.13 D-E3-4) − "B1h E03 UFM_*": the crank's proxy the union of its pieces (9 samples were not under the disc)
+      "B1e E04 UFM_E04_outer", "B1e E05 UFM_E05_outer",
       "B1e E06 UFM_E06_outer", "B1h E13 UFM_*", "B1h E14 UFM_*", "B1e E17 UFM_E17_faces", "B1f E17 UFM_E17_faces", "B1h E17 UFM_*",
     ]);
   });
@@ -156,7 +157,9 @@ describe("⭐⭐⭐ V3 — B2 on `Scene_2`: the map per stage, and B1i (D7) on t
   it("the last stage, pinned — ⭐ E03's nose GLUED once E17 seats on it (a seat that seals a face); E17's proxy half BURIED (the half B1f finds inward)", () => {
     const last = m.stages[m.stages.length - 1]!.parts.map((p) => `${p.id} e${p.exposed}/g${p.glued}/b${p.buried}/s${p.sealed}`).join(" ");
     // ⭐ (2026-12-01, GM13 G3) E01 closed (its bottom glued), E02 a node a face (its bottom glued on the plinth; its caps not counted: virtual)
-    expect(last).toBe("E01 e36/g12/b0/s0 E02 e25/g3/b0/s0 E03 e2/g14/b0/s0 E04 e177/g39/b0/s0 E05 e173/g7/b0/s0 E06 e173/g7/b0/s0 E07 e2/g0/b0/s0 E08 e2/g0/b0/s0 E09 e2/g0/b0/s0 E10 e2/g0/b0/s0 E11 e2/g0/b0/s0 E12 e2/g0/b0/s0 E13 e68/g0/b0/s0 E14 e68/g0/b0/s0 E15 e30/g0/b0/s0 E16 e30/g0/b0/s0 E17 e22/g0/b22/s0");
+    // ⭐ (2026-12-04, §4.13) E03 a node a face (364 triangles): its nose's 4 GLUED by E17, one arm face of throw 3 (t3_dn2_0) GLUED by E12's big end
+    // (the 4 mm grid); E02's virtual notch cap at its −x end no longer glued — the old pieces 3 – 5.6 mm out filled the cell in front of it
+    expect(last).toBe("E01 e36/g12/b0/s0 E02 e26/g2/b0/s0 E03 e359/g5/b0/s0 E04 e177/g39/b0/s0 E05 e173/g7/b0/s0 E06 e173/g7/b0/s0 E07 e2/g0/b0/s0 E08 e2/g0/b0/s0 E09 e2/g0/b0/s0 E10 e2/g0/b0/s0 E11 e2/g0/b0/s0 E12 e2/g0/b0/s0 E13 e68/g0/b0/s0 E14 e68/g0/b0/s0 E15 e30/g0/b0/s0 E16 e30/g0/b0/s0 E17 e22/g0/b22/s0");
   });
   it("⭐ B1i (D7, PROPOSED) — ⭐ (2026-12-01, GM13 G3 D-G10) the PLINTH's sides now under its proxy (his reading then: *\"not a closed mesh but a quad\"* — the planted control: V4's box whose proxy is its top only)", () => {
     expect(m.uncovered.find((f) => f.part === "E01")).toBeUndefined();

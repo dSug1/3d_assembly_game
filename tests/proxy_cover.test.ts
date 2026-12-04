@@ -125,13 +125,15 @@ describe("⭐⭐ V3 — `Scene_2`'s report on its quick parts (not rebuilt here 
     const parts = readPartSolids(j.json, glbBin(bytes), catalog).filter((p) => quick.has(p.id));
     const f = checkProxyCover(parts);
     expect(f.map((x) => `${x.rule}${x.info ? "(info)" : ""} ${x.part}`)).toEqual(PINNED);
-    expect(f.filter((x) => x.part === "E01")).toEqual([]);
+    expect(f.filter((x) => x.part === "E01" || x.part === "E03")).toEqual([]);
   }, 120_000);
 });
-/** E01 the plinth; E03 the crankshaft (its nose disc only); E04 an outer surface in one node; E07 – E12 the pistons and E15 / E16 a resting face only; E13 /
+/** E01 the plinth; E03 the crankshaft (redrawn, §4.13: covered and closed); E04 an outer surface in one node; E07 – E12 the pistons and E15 / E16 a resting face only; E13 /
  * E14 the heads (their ports and pockets deeper than wide); E17 (its proxy half inward) */
 // ⭐ (2026-12-01, GM13 G3) − "R1 E01", "R2 E01": the plinth's proxy closed over its part
-const PINNED = ["R1 E03", "R2 E03", "R1 E04", "R2 E04", "R1 E07", "R1 E08", "R1 E09", "R1 E10", "R1 E11", "R1 E12", "R1b E13", "R1b(info) E13", "R1 E13", "R2 E13",
+// ⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.13 D-E3-4) − "R1 E03" (98.9 % uncovered), "R2 E03" (its proxy open, the nose disc ±86°): the crank's proxy
+// the union of its pieces, a node a face, closed
+const PINNED = ["R1 E04", "R2 E04", "R1 E07", "R1 E08", "R1 E09", "R1 E10", "R1 E11", "R1 E12", "R1b E13", "R1b(info) E13", "R1 E13", "R2 E13",
   "R1b E14", "R1b(info) E14", "R1 E14", "R2 E14", "R1 E15", "R1 E16", "R1 E17", "R2 E17"];
 
 describe("⭐ V18 (2026-11-24) — a large place never overflows the stack (S11's measurement: Scene_1's gap under the cube, ~1.6e5 voxels)", () => {
