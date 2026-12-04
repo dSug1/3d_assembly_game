@@ -21,8 +21,8 @@ import SLICE from "../src/content/scene2_parts.json";
 import { sliceIds } from "../scripts/surface/scene_slice";
 
 describe("⭐ V1 — the scene's slice: ONE home (D-G7)", () => {
-  it("`Scene_2` plays the parts of `scene2_parts.json` — the plinth and the lower case; the gate's `PARTS` read the same way", () => {
-    expect(SLICE).toEqual(["E01", "E02"]);
+  it("`Scene_2` plays the parts of `scene2_parts.json` — the plinth, the lower case and (⭐ 2026-12-04, §4.11 D-NP1) the crankshaft; the gate's `PARTS` read the same way", () => {
+    expect(SLICE).toEqual(["E01", "E02", "E03"]);
     expect(SCENE_2.model?.parts).toBe(SLICE);
     expect(sliceIds(" E01, E02 ,")).toEqual(["E01", "E02"]);
     expect(sliceIds(undefined)).toEqual([]);
@@ -58,6 +58,10 @@ describe("⭐⭐ V2 — P2 on `Scene_2` (D-G5)", () => {
   });
 });
 
+// ⭐ (2026-12-04, §4.11 D-NP8) the slice holds E03, NOT YET redrawn (§4.13): its findings PINNED as they stand — the redraw turns them red, then re-pinned
+// to none; E01 and E02 keep none
+const E03_KNOWN = (fs: readonly string[]) => fs.filter((x) => x.includes(" E03 "));
+const notE03 = (fs: readonly string[]) => fs.filter((x) => !x.includes(" E03 "));
 describe("⭐⭐⭐ V3 — the slice's parts redrawn by the rules (G3: D-G10, D-G11) — the scene's own `.glb`", () => {
   const bytes = new Uint8Array(readFileSync(new URL("../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine.glb", import.meta.url)));
   const j = glbJson(bytes);
@@ -65,12 +69,16 @@ describe("⭐⭐⭐ V3 — the slice's parts redrawn by the rules (G3: D-G10, D-
   const { catalog } = readModelCatalog(j.json);
   if (catalog === null) throw new Error("refused");
   const parts = readPartSolids(j.json, glbBin(bytes), { ...catalog, parts: catalogSlice(catalog, SLICE).parts });
-  it("B1: on their pieces, facing out, complete — no finding", () => {
-    expect(checkSolids(parts).map((f) => `${f.check} ${f.part} ${f.node}`)).toEqual([]);
+  it("B1: on their pieces, facing out, complete — no finding (E03's pinned: §4.13)", () => {
+    const fs = checkSolids(parts).map((f) => `${f.check} ${f.part} ${f.node}`);
+    expect(notE03(fs)).toEqual([]);
+    expect(E03_KNOWN(fs)).toEqual(["B1h E03 UFM_*"]);
   }, 60_000);
   it("one face a node, at least w across, neighbours 30° apart, on its real face (R7, R3, R4, R2 — its bevels absorbed since F-G1): no finding", () => {
     // ⭐ (2026-12-02, F-G3 — §4.4, his word "(a) for the corners") the plinth's four top CORNERS pass: the rim fillet's turn read under the sample
-    expect(checkProxyFaces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual([]);
+    const fs = checkProxyFaces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`);
+    expect(notE03(fs)).toEqual([]);
+    expect(E03_KNOWN(fs)).toEqual(["R2 E03 UFM_E03_nose"]);
   }, 60_000);
   it("the plinth's proxy CLOSED (its top, its bottom, its twelve sides); the case's a node a face, its top and its notches' mouths CAPS", () => {
     const names = (id: string) => parts.find((p) => p.id === id)!.proxy.map((m) => m.name).sort();
@@ -78,11 +86,16 @@ describe("⭐⭐⭐ V3 — the slice's parts redrawn by the rules (G3: D-G10, D-
     expect(names("E02")).toEqual(["UFM_E02_bottom", "UFM_E02_cap_end_nx", "UFM_E02_cap_end_px", "UFM_E02_cap_top", "UFM_E02_end_nx", "UFM_E02_end_px", "UFM_E02_side_nz", "UFM_E02_side_pz"]);
   });
   it("covered, closed, its hollows and its notches' channel capped — its caps meeting where two mouths meet (R1, R2, R1b — F-G2): no finding", () => {
-    expect(checkProxyCover(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual([]);
+    const fs = checkProxyCover(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`);
+    expect(notE03(fs)).toEqual([]);
+    expect(E03_KNOWN(fs)).toEqual(["R1 E03 the outer surface", "R2 E03 its proxy"]);
   }, 120_000);
   it("the pieces true to the render both ways (C-R2): no finding; a resting candidate each (decision 5) — the case's bottom the largest", () => {
-    expect(checkCollisionPieces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`)).toEqual([]);
+    const fs = checkCollisionPieces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`);
+    expect(notE03(fs)).toEqual([]);
+    expect(E03_KNOWN(fs)).toEqual(Array.from({ length: 13 }, (_, i) => `C-R2 E03 UCX_E03_${String(i).padStart(2, "0")}`));
     expect(restingCandidates(parts.find((p) => p.id === "E02")!)[0]?.name).toBe("UFM_E02_bottom");
     expect(restingCandidates(parts.find((p) => p.id === "E01")!).length).toBe(2);
+    expect(restingCandidates(parts.find((p) => p.id === "E03")!).map((c) => c.name)).toEqual(["UFM_E03_nose"]); // ⚠ the 2.2 cm² nose alone (§4.11)
   }, 120_000);
 });
