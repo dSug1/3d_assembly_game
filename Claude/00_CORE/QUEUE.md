@@ -296,6 +296,7 @@ Design of record: [`../10_INPUT_TOUCH/spec/SPEC_INPUT_SYSTEM_R5.md`](../10_INPUT
 | RND8 | ⛔ The surface study's findings handed over: F17, the mouth's lip, C22, C41, step B (the orbit's; the last three only if a scene shows one), the drop into a slot in contact range (the contact's) | RND | defect | open since 2026-11-16 (`ORBIT_SURFACE.md` §2.2 P1, P5); none decided — the orbit is closed: his word → `queue_notes/RND8.md` | RND7 |
 | RND9 | The close-in pace by the place: the close-in gain from the LOCAL lever (F-N1: a small facet takes a large face's angles) | RND | feature | ⏳ QUEUED 2026-12-03 (his word: *"capture … for future improvement build"*): behind a switch, 0 = LIVE, `Scene_1` bit for bit → `queue_notes/RND9.md` | RND5 |
 | RND10 | The approach's gap queries outside the frame's ledger (`F5`): `approachMove` — its coast in the frame, the finger's per event — up to 9 a call, never charged to the 24 | RND | defect | ⏳ QUEUED 2026-12-03 (his word: *"record … for future fix"*): a code read, not measured; nothing built → `queue_notes/RND10.md` | RND5 |
+| RND11 | The tilt's blends at a part's sides close in: a 12° view step at the tilt's exit and entry, the picture leaning 25° – 71° off the vertical (the 6 walk anomalies over 12 on `Scene_2`, §4.12) | RND | defect | ⏳ QUEUED 2026-12-04 (his word: *"still open: capture in the md files for future improvement"*): measured, the tilt's as built (the same with P2 off); nothing built → `queue_notes/RND11.md` | RND5 |
 
 ## Phase DEP — build and deployment
 

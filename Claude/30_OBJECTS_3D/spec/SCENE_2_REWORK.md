@@ -503,7 +503,8 @@ His four-part method as one study (branch `1.0.163a-Close_in_restudy`, from `02f
     met now the close-in gizmo leaves the top, EACH THE SAME WITH P2 OFF: the tilt's exit and entry — a 12° step (`close.to.side`,
     `seat.to.top`) and the blend between a side's square pose and the tilted top's rolling the picture off the vertical, 25° at a corner
     (`close.side.up`, yaw 45.9°) and 71° (`seat.to.top`, read looking 72° down, where the roll off the vertical is nearly undefined), coming
-    back at 2 – 5° a frame; and `far.top.dx2`, the far leg on the plinth's BOTTOM (F-N2), 40 / 40 at the pole's limit. **The view's roll ≤ 5°
+    back at 2 – 5° a frame (⇢ 2026-12-04 his word *"still open: capture in the md files for future improvement"*: QUEUED **`RND11`** →
+    [`RND11.md`](../../00_CORE/queue_notes/RND11.md)); and `far.top.dx2`, the far leg on the plinth's BOTTOM (F-N2), 40 / 40 at the pole's limit. **The view's roll ≤ 5°
     a frame** in every close-in and seat leg.
   * **The contours**: the lines 2 mm OUTSIDE — the top's at 59.66 mm over the drawn 57.66, the side's at x −260 against the wall's −257.9;
     the red line 260 px at the top's pole (219 on the inward normal), the green seen in k1 – k3 (195, 40, 128 px; k4 – k5 the far drag's
