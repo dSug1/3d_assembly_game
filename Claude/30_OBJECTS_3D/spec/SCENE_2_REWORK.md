@@ -345,7 +345,51 @@ the earlier blocks) — none of tonight's.
 
 ### 4.11 His word of 2026-12-04 — the next piece after the seat (his words: *"when the case is seated, do not finish the level but spawn the next piece to be seated"*)
 
-⏳ Written by the next-piece packet (worktree `../next_piece`, branch `1.0.163b-Next_piece`): the facts, the decisions, as built, the gates.
+⏳ **DECIDED 2026-12-04 (the lead's defaults, D-NP1 – D-NP9 below), then built and gated** — the next-piece packet (worktree `../next_piece`,
+branch `1.0.163b-Next_piece`, from `1.0.163-` at `02fd5b4f`).
+
+**The facts (read in the code and the `.glb` before the build):**
+
+* **The seat** — `ModelPlay` (`render/model_bodies_wiring.ts`): the goal capture's pull lands and commits the held part (`goal_capture_wiring.ts`),
+  `before()` sees it and calls `seated()`: the part out of the hand (`release`), the contact shadows of the seated set, the scene orbit's switch
+  (`toScene`, `SWITCH_MS` 600 ms; the centre to the seated part's goal — the assembly's centre once EVERY part of the slice is placed, `done`); its
+  verdict already reads *"E02 seated — the next part"* when the slice is not complete. Nothing is taken after it: the pick by a tap is commented
+  out (D-S4) and the boot hold latches (`bootHeld`, D-S6).
+* **The level end** (`level_end_wiring.ts` → `core/level_end.ts`): the goal of every part of `final` met, the scene at rest, played; it latches.
+  `final` is the SLICE's parts at their assembled poses (`makeModelBodies`) — so with a third part sliced, E02's seat leaves the goal 2 / 3 and the
+  level does not end: the rule needs no change.
+* **Who is next** — `pickableParts` (`core/model_bodies.ts`): a part not placed whose every earlier step is placed — E01 (step 1, the anchor) →
+  E02 (2) → E03 (3).
+* **The camera** — the seat's switch blends from the piece orbit's pose to the scene orbit's, each written whole (C14, `applyCamera` owns the world's
+  up); a pick's switch (`toPiece`) blends from the camera as it is to the piece orbit's pose, which the picture writes whole every frame.
+* **E03 in today's `.glb`** (`build_engine.py` `build_crankshaft`, read only — §4.13 redraws it): step 3, not frozen, no symmetry (the nose at the
+  front); 14 collision pieces (8-sided cylinders: journals, pins, arms, the nose, the flywheel), its body 392 × 57 × 55 mm, its goal centre
+  (3, 165, 0) mm; its lowest point (`CRANK_REST_Y`, 138.9 mm) **25 mm below the case's split** (E02's top cap, 163.9 mm). Its face proxy is TWO
+  open faces: `UFM_E03_rest` (a 172.5 cm² quad on that lowest plane — wound so that its normal reads UP at the goal, where the build's comment says
+  *"facing down"*; the topology keeps an open proxy's winding as authored, `core/mesh_topology.ts`) and `UFM_E03_nose` (a 2.2 cm² disc, −x). Its
+  seat: `MC_E03_saddles` on `MC_E02_crank`; the case's ghost `UFM_E02_GHOST_crank` lies at the split with its PLUNGE (down, 0.179 u = 25 mm) —
+  ⛔ the game reads no ghost (drawn on the debug layers only), and the orbited piece's goal margin is 10 mm (`orbitGoalMm`).
+* **The slice's one home** (`scene2_parts.json`, D-G7) is read by the game, by the gate (`check_scene.ts`, `build_engine.py` step 10) and by the
+  real-file vectors (`tests/scene2_rework_g.test.ts` V3: the slice's parts pass the drawing rules) — E03 is not yet drawn by them (§4.13).
+
+**The decisions:**
+
+| # | decision | why |
+|---|---|---|
+| D-NP1 | **the slice grows by the next part by step**: `["E01", "E02", "E03"]` | the lead's default; the parts beyond E03 (the upper case …) come back one at a time, each with its seat |
+| D-NP2 | **THE NEXT HOLD — one rule, the boot hold's generalised**: after a seat that leaves a part of the slice not placed, the next by step (the boot's own choice: may be picked, not an anchor, by step then id — `nextPart()`, was `bootPart()`) is taken held; none left → the level ends as today. One owner, `ModelPlay.holdOwed` (`"boot"` at the start, `"seat"` set by `seated()` when a part is left, else `null`), replaces `bootHeld` | ⛔ never *"nothing held → take one"*: the put-down, once restored, would be undone by it (no undo layer over the logic) |
+| D-NP3 | **when**: the seat's switch over, no finger down (`gestureSpan.active`), no pull animating, nothing pending — the level end's own rest. The boot hold unchanged (its first frame) | the new part never comes under a finger, nor mid-blend |
+| D-NP4 | **how**: the pick's own path (the orbit's state reset, the face most down as it lay, the approach at its own distance, the highest pitch); ⛔ **no episode charged** (not the player's move); the clock and the moves go on; one results screen, at the end | as the boot hold (D-S6) |
+| D-NP5 | **the camera — two switches, each between two poses written whole (C14)**: the seat's (piece orbit → scene orbit, 600 ms, upright, the centre to E02's goal) runs to its end; then the pick's (`toPiece`, 600 ms, as a tap's pick has made it since 2026-11-14) from the scene orbit's pose to the piece orbit's on the new part; the inputs held through both (the switch's own guard) | the least surprising: he sees the seat land and the assembly upright (his §4.8 report), then the part come to his hand by the blend he knew; each switch eases to rest at its ends (the smootherstep), so the two meet at rest. ⛔ Not straight from the seat to the new part (the seat not seen); ⛔ not the boot's way (no switch: a jump of the camera); a dwell between them = a new constant: offered, not built |
+| D-NP6 | the next part **outlined** during the seat's switch (`outlines()`: the parts that may be picked, nothing held — ≈ 0.6 s), then taken | shows which part comes next; a tap on it does nothing (the pick commented out, the inputs held) |
+| D-NP7 | **no switch in `gestureConfig`: the slice is the switch** — `["E01", "E02"]` plays exactly today's flow (after E02 no part is left: the level ends) | the change lives in `ModelPlay`, built for `Scene_2` alone (the one scene with a model): `Scene_1`, `Scene_0`, `Scene_0bis` cannot reach it — the replays bit for bit prove it |
+| D-NP8 | **the gate and the vectors with E03 sliced, before §4.13 lands**: V3 keeps E01 / E02 at no finding and PINS E03's findings as they stand (§4.13's redraw turns them red → re-pinned to none); ⛔ no `.glb` build on this branch — `build_engine.py`'s gate on the slice reads E03 and exits 1 until §4.13 lands | the checks read what the game reads (D-G7); the truth shown, not narrowed |
+| D-NP9 | **E03's seat: measured, NOT built** — the plunge stays deferred (§3 decision 3, D-G3); a FINDING with a proposal below | his word on the plunge |
+
+⇢ **For the lead** (the docs this packet does not edit): `SCENE_WORKFLOW.md` §10.3 — a rule *"after a seat, the next part by step is taken held
+(one owner, the flow's hold; no episode; the seat's switch then the pick's); the level ends after the slice's last part"*, its check: every scene's
+walks seat a part and read the next held, the level not ended (W6); `PICK_AND_PLACE.md` §7 (after a snap: the next hold while the pick is
+commented out); `LEVEL_END.md` (the level's end after the slice's last part — the rule itself unchanged); `GM13.md`, `QUEUE.md`, `CLAUDE.md`.
 
 ### 4.12 His word of 2026-12-04 — the close-in re-study with the outward normal (§4.9's parked fix; his words: *"do the close-in re-study"*)
 
