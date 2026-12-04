@@ -17,7 +17,10 @@
 * 2026-12-04 — his word: *"The core rule: roles by press order and Memory of the presses: OK"* (§1, §2 ACCEPTED); *"you need to detail the
   table with condition for each of the two presses"* (§3 – §4, PROPOSED); *"capture that design in a separate md file called bimanual
   inputs"* (this file); then *"I don't like the deadband: can it be something else: for example a UI on the screen (two arrows to show the
-  approach with a zone to click)? check literature."* → §7 (the literature checked 2026-12-04; the proposal §7.3; his word owed).
+  approach with a zone to click)? check literature."* → §7 (the literature checked 2026-12-04; the proposal §7.3, superseded).
+* ⭐ 2026-12-04 — his word on §7.3: *"I don't like the deadband. I prefer on-screen zone which adapts to the finger position or the
+  parts/assembly relative positions."* → §7.4 (zones that adapt, no deadband): the fixed strip at the right edge (§7.3) and the
+  catch-up (D-B8 as first proposed) SUPERSEDED; D-B4 answered (not a fixed edge); D-B10, D-B11 new.
 * ⛔ Nothing built, nothing queued. Before any build: his decisions (§6), then the gates (§8).
 
 ## 1. ✅ The core rule — roles by press order (ACCEPTED 2026-12-04)
@@ -47,8 +50,8 @@ and the drive it was given.
 **Where it lands** (read at the landing):
 
 * **The piece zone** — the piece on the glass + 5 mm, ≥ 9 mm, ≤ ⅓ of the short side (`IN14`, `pieceZone*`).
-* **The band** — a strip along one edge of the screen (which edge: D-B4) — ≥ 20 mm wide, flush with the edge (§7.3; 14 mm until the
-  literature of 2026-12-04).
+* **The approach zone** — two arrows drawn on the glass where the parts and the finger put them (§7.4, his word 2026-12-04), ≥ 20 mm
+  each. (Before: "the band", a strip along one edge, 14 mm, then ≥ 20 mm flush with the right edge — §7.3, superseded.)
 * **A face of the piece** — counts for a tap only.
 * **Elsewhere** — everything else, the parts included (a press on a part is empty space since 2026-11-02). The ⏸ button and the HUD are
   DOM: they never reach the bench.
@@ -62,9 +65,10 @@ and the drive it was given.
 
 **Its motion**: a **drag** past the motion deadband (`motionDeadbandMm`, 3.5 mm — ⚠ the chat of 2026-12-03 said 2.3 mm: that is the
 orbit's per-axis `orbitDeadbandMm`); a **tap**, released before; **held still** 200 ms (`IN14` §9.3); a **twist**, the angle between the
-two fingers past its deadband (`IN14`). ⏳ The owner dislikes the deadbands → §7.
+two fingers past its deadband (`IN14`). ⭐ His word 2026-12-04: no deadband — the drive is chosen by the zone the press lands in and
+moves from the first pixel; what a zone cannot replace → §7.4.
 
-**Which condition wins at a landing**: the band → aligned faces (a landing in the zone) → the piece zone or a face of the piece →
+**Which condition wins at a landing**: the approach zone → aligned faces (a landing in the zone) → the piece zone or a face of the piece →
 elsewhere. In the goal's margins the capture acts by itself (`D183`, not an input).
 
 ## 4. The tables (PROPOSED 2026-12-03, detailed on his word 2026-12-04)
@@ -78,7 +82,7 @@ elsewhere. In the goal's margins the capture acts by itself (`D183`, not an inpu
 | A3 | the piece zone | far / close in | drag | ⏳ D-B1: the piece turns (`IN14` as deployed — recommended), or the orbit if the order is strict |
 | A4 | the piece zone | any | held still | the quads (as today) |
 | A5 | a face of the piece | any | tap | its resting face (as today) |
-| A6 | the band | any | drag along the band | **relative: the approach**, in / out; across the band nothing |
+| A6 | the approach zone | any | drag along its arrows / tap an arrow | **relative: the approach**, in / out from the first pixel; a tap one step; across the arrows nothing |
 | A7 | the piece zone | aligned faces | drag | **relative: the slide** on that face, the alignment kept |
 | A8 | elsewhere | aligned faces | drag | the orbit — the way to leave the face |
 
@@ -91,11 +95,11 @@ elsewhere. In the goal's margins the capture acts by itself (`D183`, not an inpu
 | B3 | the orbit | a face of the piece | any | tap | its resting face | — |
 | B4 | the orbit | the zone / elsewhere | any | tap | the roll, one stop clockwise (as `IN14`'s second-finger tap) — ⏳ D-B5 | — |
 | B5 | the orbit | the piece zone | any | held still | the quads | the orbit goes on |
-| B6 | the orbit, or the turn (A3) | the band | any | drag along the band | **relative: the approach** | composed with the first's drive, one solve |
-| B7 | the approach (A6) | anywhere but the band | far / close in | drag | the piece turns | — |
+| B6 | the orbit, or the turn (A3) | the approach zone | any | drag along its arrows / tap an arrow | **relative: the approach** | composed with the first's drive, one solve |
+| B7 | the approach (A6) | anywhere but the approach zone | far / close in | drag | the piece turns | — |
 | B8 | the turn (A3, if D-B1 keeps it) | anywhere | far / close in | twist / tap | the roll (`IN14`: × 8, its lift snaps) / one stop | the assembly's role stays free |
-| B9 | the slide (A7) | anywhere but the band | aligned faces | any | — | **relative, read from both fingers** (⏳ D-B6): moving together = the slide; their gap = in / out along the face's normal, to contact; their twist = the roll about the normal |
-| B10 | the slide (A7) | the band | aligned faces | drag along the band | the approach (the in / out of B9) | — |
+| B9 | the slide (A7) | anywhere but the approach zone | aligned faces | any | — | **relative, read from both fingers** (⏳ D-B6): moving together = the slide; their gap = in / out along the face's normal, to contact; their twist = the roll about the normal |
+| B10 | the slide (A7) | the approach zone (along the face's normal, §7.4) | aligned faces | drag along its arrows | the approach (the in / out of B9) | — |
 
 ### 4.3 M — the memory (§2)
 
@@ -109,7 +113,7 @@ elsewhere. In the goal's margins the capture acts by itself (`D183`, not an inpu
 ### 4.4 Desktop
 
 The left button is the first press. ALT / CTRL held makes it the second, landing where the cursor is when the key goes down; the mouse
-then drives it. A + drag is the band (the approach), as today.
+then drives it. A held + drag is the approach, as today; the approach zone also takes the mouse.
 
 ## 5. The bench — the one arbiter (his "workbench which defines what the presses drive")
 
@@ -117,7 +121,8 @@ then drives it. A + drag is the band (the approach), as today.
   the press drives*. Tables A, B, M are its specification, row for row.
 * **One owner of the piece's pose**: every frame the drives are composed into one target pose and one solve, within the 24 queries a
   frame. ⚠ `RND10` (the approach's queries outside the frame's ledger) is fixed first — the approach becomes a condition's drive.
-* **The child sees what the bench gave**: the band drawn faint, lit while it drives; the contact readout under aligned faces (today's).
+* **The child sees what the bench gave**: the approach zone's arrows drawn faint along the line of approach, lit while they drive
+  (§7.4); the contact readout under aligned faces (today's).
 * **A scene's plan may add conditions** (e.g. `Scene_2`'s entry axis gives B9's in / out its direction).
 * Later, the gesture model (the frontier round's option 4) may read the same ledger to break a tie between conditions.
 
@@ -128,12 +133,14 @@ then drives it. A + drag is the band (the approach), as today.
 | D-B1 | A lone press on the piece: `IN14`'s one-finger turn kept, or the order applied strictly (one finger always the assembly)? | A3, B8 | kept (deployed; his look *"Looks good on device"*) |
 | D-B2 | The pinch's approach retired (two fingers' gap no longer the approach, but under aligned faces)? | B2, B9 | retired — the approach by the band (A6, B6) |
 | D-B3 | The orbit and the turn in the same frame? | B1 | yes — the point of the option; at one finger the orbit bit for bit |
-| D-B4 | The band's edge: the right edge (the thumb of the hand holding the tablet) or the bottom? | §3 | the right edge, flush (§7.3: the bottom is Android's home, the left Safari's back) |
+| D-B4 | The approach zone's place: fixed at an edge (§7.3) or adapting? | §3, §7.4 | ✅ his word 2026-12-04: **not a fixed edge — a zone that adapts** (to what: D-B10) |
 | D-B5 | A second press's tap rolls one stop? | B4 | yes (as `IN14`'s) |
 | D-B6 | Under aligned faces, both fingers read together (slide, in / out, roll about the normal)? | B9 | yes |
-| D-B7 | The approach as a zone with two arrows (§7.3): no latch, position along the edge, a speed at its end, a tap one step? | §7.3 | yes — his own proposal, as the literature shapes it |
-| D-B8 | Dead travel replaced by a catch-up: the tap's filter, and the orbit's per-axis deadband (behind a switch, the orbit's reference kept)? | §7.2 | the tap's first; the orbit's on his look only |
-| D-B9 | The roll's two-finger twist replaced — by what? ⛔ never an orientation widget | B8, §7.2 | ⏳ open: his word on a form (a one-finger turn about a shown pivot, or the zone's own control) |
+| D-B7 | The approach as a zone with two arrows: no latch, the drive from the first pixel, a tap on an arrow one step? | §7.4 | yes — his own proposal (its place: D-B4, D-B10) |
+| D-B8 | No deadband (his word 2026-12-04; the catch-up first proposed here superseded). Where a tap and a drag share a place, decided at the lift and the tap's few pixels taken back? The finger's wobble at rest smoothed by a filter, no dead travel? The orbit's per-axis deadband? | §7.4 | yes; yes; the orbit's only behind a switch, on his look (the closed reference) |
+| D-B9 | The roll's two-finger twist replaced — by what? ⛔ never an orientation widget | B8, §7.4 | an arc zone round the piece (Z3) — ⚠ his word that one arc for one turn of the piece is not an orientation widget |
+| D-B10 | The zone adapts to: the parts (the line of approach), the finger (re-centred at the landing; the hand's side), or both? | §7.4 | both: drawn by the parts, held by the finger |
+| D-B11 | The approach's gain along its arrows; the line seen end-on | §7.4 | the piece kept under the finger (1:1 on the glass), capped where the line is foreshortened; end-on, the last direction kept — numbers owed |
 
 ## 7. ⏳ The deadband question (his word 2026-12-04)
 
@@ -173,7 +180,7 @@ click)? check literature."*
 * ⚠ **Patents flagged** (not a legal clearance): US 11,243,680 (edge activation bars) — to be read before an edge zone is built;
   US 9,542,068 (a finger's orientation chooses the axis) — not used here.
 
-### 7.2 What it answers
+### 7.2 What it answers (the catch-up and the edge strip superseded by his word, §7.4)
 
 * **The approach needs no latch**: the zone chooses the mode where the finger lands, for as long as it is down (spring-loaded) — the
   pinch's 3.5 mm latch goes with the pinch's approach (D-B2).
@@ -188,7 +195,7 @@ click)? check literature."*
   from the left or right edge as Back, its bottom edge is home; Safari swipes back from the LEFT edge (gone when the game starts from
   its home-screen icon).
 
-### 7.3 The proposal (PROPOSED 2026-12-04 — his word owed: D-B7 – D-B9)
+### 7.3 The first proposal (2026-12-04 — ⛔ SUPERSEDED the same day by his word, §7.4; kept as the record)
 
 | element | proposed | from |
 |---|---|---|
@@ -197,6 +204,40 @@ click)? check literature."*
 | its drive | a press in the zone = the approach at once (no latch); a drag ALONG the edge = position control from the first mm (the catch-up for the tap's filter); held at the strip's end = a proportional speed; a tap on an arrow = one step (no study found: an inference); contact by the capture | Balloon, Enriquez, Nacenta |
 | never | an inward swipe (Android's Back); the bottom edge (home); the left edge (Safari's back) | Android, `BROWSER_GUARDS.md` |
 | the other deadbands | a tap vs a drag: the filter kept, the catch-up for its travel; the orbit's: a magnitude filter + catch-up, behind a switch; the roll's twist: replaced (D-B9) | Nacenta, Schwarz, Nacher |
+
+### 7.4 ⭐ Zones that adapt, no deadband (his word 2026-12-04 — the form PROPOSED, his word owed: D-B7 – D-B11)
+
+*"I don't like the deadband. I prefer on-screen zone which adapts to the finger position or the parts/assembly relative positions."*
+
+* **The principle**: a press's drive is chosen by the zone drawn where it lands, never by how far the finger has moved; the drive
+  moves from the first pixel. The zone is seen before it is pressed (OctoPocus).
+* **Latched with the drive** (§2): the zone's place and direction are read at the landing and held until the lift — nothing moves
+  under a moving finger; between presses the zone follows the parts.
+
+| zone | adapts to | drawn | a press in it drives |
+|---|---|---|---|
+| **Z1 the approach** | **the parts**: along the piece's line of approach to its place on the assembly, as seen on the glass; beside the piece, the IN arrow on its place's side, the OUT arrow on the other; it follows the piece as the orbit turns the picture; its arrows shorten as the gap closes | two arrows ≥ 20 mm (Vatavu), off the piece zone; faint while free, lit while held, red at contact (LTouchIt) | the approach (A6, B6): a drag along the arrows from the first pixel (gain: D-B11); a tap on an arrow one step; contact by the capture |
+| **Z1n under aligned faces** | the parts: along the face's normal | as Z1 | the in / out of B9 (B10) |
+| **Z2 the finger** | **the finger**: at the landing the zone re-centres under it — the landing point is the zero, nothing jumps; the hand's side: the ledger (§2) remembers where the second role's presses land, and Z1 is drawn on that side of the piece when both sides are free | — | — |
+| **Z3 the roll** (D-B9) | the parts: an arc round the piece, about the axis the roll turns (as `IN14`'s roll) | an arc ≥ 20 mm wide, off the piece zone | the roll from the first pixel along the arc; a tap one stop. ⚠ his word: one arc turning the piece, not a view chooser — never a 3D orientation widget |
+
+* **Placement rules**: never over the piece zone; never under a system edge (Android's sides and bottom, Safari's left edge —
+  [`BROWSER_GUARDS.md`](BROWSER_GUARDS.md)) — where the parts would put it there, it goes to the piece's other side. Off the edges,
+  the edge patent (US 11,243,680) is out of the way; still read before any edge zone is built.
+* **End-on**: when the line of approach is seen end-on (its arrows shorter than 20 mm on the glass), the arrows keep the last direction
+  they had — no flip under the finger. ⏳ To be studied (D-B11).
+* **What a zone cannot replace** — said plainly:
+  * **The finger's wobble at rest** (0.76 mm measured, `pointerNoiseMm`): today every deadband's floor is 3× that, so a resting finger
+    moves nothing. Without a deadband: a smoothing filter with no dead travel (proposed: the 1€ filter, Casiez, Roussel & Vogel,
+    CHI 2012 — ⚠ not re-read here, its patents not checked).
+  * **A tap and a drag in the same place** (a face tap vs a turn on the piece; a double tap vs the orbit on empty space): the drive moves
+    from the first pixel; a press released as a tap has its few pixels taken back (Schwarz: decide late). Still a size read at the
+    lift — never dead travel (D-B8).
+  * **The orbit's per-axis deadband** (2.3 mm, `orbitDeadbandMm`, paid as an axis starts and after each pause; the piece zone's
+    commit reads it too, `zoneCommitted`): it keeps a resting finger's wobble out of the orbit; `motionDeadbandMm` also buys the
+    drag's axis purity (A11). The orbit is the closed reference: replaced only behind a switch, the replays, his look (⏳ D-B8).
+* **Children**: the zones seen before pressed; no new long press (Nacher); every two-press drive possible one press after the other
+  (the re-grip, M1).
 
 ## 8. Before any build
 
