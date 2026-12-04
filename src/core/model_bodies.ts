@@ -86,6 +86,48 @@ export function pickableParts(parts: readonly { readonly id: string; readonly st
   return out;
 }
 
+/**
+ * ⭐⭐ (2026-12-04, GM13 — `30_OBJECTS_3D/spec/SCENE_2_REWORK.md` §4.11 D-NP2, his word: *"when the case is seated, do not finish the level but spawn the
+ * next piece to be seated"*) THE PART TAKEN HELD — at boot (G0b, D-S6) and after a seat, ONE rule: the first by step, then id, of the parts that may be
+ * picked (`pickableParts`), the anchors excluded. `null`: none — the slice complete (the level ends), or an anchor not yet placed (the boot's very first
+ * frame: asked again the next).
+ */
+export function nextHeldPart(parts: readonly { readonly id: string; readonly step: number }[], placed: ReadonlySet<string>, anchors: readonly string[]): string | null {
+  const can = pickableParts(parts, placed);
+  const first = parts
+    .filter((q) => can.has(q.id) && !anchors.includes(q.id))
+    .sort((a, b) => a.step - b.step || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
+  return first?.id ?? null;
+}
+
+/** ⭐ Why a hold is owed (§4.11 D-NP2): the boot's, or a seat's that left a part of the slice not placed. */
+export type HoldOwed = "boot" | "seat";
+
+/** What a frame tells `holdDue`. */
+export interface HoldFacts {
+  /** A part in the hand. */
+  readonly held: boolean;
+  /** A camera switch running (the seat's, a pick's). */
+  readonly switching: boolean;
+  /** An action of the flow waiting for the next frame. */
+  readonly pending: boolean;
+  /** Goal pulls animating. */
+  readonly pulls: number;
+  /** Fingers down (`GestureSpan.active`). */
+  readonly fingers: number;
+}
+
+/**
+ * ⭐⭐ (§4.11 D-NP3) WHEN the owed hold is taken — never while a part is held; the boot's at once (its first frame, as G0b built it); a seat's once the
+ * scene is AT REST (the level end's own rest): the seat's switch over, nothing pending, no pull animating, no finger down — ⛔ never mid-blend, never
+ * under a finger.
+ */
+export function holdDue(owed: HoldOwed | null, f: HoldFacts): boolean {
+  if (owed === null || f.held) return false;
+  if (owed === "boot") return true;
+  return !f.switching && !f.pending && f.pulls === 0 && f.fingers === 0;
+}
+
 const DOWN: Vec3 = [0, -1, 0];
 
 /** ⭐ The put-down's rules — the boot's (`BootRule`'s): the floor, its margin, the perimeter round the anchors, the front half. */

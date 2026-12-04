@@ -64,8 +64,13 @@ describe("Scene_2's engine — the real file", () => {
   it("the crank's seats, its collision pieces and faces; the pulley's seat faces the crank's nose (anti-parallel, coincident)", () => {
     const crank = catalog!.parts.find((p) => p.id === "E03")!;
     expect(crank.seats.map((s) => s.node)).toContain("MC_E03_nose");
-    expect(crank.ucx.length).toBe(14);
-    expect(crank.faces).toEqual(["UFM_E03_nose", "UFM_E03_rest"]);
+    // ⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.13 D-E3-1, D-E3-4) the bar 25 pieces + the flywheel 1; its proxy a node a face: 150 bar faces, the
+    // nose, the flywheel's 14 (12 rim, front, back) and the virtual rest
+    expect(crank.ucx.length).toBe(26);
+    expect(crank.faces.length).toBe(166);
+    expect(crank.faces.filter((n) => /^UFM_E03_(j\d|t\d_(up\d|pin|dn\d))_\d$/.test(n)).length).toBe(150);
+    expect(crank.faces.filter((n) => n.startsWith("UFM_E03_fly_")).length).toBe(14);
+    expect(crank.faces).toEqual(expect.arrayContaining(["UFM_E03_nose", "UFM_E03_rest", "UFM_E03_fly_front", "UFM_E03_fly_back"]));
     const nose = crank.seats.find((s) => s.node === "MC_E03_nose")!;
     const pulley = catalog!.parts.find((p) => p.id === "E17")!.seats.find((s) => s.node === "MC_E17_nose")!;
     expect(nose.normal.map((v, i) => v + pulley.normal[i]!).every((v) => Math.abs(v) < 1e-6)).toBe(true);

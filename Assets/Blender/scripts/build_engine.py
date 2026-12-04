@@ -629,6 +629,17 @@ NOSE_X = CASE_X + FLY_GAP                                     # the bar's REAR e
 # what the orbit's lift measures: since the flywheel, the flywheel's bottom (the lowest pin's before)
 CRANK_REST_Y = min(YC - FLYWHEEL[0], min(YC + RC * math.cos(o) - SR for o in [i * 2 * math.pi / N_CYL for i in range(N_CYL)]))
 BAR_START_X = FLYWHEEL[2] - 0.01                              # the bar starts inside the flywheel
+# ⭐⭐ (2026-12-04, GM13 — SCENE_2_REWORK.md §4.13 D-E3-1 – D-E3-3) ONE OUTLINE for the crank's collision pieces and its proxy (R6, R5), measured on
+# four prototypes: the bar a chain of hexagon prisms on a polyline of its centre line, each knee STRADDLED by a 45° chord at this share of the
+# knee's radius from its centre (the arc inside the chord by 0.2 mm, the corners outside the arc by 0.8: within τc both ways)
+CRANK_KNEE_K = 0.985
+# the bar's hexagon, A FACE UP (E02's notch's orientation: the journal's three lower faces parallel to the saddle's, 0.78 mm off — within the
+# contact skin): its circumradius INSIDE the render's 16-sided tube at every angle (8.4 mm put the nose face's corners over the render's rim: R2;
+# the saddle's own 9.1 mm put the pieces 1.6 – 1.9 mm out at the knees: C-R2)
+CRANK_HEX_R = 0.05857
+# the flywheel a 12-gon prism (30° steps), a face up, INSCRIBED in its render's 32-gon: its faces at this share of the radius (corners 24.9 mm —
+# ⛔ a polygon end face's corner over a ROUND rim: R2's cast from beyond the rim met the bar 50 – 170 mm along the axis)
+CRANK_FLY_K = 0.960
 
 
 def bank_frame(side):
@@ -686,24 +697,43 @@ def filleted(corners, radius, steps):
     return out, tan
 
 
+def crank_chain(c):
+    """(GM13 §4.13 D-E3-1) The crank's ONE OUTLINE: its centre line as a polyline — the journals and pins straight, each S-arm (two 90° knees of
+    KNEE_R meeting with no straight between) three segments 45° / 90° / 45° straddling the knees' arcs (`CRANK_KNEE_K`) — and at each vertex the
+    bar's hexagon RING (a face up at the start, carried through each throw's plane: each ring the mitre section shared by the segments either
+    side). Returns (the path, its rings, each segment's name)."""
+    s = 2 - math.sqrt(2) * CRANK_KNEE_K           # a knee's 45° chord meets the straight s·R before the knee's corner
+    path, names = [c(BAR_START_X)], ["j0"]
+    for i, x in enumerate(PX):
+        d = Vector((0, math.cos(OFF[i]), math.sin(OFF[i])))                   # the throw's direction from the axis
+        a, b = x - HW, x + HW
+        P = lambda xx, h: c(xx) + h * d
+        path += [P(a - s * KNEE_R, 0), P(a, s * KNEE_R), P(a, RC - s * KNEE_R), P(a + s * KNEE_R, RC),    # up the S-arm
+                 P(b - s * KNEE_R, RC), P(b, RC - s * KNEE_R), P(b, s * KNEE_R), P(b + s * KNEE_R, 0)]    # along the pin, down the S-arm
+        names += [f"t{i + 1}_{n}" for n in ("up1", "up2", "up3", "pin", "dn1", "dn2", "dn3")] + [f"j{i + 1}"]
+    path.append(c(NOSE_X))
+    hexagon = [Vector((0, CRANK_HEX_R * math.sin(math.radians(60 * k)), CRANK_HEX_R * math.cos(math.radians(60 * k)))) for k in range(6)]
+    rings, q = [[path[0] + v for v in hexagon]], hexagon               # corners at ±z: a face up, a face down (E02's notch)
+    for j in range(1, len(path) - 1):
+        e_in, e_out = (path[j] - path[j - 1]).normalized(), (path[j + 1] - path[j]).normalized()
+        m = (e_in + e_out).normalized()                                # the mitre plane's normal: the bisector
+        ring = [path[j] + v - e_in * (v.dot(m) / e_in.dot(m)) for v in q]
+        rings.append(ring)
+        q = [(p - path[j]) - e_out * (p - path[j]).dot(e_out) for p in ring]    # the same ring, the outgoing segment's cross-section
+    rings.append([path[-1] + v for v in q])
+    assert len(names) == len(path) - 1
+    return path, rings, names
+
+
 def build_crankshaft():
     part, coll = new_part("E03", "crankshaft", 3, (0, YC, 0))
-    ucx = []
     c = lambda x, y=0.0, z=0.0: Vector((x, YC + y, z))
-    corners, x0 = [c(BAR_START_X)], BAR_START_X
+    corners = [c(BAR_START_X)]
     for i, x in enumerate(PX):
         py, pz = RC * math.cos(OFF[i]), RC * math.sin(OFF[i])
         a, b = x - HW, x + HW
         corners += [c(a), c(a, py, pz), c(b, py, pz), c(b)]                    # down the journal, up the arm, along the pin, down the arm
-        ucx.append(cyl_between(c(x0), c(a), SR, 8, circumscribed=True))        # collision: the journal, the pin, each arm with its knees
-        ucx.append(cyl_between(c(a, py, pz), c(b, py, pz), SR, 8, circumscribed=True))
-        for xx in (a, b):        # each arm ONE 8-sided cylinder knee to knee, SR / 2 past each (a hull of two balls before: 48 – 72 triangles)
-            k0, k1 = c(xx), c(xx, py, pz)
-            d = (k1 - k0).normalized()
-            ucx.append(cyl_between(k0 - d * SR / 2, k1 + d * SR / 2, SR, 8, circumscribed=True))
-        x0 = b
     corners.append(c(NOSE_X))
-    ucx.append(cyl_between(c(x0), c(NOSE_X), SR, 8, circumscribed=True))
     # ⭐ the bar ONE continuous tube along its bent centre line, its knees rounded bends (the owner, 2026-11-13: *"make the crankshaft curves'
     # geometry simpler: too many vertices here"* — 12 UV spheres and a cylinder a piece before, 3,040 vertices)
     centre, tangents = filleted(corners, KNEE_R, KNEE_STEPS)
@@ -721,15 +751,54 @@ def build_crankshaft():
     r, ln, x0f = FLYWHEEL
     xc = x0f - ln / 2                                                          # in front: from its inner face toward −x
     mesh_object("E03_flywheel", cyl_between(c(xc - ln / 2), c(xc + ln / 2), r, 32), MAT["chrome"], part, coll)   # its own object
-    ucx.append(cyl_between(c(xc - ln / 2), c(xc + ln / 2), r, 8, circumscribed=True))
+
+    # ⭐⭐ (2026-12-04, GM13 — SCENE_2_REWORK.md §4.13 D-E3-1 – D-E3-4) ONE OUTLINE (R6) for the pieces and the proxy — ⛔ before: 8-gon cylinders run
+    # SR/2 past knees the render ROUNDS (C-R2: 3.1 – 5.6 mm out), corners 9.1 mm out in E02's hexagonal saddles (1.21 mm inside them), the flywheel's
+    # 8-gon a corner down (2.1 mm under its render), the proxy a nose disc (R1: 98.9 % uncovered, R2 open)
+    path, rings, names = crank_chain(c)
+    ucx = [hull(rings[j] + rings[j + 1]) for j in range(len(names))]          # a segment ONE convex piece: its two mitred rings (12 vertices)
+    fa = CRANK_FLY_K * r                                                       # the flywheel's 12-gon, a face up, inscribed in its 32-gon
+    fo = [(fa / math.cos(math.pi / 12) * math.sin(math.radians(15 + 30 * k)), fa / math.cos(math.pi / 12) * math.cos(math.radians(15 + 30 * k)))
+          for k in range(12)]                                                  # (y, z), its corners at 15° + 30° k from +z
+    fx0, fx1 = xc - ln / 2, xc + ln / 2                                        # its front, its inner face (= x0f)
+    front, back = [c(fx0, y, z) for y, z in fo], [c(fx1, y, z) for y, z in fo]
+    ucx.append(hull(front + back))
     for k, piece in enumerate(ucx):
         mesh_object(f"UCX_E03_{k:02d}", piece, MAT["ucx"], part, coll, "ucx")
+    # the proxy: the pieces' union surface, EACH FACE ITS OWN NODE (R7), built facing out — the bar's six sides a segment (the first from the
+    # flywheel's inner face, where the bar leaves it), its rear end (the pulley's seat), the flywheel's rim, front and back
+    leave = [c(fx1) + (v - path[0]) for v in rings[0]]
+    for j, nm in enumerate(names):
+        ra, rb = (leave if j == 0 else rings[j]), rings[j + 1]
+        for k in range(6):
+            k2 = (k + 1) % 6
+            out = (ra[k] + ra[k2] + rb[k] + rb[k2]) / 4 - (path[j] + path[j + 1]) / 2
+            ufm(f"UFM_E03_{nm}_{k}", [[ra[k], ra[k2], rb[k2], rb[k]]], out, part, coll)
+    ufm("UFM_E03_nose", [rings[-1]], (1, 0, 0), part, coll)
+    for k in range(12):
+        k2 = (k + 1) % 12
+        ufm(f"UFM_E03_fly_rim_{k:02d}", [[front[k], front[k2], back[k2], back[k]]], (front[k] + front[k2]) / 2 - c(fx0), part, coll)
+    ufm("UFM_E03_fly_front", [front], (-1, 0, 0), part, coll)
 
-    # face proxy: the RESTING proxy (facing down, the same place as the lower case's ghost floor) and the nose's shoulder (the pulley's seat)
+    def rim_at(deg):
+        """the 12-gon's boundary (y, z) along the ray at `deg` from +z"""
+        k = int(((deg - 15) % 360) // 30)
+        (y0, z0), (y1, z1) = fo[k], fo[(k + 1) % 12]
+        dy, dz = math.sin(math.radians(deg)), math.cos(math.radians(deg))
+        t = (y0 * dz - z0 * dy) / ((z1 - z0) * dy - (y1 - y0) * dz)
+        return y0 + t * (y1 - y0), z0 + t * (z1 - z0)
+    sectors = []                                       # the back face round the bar's hexagon: six convex sectors, 60° each (its corners' rays)
+    for i in range(6):
+        a0, a1 = 60 * i, 60 * i + 60
+        sec = [leave[i], leave[(i + 1) % 6], c(fx1, *rim_at(a1))]
+        sec += [back[k] for k in range(12)[::-1] if a0 < 15 + 30 * k < a1]
+        sectors.append(sec + [c(fx1, *rim_at(a0))])
+    ufm("UFM_E03_fly_back", sectors, (1, 0, 0), part, coll)
+
+    # the RESTING proxy (virtual: facing down, the same place as the lower case's ghost floor's plunge — the plan's §6.1)
     gx, gz = GHOST_CRANK
     mesh_object("UFM_E03_rest", quad(bmesh.new(), [(-gx, CRANK_REST_Y, -gz), (-gx, CRANK_REST_Y, gz), (gx, CRANK_REST_Y, gz),
                                                    (gx, CRANK_REST_Y, -gz)]), MAT["ufm"], part, coll, "ufm")
-    mesh_object("UFM_E03_nose", disc(c(NOSE_X), (1, 0, 0), SR), MAT["ufm"], part, coll, "ufm")
 
     seat_marker("MC_E03_saddles", part, coll, (0, CRANK_REST_Y, 0), (0, -1, 0), (1, 0, 0))
     seat_marker("MC_E03_nose", part, coll, c(NOSE_X), (1, 0, 0), (0, 1, 0))

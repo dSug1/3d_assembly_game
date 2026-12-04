@@ -115,7 +115,7 @@ describe("⭐ World 0's level menu (the owner, 2026-11-12): the demo on top, eac
 describe("⭐ `Scene_2`'s model (2026-11-13, W4 — the final stage)", () => {
   it("⭐ the engine's .glb, the slice E01 + E02 (⭐ 2026-12-01, GM13-G0b — `SCENE_2_REWORK.md` §4.1 D-S1; every part before), carried through the JSON seam", () => {
     expect(SCENE_2.model?.url).toMatch(/world0_scene_2_engine.*\.glb/);
-    expect(SCENE_2.model?.parts).toEqual(["E01", "E02"]);
+    expect(SCENE_2.model?.parts).toEqual(["E01", "E02", "E03"]); // ⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.11 D-NP1) the crankshaft next
     const sliced = { ...SCENE_2, model: { url: "x.glb", parts: ["E01", "E02"] } };
     expect(parseSceneDescriptor(serializeSceneDescriptor(sliced))).toEqual(sliced);
   });

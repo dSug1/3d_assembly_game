@@ -131,7 +131,7 @@ describe("⭐⭐ V2c (2026-12-02, his word on F-G3 — `PROXY_AND_COLLISION_RULE
 });
 
 describe("⭐⭐ V3 — `Scene_2`'s report (not rebuilt here — its findings for the future workflows)", () => {
-  it("three proxy NODES holding many faces (R7: E04, E05, E06 — E02 redrawn, GM13 G3); the slice's bevels absorbed (F-G1); E03's nose disc over its render's OPEN end (R2: ±89°); E17's proxy half turned inward (R2: ±180°); its resting proxies exempt", () => {
+  it("three proxy NODES holding many faces (R7: E04, E05, E06 — E02 redrawn, GM13 G3); the slice's bevels absorbed (F-G1); E03 redrawn (§4.13): its bar below the rules' scale, F-E3-1 for his word; E17's proxy half turned inward (R2: ±180°); its resting proxies exempt", () => {
     const bytes = new Uint8Array(readFileSync(new URL("../Assets/Blender/World0_Scene2_engine/world0_scene_2_engine.glb", import.meta.url)));
     const j = glbJson(bytes);
     if (!("json" in j)) throw new Error(j.refusal);
@@ -143,6 +143,13 @@ describe("⭐⭐ V3 — `Scene_2`'s report (not rebuilt here — its findings fo
     // ⭐ (2026-12-01, GM13 G3 — `SCENE_2_REWORK.md` §4.3, §4.4) the slice redrawn: − "R7 E02 UFM_E02_outer" (a node a face); its faces beside a SMALL
     // BEVEL (the plinth's 2.1 mm top edge, the case's 1.4 mm vertical edges) pass since his word on F-G1 (a rim fillet read by its distance) — the
     // plinth's four top CORNERS too since F-G3 (2026-12-02, his word "(a) for the corners": the fillet's turn read under the sample, V2c)
-    expect(f.map((x) => `${x.rule} ${x.part} ${x.node}`)).toEqual(["R2 E03 UFM_E03_nose", "R7 E04 UFM_E04_outer", "R7 E05 UFM_E05_outer", "R7 E06 UFM_E06_outer", "R2 E17 UFM_E17_faces"]);
+    expect(f.filter((x) => x.part !== "E03").map((x) => `${x.rule} ${x.part} ${x.node}`)).toEqual(["R7 E04 UFM_E04_outer", "R7 E05 UFM_E05_outer", "R7 E06 UFM_E06_outer", "R2 E17 UFM_E17_faces"]);
+    // ⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.13 F-E3-1 — his word owed, the checks NOT narrowed) − "R2 E03 UFM_E03_nose" (the nose now the bar's end
+    // ring); the crank redrawn a node a face: its findings ALL on the BAR's faces (16.8 mm across, knees of 10.5 mm) — R3 its faces 3.1 – 8.2 mm
+    // across, R4 its mitres' 22° and its inclined arms near 45°, R2 the render's 16-sided tube under a hexagon face; none on the nose or the flywheel
+    const e03 = f.filter((x) => x.part === "E03");
+    const bar = /^UFM_E03_(j\d|t\d_(up\d|pin|dn\d))_\d( \+ UFM_E03_(j\d|t\d_(up\d|pin|dn\d))_\d)?$/;
+    expect(e03.filter((x) => !bar.test(x.node))).toEqual([]);
+    expect(["R2", "R3", "R4", "other"].map((r) => e03.filter((x) => (r === "other" ? !["R2", "R3", "R4"].includes(x.rule) : x.rule === r)).length)).toEqual([111, 150, 136, 0]);
   });
 });

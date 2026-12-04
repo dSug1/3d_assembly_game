@@ -15,12 +15,12 @@
  * `landingDrives` 0 = as deployed (no query made), 1 = the support, 2 = the support and the gizmo.
  * ⭐ MODEL coordinates only: the placed parts on their model pose, the held piece by its model orientation.
  */
-import { heldReach, landingAxes, landingFor, landingSupport, readoutKey, type HeldSums, type Landing, type LandingSupport, type PreparedLanding } from "../core/landing_map";
+import { columnTop, heldReach, landingAxes, landingFor, landingSupport, readoutKey, type HeldSums, type Landing, type LandingSupport, type PlacedPolys, type PreparedLanding } from "../core/landing_map";
 import { worldPlacementOf } from "../core/object_model";
 import type { Vec3 } from "../core/vec";
 import { planeAxes } from "../input/contact";
 import { SUPPORT_SLACK_M } from "../input/footprint";
-import { castLandingFor, heldBodies, heldCastFor, heldSumsFor, idOf, p2Scene, type HeldCast, type ReadoutSource } from "./landing_readout";
+import { castLandingFor, heldBodies, heldCastFor, heldSumsFor, idOf, p2Scene, PIECES_SCENE, placedOf, type HeldCast, type ReadoutSource } from "./landing_readout";
 import type { SceneState } from "./scene_state";
 
 /** ⭐ One direction prepared: its landing, the held piece's reach toward it (`heldReach`). */
@@ -44,6 +44,8 @@ export interface LandingDriveState {
   stamp: number;
   from: Vec3 | null;
   facetN: Vec3 | null;
+  /** ⭐ (2026-12-04, §4.12 D-C1) the placed hulls where P2 never sinks the gizmo (`noSinkHere`; else null): the matter at its column (`columnTop`) */
+  pp: PlacedPolys | null;
 }
 
 const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -65,7 +67,7 @@ export function landingDriveFrame(st: SceneState, src: ReadoutSource): void {
     if (st.landingDrive !== null) (st.landingDrive.from = null), (st.landingDrive.facetN = null);
     return;
   }
-  const s = st.landingDrive ?? (st.landingDrive = { key: "", sums: null, cast: null, held: [], dirs: new Map(), stamp: 0, from: null, facetN: null });
+  const s = st.landingDrive ?? (st.landingDrive = { key: "", sums: null, cast: null, held: [], dirs: new Map(), stamp: 0, from: null, facetN: null, pp: null });
   const id = st.greenBox?.name;
   const local = id === undefined ? undefined : st.world.objects.get(id)?.shape?.points;
   const place = id === undefined ? null : worldPlacementOf(st.world, id);
@@ -81,9 +83,11 @@ export function landingDriveFrame(st: SceneState, src: ReadoutSource): void {
     s.cast = null;
     s.held = [];
     s.dirs.clear();
+    s.pp = null;
     return;
   }
   const parts = src.placed(st);
+  s.pp = noSinkHere(st) ? placedOf(parts) : null; // ⭐ (2026-12-04, §4.12) the placed hulls' cache, the sums' and the cast's own (`placedOf`)
   const hk = readoutKey({ map: 0, frame: null, placed: parts.key, held: id, shape: idOf(local), orientation: place.orientation, restingCentre: rc });
   // ⭐ (S14) the engine in the key at 1 only (a switch rebuilds; at 0 the key as before, byte for byte)
   const engine = st.cfg.landingEngine === 1;
@@ -130,14 +134,27 @@ function landingFrom(e: DirEntry, n: Vec3, p: Vec3, from: Vec3 | null): Landing 
 }
 
 /**
+ * ⭐⭐⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.12, D-C2) WHERE P2 NEVER SINKS THE GIZMO below the matter at its column (`driveLevel`'s floor) — one place:
+ * `landingNoSink` 1 on `Scene_2` (the default), 2 wherever P2 drives (`Scene_1` too — his word), 0 nowhere (as built, `02fd5b4f`).
+ */
+export function noSinkHere(st: SceneState): boolean {
+  const k = st.cfg.landingNoSink;
+  return k === 2 || (k === 1 && st.sceneSpec.id === PIECES_SCENE);
+}
+
+/**
  * ⭐⭐⭐ (§3.1) THE GIZMO'S LANDING where P2 drives it (`landingDrives` 2): at the WORLD place `p` on a facet of WORLD normal `n`, read from this frame's
  * `F` — the landing and the piece's reach toward `n`; `null` where P2 does not drive (the switch, the scene, no piece): today's point as built.
  */
-export function driveGizmoLanding(st: SceneState, n: Vec3, p: Vec3): { readonly landing: Landing; readonly reach: number } | null {
+export function driveGizmoLanding(st: SceneState, n: Vec3, p: Vec3): { readonly landing: Landing; readonly reach: number; readonly floor?: number } | null {
   const s = st.landingDrive;
   if (level(st) < 2 || s === null) return null;
   const e = dirOf(s, n);
-  return e === null ? null : { landing: landingFrom(e, n, p, fromAlong(s, n)), reach: e.reach };
+  if (e === null) return null;
+  const landing = landingFrom(e, n, p, fromAlong(s, n));
+  // ⭐⭐⭐ (2026-12-04, §4.12 D-C1) the floor: the matter at the gizmo's column where P2 never sinks it (`noSinkHere`); none elsewhere — the answer as built
+  const col = s.pp === null ? null : columnTop(s.pp, p, n);
+  return col === null ? { landing, reach: e.reach } : { landing, reach: e.reach, floor: col };
 }
 
 /**
@@ -166,5 +183,6 @@ export function driveKey(st: SceneState): string {
     const f = F === null ? Infinity : dot(F, n) + SUPPORT_SLACK_M;
     out.push(f >= e.prep.top ? `${k}:o` : `${k}:${f.toFixed(4)}`);
   }
-  return `D${idOf(s.sums ?? s.cast!)}|${out.join(";")}`;
+  // ⭐ (2026-12-04, §4.12) where P2 never sinks the gizmo the lines read it too: the switch in the key (nothing added where it is off — the key as before)
+  return `D${idOf(s.sums ?? s.cast!)}|${out.join(";")}${s.pp !== null ? "|NS" : ""}`;
 }

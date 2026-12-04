@@ -17,8 +17,11 @@
  * ⛔ No animation of the part itself (§9: its poses are spawned).
  * ⛔⛔ (2026-12-01, GM13-G0b — `30_OBJECTS_3D/spec/SCENE_2_REWORK.md` §4.1 D-S4 – D-S6, his word: *"comment out the pick up of part"*) THE PICK-UP
  * COMMENTED OUT, each block marked `GM13-G0b` (restored by uncommenting): the pick, the cycle, the double tap that puts the held part down, the idle
- * blend. Kept: the held part drawn, the seat, the level's end. ⭐ The first part by step held FROM BOOT (`bootPart`, the pick's own path, no episode,
+ * blend. Kept: the held part drawn, the seat, the level's end. ⭐ The first part by step held FROM BOOT (`nextPart`, the pick's own path, no episode,
  * no camera switch); the face tap on it at once (no double tap left to wait for).
+ * ⭐⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.11 D-NP1 – D-NP5, his word: *"when the case is seated, do not finish the level but spawn the next piece to be
+ * seated"*) AFTER A SEAT the next part by step is taken held (`holdOwed`, one owner): once the seat's switch is over and the scene at rest, by the
+ * pick's own path with the pick's camera switch, no episode charged; none left — the level ends (its goal: every part of the slice).
  */
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
@@ -29,7 +32,7 @@ import { PointerEventTypes } from "@babylonjs/core/Events/pointerEvents";
 import { Ray } from "@babylonjs/core/Culling/ray";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import "@babylonjs/core/Rendering/outlineRenderer";
-import { bodyPoseOf, perimeterOf, pickableParts, placementOf, putDownPlacement, type BodyFrame } from "../core/model_bodies";
+import { bodyPoseOf, holdDue, nextHeldPart, perimeterOf, pickableParts, placementOf, putDownPlacement, type BodyFrame, type HoldOwed } from "../core/model_bodies";
 import { makeWorld, worldPlacementOf, type SceneObject } from "../core/object_model";
 import { apply, type Placement } from "../core/glb_geometry";
 import type { BootRule } from "../core/boot_heaps";
@@ -102,6 +105,26 @@ const SYM: Readonly<Record<string, GoalSymmetry>> = { yawHalfTurn: "yawHalfTurns
  * ⭐⭐⭐ THE PARTS BECOME BODIES — once, when the boot has settled (`model_import.ts`). Returns `false` (nothing done) for a scene whose parts are not all
  * readable as bodies.
  */
+/**
+ * ⭐⭐⭐ (2026-12-03, his question on `Scene_2`: *"why I cannot always see the green and red contours?"* — `SCENE_2_REWORK.md` §4.9, `SCENE_WORKFLOW.md`
+ * §10.3 C15) A BODY'S PROXY AS AN ENGINE MESH, ITS TRIANGLES IN THE ENGINE'S WINDING. The core keeps a proxy wound outward by its own rule
+ * (`cross(b − a, c − a)` out — `bodyFrame` swaps the glTF mirror's order back); the engine reads a picked triangle's normal the other way round
+ * (`PickingInfo.getNormal` crosses `(a − b) × (c − b)`: Babylon's own boxes are wound so — `core/mesh_topology.ts`), so each triangle is handed over
+ * REVERSED. ⛔ As the core's: every cast on a `.glb` part read the INWARD normal — the section lines lifted 2 mm INTO the part (hidden by its own
+ * surface, seen only grazing), the gizmo's normal down on the plinth's top, the tap's face the opposite (C7 had turned it to the camera there only).
+ * The topology reads either winding (its signed volume): unchanged.
+ */
+export function proxyMesh(id: string, faces: BodyFrame["faces"], scene: import("@babylonjs/core/scene").Scene): Mesh {
+  const m = new Mesh(id, scene);
+  const vd = new VertexData();
+  vd.positions = faces.positions.flatMap((p) => [p[0], p[1], p[2]]);
+  const idx: number[] = [];
+  for (let k = 0; k + 2 < faces.indices.length; k += 3) idx.push(faces.indices[k]!, faces.indices[k + 2]!, faces.indices[k + 1]!);
+  vd.indices = idx;
+  vd.applyToMesh(m);
+  return m;
+}
+
 export function makeModelBodies(st: SceneState, host: ModelPlayHost): boolean {
   const ids = host.catalog.parts.map((p) => p.id).filter((id) => host.frames.has(id));
   if (ids.length === 0) return false;
@@ -112,11 +135,7 @@ export function makeModelBodies(st: SceneState, host: ModelPlayHost): boolean {
     const f = host.frames.get(id)!;
     const at = host.anchors.includes(id) ? f.goal : host.starts.get(id) ?? f.goal;
     const pose = bodyPoseOf(f, at, host.unitM);
-    const m = new Mesh(id, st.scene);
-    const vd = new VertexData();
-    vd.positions = f.faces.positions.flatMap((p) => [p[0], p[1], p[2]]);
-    vd.indices = [...f.faces.indices];
-    vd.applyToMesh(m);
+    const m = proxyMesh(id, f.faces, st.scene);
     m.position.set(pose.position[0], pose.position[1], pose.position[2]);
     m.rotationQuaternion = new Quaternion(pose.orientation[1], pose.orientation[2], pose.orientation[3], pose.orientation[0]);
     m.isVisible = false;
@@ -192,8 +211,10 @@ class ModelPlay {
   lastInput: number;
   idle = 0;
   heldPointers = new Set<number>();
-  /** ⭐ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S6) the boot hold done (once: after the seat nothing is taken again). */
-  bootHeld = false;
+  /** ⭐ (`SCENE_2_REWORK.md` §4.11 D-NP2) THE HOLD OWED — one owner: the boot's (G0b, §4.1 D-S6), then a seat's that left a part of the slice not placed;
+   *  `null`: none. ⛔ (2026-12-01 – 12-04) `bootHeld`, once: after the seat nothing was taken again. ⛔ Never "nothing held → take one" (a put-down,
+   *  restored, would be undone by it). */
+  holdOwed: HoldOwed | null = "boot";
 
   constructor(readonly st: SceneState, readonly host: ModelPlayHost, readonly ids: readonly string[], readonly proxies: ReadonlyMap<string, Mesh>) {
     this.taps = new TapHistory(st.cfg);
@@ -288,14 +309,14 @@ class ModelPlay {
     // this.pending = { kind: "pick", id: near[0]!, others: near.slice(1) };
   }
 
-  /** ⭐ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S6) the part held FROM BOOT: the first by step, then id, of the parts that may be picked, the anchors
-   *  excluded (the plinth may not be committed on the very first frame: none yet, `null` — the next frame asks again). */
-  private bootPart(): string | null {
-    const can = this.pickable();
-    const first = this.host.catalog.parts
-      .filter((q) => can.has(q.id) && !this.host.anchors.includes(q.id))
-      .sort((a, b) => a.step - b.step || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
-    return first?.id ?? null;
+  /** ⭐ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S6) the part held FROM BOOT — ⭐ and (§4.11 D-NP2) after a seat: the first by step, then id, of the parts that
+   *  may be picked, the anchors excluded (`nextHeldPart`; the plinth may not be committed on the very first frame: none yet, `null` — the next frame
+   *  asks again); nothing once the level is complete. */
+  private nextPart(): string | null {
+    if (this.st.levelEnd.result !== null) return null;
+    const placed = new Set(this.ids.filter((id) => this.st.goalCommit.has(id)));
+    const parts = this.host.catalog.parts.filter((q) => this.ids.includes(q.id)).map((q) => ({ id: q.id, step: q.step }));
+    return nextHeldPart(parts, placed, this.host.anchors);
   }
 
   // ⛔ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S4): the pick's and the cycle's hit test commented out with them — restored by uncommenting
@@ -370,12 +391,16 @@ class ModelPlay {
     const now = performance.now();
     // ⭐⭐ GM13-G0b (`SCENE_2_REWORK.md` §4.1 D-S6, his word: *"leave only the plinth and the first part to be seated"*) THE BOOT HOLD: at the first
     // frame where nothing is held and a part may be picked (the anchors excluded), the first by step taken by the pick's own path — ⛔ no episode
-    // charged, no camera switch (the view straight at the piece orbit). Once: after the seat (the level's end, D-S7) nothing is taken again
-    if (!this.bootHeld && this.held === null) {
-      const first = this.bootPart();
-      if (first !== null) {
-        this.bootHeld = true;
-        this.pick(first, [], now, true);
+    // charged, no camera switch (the view straight at the piece orbit).
+    // ⭐⭐ (2026-12-04, §4.11 D-NP2 – D-NP5, his word: *"when the case is seated, do not finish the level but spawn the next piece to be seated"*) THE
+    // NEXT HOLD: a seat that left a part of the slice owes it (`seated`); taken once the scene is at rest — the seat's switch over, nothing pending, no
+    // pull, no finger (`holdDue`) — by the pick's own path WITH the pick's camera switch, ⛔ no episode charged. None left: the level ends (D-S7)
+    if (holdDue(this.holdOwed, { held: this.held !== null, switching: this.switch !== null, pending: this.pending !== null, pulls: this.st.goalPulls.size, fingers: this.st.gestureSpan.active })) {
+      const next = this.nextPart();
+      if (next !== null) {
+        const how = this.holdOwed === "boot" ? "boot" : "next";
+        this.holdOwed = null;
+        this.pick(next, [], now, how);
       }
     }
     const p = this.pending;
@@ -424,8 +449,9 @@ class ModelPlay {
 
   /** ⭐⭐ THE PICK (§2, §5): the part out of its heap into the piece orbit — its place on the orbit's line at the highest pitch, turned onto the
    *  nearest quad; the camera blends there by the clock, the inputs held. ⭐ GM13-G0b (§4.1 D-S6) `boot`: the boot hold — no camera switch, no
-   *  episode charged; everything else as a pick. */
-  private pick(id: string, others: readonly string[], now: number, boot = false): void {
+   *  episode charged; ⭐ (§4.11 D-NP4, D-NP5) `next`: the hold after a seat — the camera switch as a tap's pick, no episode charged; everything else
+   *  as a pick. */
+  private pick(id: string, others: readonly string[], now: number, how: "tap" | "boot" | "next" = "tap"): void {
     const st = this.st;
     const m = this.proxies.get(id)!;
     const f = this.host.frames.get(id)!;
@@ -476,9 +502,10 @@ class ModelPlay {
     this.cycle = others.length > 0 ? { ids: others, armed: true } : null;
     this.single = null;
     this.idle = 0;
-    // ⭐ GM13-G0b (§4.1 D-S6) the boot hold: ⛔ no camera switch (the view straight at the piece orbit), ⛔ no episode charged
-    if (!boot) {
-      this.switch = { kind: "toPiece", t0: now, from };
+    // ⭐ GM13-G0b (§4.1 D-S6) the boot hold: ⛔ no camera switch (the view straight at the piece orbit), ⛔ no episode charged; ⭐ (§4.11 D-NP5) the next
+    // hold: the switch from the seat's view (the scene orbit, upright) to the piece orbit — two poses each written whole (C14); ⛔ (D-NP4) no episode
+    if (how !== "boot") this.switch = { kind: "toPiece", t0: now, from };
+    if (how === "tap") {
       st.episodes.touch(--st.episodeSeq, true, true); // ⭐ a pick costs one episode (`PICK_AND_PLACE.md` §8)
       st.episodes.sync(true);
     }
@@ -585,6 +612,9 @@ class ModelPlay {
       to = scale(add(lo, hi), 0.5);
     } else to = this.host.frames.get(id)!.goalCentre;
     this.toScene(now, from, to);
+    // ⭐⭐ (§4.11 D-NP2) a part of the slice left: the next hold OWED, taken once this switch is over and the scene at rest (`before`); none left: the
+    // level ends (its goal: every part of the slice — `level_end_wiring.ts`)
+    if (!done) this.holdOwed = "seat";
     st.lastVerdict = done ? "the engine is assembled" : `${id} seated — the next part`;
     st.hudDirty = true;
   }

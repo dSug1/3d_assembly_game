@@ -343,6 +343,254 @@ the earlier blocks) — none of tonight's.
   before the gesture, so not R5's; noted.
 * → `SCENE_WORKFLOW.md` §10.3 **C16**; `PIECE_TURN.md` §11.
 
+### 4.11 His word of 2026-12-04 — the next piece after the seat (his words: *"when the case is seated, do not finish the level but spawn the next piece to be seated"*)
+
+✅ **DECIDED, BUILT AND GATED 2026-12-04** (the lead's defaults, D-NP1 – D-NP9; `bd1ff735`) — ⏳ his look (rule 5), his word on F-NP1 – F-NP3 · the next-piece packet (worktree `../next_piece`,
+branch `1.0.163b-Next_piece`, from `1.0.163-` at `02fd5b4f`).
+
+**The facts (read in the code and the `.glb` before the build):**
+
+* **The seat** — `ModelPlay` (`render/model_bodies_wiring.ts`): the goal capture's pull lands and commits the held part (`goal_capture_wiring.ts`),
+  `before()` sees it and calls `seated()`: the part out of the hand (`release`), the contact shadows of the seated set, the scene orbit's switch
+  (`toScene`, `SWITCH_MS` 600 ms; the centre to the seated part's goal — the assembly's centre once EVERY part of the slice is placed, `done`); its
+  verdict already reads *"E02 seated — the next part"* when the slice is not complete. Nothing is taken after it: the pick by a tap is commented
+  out (D-S4) and the boot hold latches (`bootHeld`, D-S6).
+* **The level end** (`level_end_wiring.ts` → `core/level_end.ts`): the goal of every part of `final` met, the scene at rest, played; it latches.
+  `final` is the SLICE's parts at their assembled poses (`makeModelBodies`) — so with a third part sliced, E02's seat leaves the goal 2 / 3 and the
+  level does not end: the rule needs no change.
+* **Who is next** — `pickableParts` (`core/model_bodies.ts`): a part not placed whose every earlier step is placed — E01 (step 1, the anchor) →
+  E02 (2) → E03 (3).
+* **The camera** — the seat's switch blends from the piece orbit's pose to the scene orbit's, each written whole (C14, `applyCamera` owns the world's
+  up); a pick's switch (`toPiece`) blends from the camera as it is to the piece orbit's pose, which the picture writes whole every frame.
+* **E03 in today's `.glb`** (`build_engine.py` `build_crankshaft`, read only — §4.13 redraws it): step 3, not frozen, no symmetry (the nose at the
+  front); 14 collision pieces (8-sided cylinders: journals, pins, arms, the nose, the flywheel), its body 392 × 57 × 55 mm, its goal centre
+  (3, 165, 0) mm; its lowest point (`CRANK_REST_Y`, 138.9 mm) **25 mm below the case's split** (E02's top cap, 163.9 mm). Its face proxy is TWO
+  open faces: `UFM_E03_rest` (a 172.5 cm² quad on that lowest plane — wound so that its normal reads UP at the goal, where the build's comment says
+  *"facing down"*) and `UFM_E03_nose` (a 2.2 cm² disc, wound −x, outward). ⇢ Measured in the game (the probe below): the topology (`core/mesh_topology.ts`,
+  its signed-volume test) turns the open proxy AS A WHOLE — it reads the rest quad DOWN `(0, −1, 0)` (as meant) and the nose `(1, 0, 0)`, INWARD. Its
+  seat: `MC_E03_saddles` on `MC_E02_crank`; the case's ghost `UFM_E02_GHOST_crank` lies at the split with its PLUNGE (down, 0.179 u = 25 mm) —
+  ⛔ the game reads no ghost (drawn on the debug layers only), and the orbited piece's goal margin is 10 mm (`orbitGoalMm`).
+* **The slice's one home** (`scene2_parts.json`, D-G7) is read by the game, by the gate (`check_scene.ts`, `build_engine.py` step 10) and by the
+  real-file vectors (`tests/scene2_rework_g.test.ts` V3: the slice's parts pass the drawing rules) — E03 is not yet drawn by them (§4.13).
+
+**The decisions:**
+
+| # | decision | why |
+|---|---|---|
+| D-NP1 | **the slice grows by the next part by step**: `["E01", "E02", "E03"]` | the lead's default; the parts beyond E03 (the upper case …) come back one at a time, each with its seat |
+| D-NP2 | **THE NEXT HOLD — one rule, the boot hold's generalised**: after a seat that leaves a part of the slice not placed, the next by step (the boot's own choice: may be picked, not an anchor, by step then id — `nextPart()`, was `bootPart()`) is taken held; none left → the level ends as today. One owner, `ModelPlay.holdOwed` (`"boot"` at the start, `"seat"` set by `seated()` when a part is left, else `null`), replaces `bootHeld` | ⛔ never *"nothing held → take one"*: the put-down, once restored, would be undone by it (no undo layer over the logic) |
+| D-NP3 | **when**: the seat's switch over, no finger down (`gestureSpan.active`), no pull animating, nothing pending — the level end's own rest. The boot hold unchanged (its first frame) | the new part never comes under a finger, nor mid-blend |
+| D-NP4 | **how**: the pick's own path (the orbit's state reset, the face most down as it lay, the approach at its own distance, the highest pitch); ⛔ **no episode charged** (not the player's move); the clock and the moves go on; one results screen, at the end | as the boot hold (D-S6) |
+| D-NP5 | **the camera — two switches, each between two poses written whole (C14)**: the seat's (piece orbit → scene orbit, 600 ms, upright, the centre to E02's goal) runs to its end; then the pick's (`toPiece`, 600 ms, as a tap's pick has made it since 2026-11-14) from the scene orbit's pose to the piece orbit's on the new part; the inputs held through both (the switch's own guard) | the least surprising: he sees the seat land and the assembly upright (his §4.8 report), then the part come to his hand by the blend he knew; each switch eases to rest at its ends (the smootherstep), so the two meet at rest. ⛔ Not straight from the seat to the new part (the seat not seen); ⛔ not the boot's way (no switch: a jump of the camera); a dwell between them = a new constant: offered, not built |
+| D-NP6 | the next part **outlined** during the seat's switch (`outlines()`: the parts that may be picked, nothing held — ≈ 0.6 s), then taken | shows which part comes next; a tap on it does nothing (the pick commented out, the inputs held) |
+| D-NP7 | **no switch in `gestureConfig`: the slice is the switch** — `["E01", "E02"]` plays exactly today's flow (after E02 no part is left: the level ends) | the change lives in `ModelPlay`, built for `Scene_2` alone (the one scene with a model): `Scene_1`, `Scene_0`, `Scene_0bis` cannot reach it — the replays bit for bit prove it |
+| D-NP8 | **the gate and the vectors with E03 sliced, before §4.13 lands**: V3 keeps E01 / E02 at no finding and PINS E03's findings as they stand (§4.13's redraw turns them red → re-pinned to none); ⛔ no `.glb` build on this branch — `build_engine.py`'s gate on the slice reads E03 and exits 1 until §4.13 lands | the checks read what the game reads (D-G7); the truth shown, not narrowed |
+| D-NP9 | **E03's seat: measured, NOT built** — the plunge stays deferred (§3 decision 3, D-G3); a FINDING with a proposal below | his word on the plunge |
+
+**As built (`bd1ff735`)**: `core/model_bodies.ts` — `nextHeldPart` (D-NP2's one rule), `holdDue` + `HoldFacts` (D-NP3), engine-free;
+`render/model_bodies_wiring.ts` — `holdOwed` (`"boot"` → `null`; `"seat"` set by `seated()` when `!done`) in place of `bootHeld`, `bootPart()` →
+`nextPart()`, `pick(…, how)` `"tap"` | `"boot"` | `"next"` (the switch unless `"boot"`, the episode only for `"tap"`); `content/scene2_parts.json`
+`["E01", "E02", "E03"]`. Nothing else: the level end, the seat, the switches and the outlines as they were.
+
+**The gates:**
+
+* **Vectors** — `tests/scene2_next_piece.test.ts` (11: the slice, `nextHeldPart` with its controls — the anchor, none left with today's slice —,
+  `holdDue` each fact, the wiring), G0b's D-S1 / D-S6 (`scene2_simplified`), V1 / V3 (`scene2_rework_g`, D-NP8: E03's findings pinned — B1h, R2 on
+  the nose, R1 + R2 cover, C-R2 on 13 of its 14 pieces; its one resting candidate the 2.2 cm² nose) and `scene_2` re-pinned: **22 RED against
+  `54f74f4c`**. `npm run verify`: **218 files, 2707 vectors** pass.
+* **The probe** `scripts/probes/s2_next_piece.mjs` (+ `.sh`; seed 1; the clock started as a first press makes it; the case set on its goal as
+  `s2_seat_view.mjs` does) — **on the code before: 2 FAIL** (the level ENDED at the seat, f6; nothing held) → **after: all pass**: the case seated at f6
+  (2 / 3), the level not ended, **E03 held at f42 — 600 ms after the seat** (the seat's switch over), the view's roll **0.11°** at that moment
+  (elevation 41.3°, upright — C14), **0 episodes** charged (0 → 0), the clock going on, the camera still once both switches are over (0.0000 mm in 3
+  frames) on the piece orbit's own view (elevation 86.8°; its up the picture's, across the view looking down — as at boot: 87.2°); the camera's
+  largest step 83.9 mm a frame in the seat's switch, 96.4 in the pick's (41° → 87° of elevation, the pick's switch as a tap's has always made it).
+* **The replays BIT FOR BIT** (`replay_batch.sh` + `replay_cmp.mjs`, baselines recorded on `54f74f4c` before any code change): `Scene_1`, `Scene_0`,
+  `Scene_0bis` — **2794 / 2794 frames identical**, every field 0.
+
+**Found — his word owed (E03's seat: ⛔ the plunge not built, D-NP9):**
+
+* **F-NP1 — E03 comes held on its NOSE.** The hold rests a part on *"the face most down as it lay"* (D-S6): E03 lies tumbled on its heap
+  (−629, 20, −251 mm), its proxy two faces only — the 2.2 cm² nose disc was nearer down than the rest quad: the crankshaft hangs STANDING ON ITS
+  END over the case, 126.7° off its goal (the HUD: *"rests on f0"*). ⭐ Proposed: (a) §4.13's redraw — a closed proxy whose resting candidate is the
+  quad on its lowest plane (today its one candidate is the nose); (b) the hold after a seat rests the part on the face that lies DOWN AT ITS GOAL
+  (its seat's face — the yaw then the player's only turn) — it changes the pick's rule (D-S6): his word.
+* **F-NP2 — the orbit over the STACK (the case on the plinth) stalls.** With E02 seated the face map holds E01 + E02 (its box to 163.9 mm) but ONE
+  top facet, at the plinth's plane (e 57.7 mm): the gizmo's point reads **64.7 mm — inside the case** — while its foot reads the case's top
+  (163.9 mm); the drag stays there (the gizmo never left (0, 65, 0) through the probe's legs), and the approach in stops at **0.45** under the
+  automatic tilt (*"the face holding the top pole is a side"*): E03 came no nearer than **96 mm above its goal**. `Scene_2` never orbited a stack
+  before (G0b: the plinth alone under the case). ⇢ For the close-in re-study (§4.12) / the face map — not touched here (the orbit is closed).
+* **F-NP3 — the plunge, by construction.** Even level, aligned and resting on its rest quad over its goal, E03 rests ON the case's top cap — the split
+  (163.9 mm) — where its goal puts that plane 25 mm lower (138.9 mm, `CRANK_REST_Y`): **25 mm > the orbited piece's 10 mm margin** — today's rules
+  cannot capture it whatever the orbit does. (The probe's `FACE=f1`, the face tap's own call, set the rest quad — read `(0, −1, 0)` — but the piece
+  stayed 120° off its goal; not read further.) ⭐ Proposed — the plunge as §3 decision 3 and `ORBIT_SURFACE.md` §2.5 describe it: E02's ghost
+  (`UFM_E02_GHOST_crank`, at the mouth, read only while E03 is held) a place for the gizmo; E03 resting on it, aligned within the margins, offered
+  to a guarded move down the ghost's axis by its depth (25 mm) onto `MC_E02_crank` — then the goal capture as for any part. Its order: F-NP1 and
+  F-NP2 first (the part on its seat's face, the gizmo on the case's top), B1 against the drawn meshes (row 3).
+* ⚠ **The probes' leftover check**: the replay batch's standard prefixes (`base_def`, `new_def`) are shared by every worktree — a leftover-profile
+  check must match its OWN runs (2026-12-04: a live replay profile of another worktree was taken for a leftover of this one's; its unlocked files
+  removed — that run may need repeating).
+
+⇢ **For the lead** (the docs this packet does not edit): `SCENE_WORKFLOW.md` §10.3 — a rule *"after a seat, the next part by step is taken held
+(one owner, the flow's hold; no episode; the seat's switch then the pick's); the level ends after the slice's last part"*, its check: every scene's
+walks seat a part and read the next held, the level not ended (W6); `PICK_AND_PLACE.md` §7 (after a snap: the next hold while the pick is
+commented out); `LEVEL_END.md` (the level's end after the slice's last part — the rule itself unchanged); `GM13.md`, `QUEUE.md`, `CLAUDE.md`.
+
+### 4.12 His word of 2026-12-04 — the close-in re-study with the outward normal (§4.9's parked fix; his words: *"do the close-in re-study"*)
+
+His four-part method as one study (branch `1.0.163a-Close_in_restudy`, from `02fd5b4f`), §4.9's patch applied (`proxyMesh`, its vector).
+
+* **The probe first — its own inward assumption.** `s2_walks.mjs` found the top by the SIGN of its normal (`n_y < −0.99`: the top read `(0, −1, 0)`
+  inward): with the outward normal `onTop` met the BOTTOM — §4.9's *"19 against 12"* counted close-in legs run under the floor. Fixed: the top
+  read by the boot's normal (the boot holds the gizmo at the top's pole). Like for like (seed 1; the seat legs skipped — `SKIPSEAT`, their
+  900 + 840 frames outran the watchdog on the loaded PC; `WATCHDOG_MIN`): inward **10** → outward **16**, the 10 the same and **6 new, all close
+  in on the sides**: `close.side.dx` stalled 43 / 60 frames, `.dx.back` 54 / 90, `.dy.down` 28 / 30, `close.side.up` 20 / 36, and a 12° view
+  step at the tilt's exit (`close.to.side`) and entry (`close.side.up`).
+* **Measured** (the face map: the plinth's 12 vertical facets — the sides at 258 / 269.5 mm, each rounded corner two **27 mm** facets at 30° and
+  60° — under the held case, ≈ 360 mm long): along a side the yaw runs to the side's end and STOPS at the corner's column — 105.0° (`dx`), and on
+  the opposite side exactly 225.0°, the boundary between corner facets 4 and 11. There the gizmo stood **13 → 49 mm INSIDE** corner facet 4's
+  plane (e.g. `(−202.3, 52.5, −231.7)` mm: n·g 291 against the plane's 339.8), and the solver's reset held the orbit (9 resets in
+  `greenBoxFrame`; 4 more by `tiltClampStep` at the facet's change — the square camera's turn, by design). **A / B**, `landingScene2` 0 (no P2
+  on `Scene_2`): the corner crossed — `close.side.dx` 7 / 60 stalls and 254 mm, onto `(−0.5, 0, 0.87)`; `.dx.back` 11 / 90, 480 mm.
+* **The root cause — the ORBIT's rule, not the drawing.** P2 puts the gizmo at the held piece's first contact along the FACET's normal, less its
+  reach (`ORBIT_SURFACE_DRIVE.md` §3.1, D1 — `driveLevel`). On a convex part that level equals the facet's plane only where the contact lies ON
+  the facet. Where the piece overhangs a facet narrower than itself — the case 360 mm over a 27 mm corner — its first contact along that normal is
+  on a NEIGHBOUR face, deeper; put along THIS facet's normal it draws the gizmo inside the part, the piece hung from it (its lift) pulled in
+  toward the neighbour, and the solver refuses the next step. Offline (`tests/landing_no_sink.test.ts`, NS1: a 28 mm chamfer under a 360 mm box)
+  P2's level lies **77.8 mm** inside the chamfer's plane. ⛔ Not the drawing: a fillet narrower than the piece set onto it is every product's
+  drawing — no authoring rule can forbid it. Unseen before: `Scene_1`'s parts are boxes on axis facets, the green piece held square — along an
+  axis its lowest face covers the place, the contact on the facet or above it (a wall), never below; P2 came to `Scene_2` with G5 (D-G5),
+  measured on the inward normal, the close-in gizmo never off the top.
+* **Obstacles and fallbacks.** (1) A slot the piece FITS (Q10): today's gizmo already reads its floor — P2 equal there. (2) A wall (⑤): P2
+  above today's — kept. (3) A bridged void (today's = the facet's plane) that P2 says the piece fits: P2's drop held at the plane — none on
+  `Scene_2`; on `Scene_1` the reason the rule stays off there (with its heptagon's and frusta's slanted facets) until his word. (4) The support
+  (§3.3) reads the same contact, but a support below the plane is a DROP, granted only by the solver's gap (`supportFrame`) — left as built,
+  the walks to tell. (5) The piece hung from the surface clears its true contact by the sink — never closer: no new collision.
+* **Prior art.** The drop cutter's cutter location — the highest of every contact, the tool never below a surface it stands over (the max of
+  P2's level and today's surface point); a surface marker (a picking point) never below the surface it marks.
+* **Decided (my defaults — his word owed):** **D-C1** P2 NEVER SINKS THE GIZMO: `land` below today's point → today's point (`max`), one owner
+  — `driveLevel` (`src/core`, its argument `noSink`), where decided in one place (`noSinkHere`, `landing_drive.ts`). **D-C2** behind
+  **`landingNoSink`**: 0 = as built (`02fd5b4f`); **1 = `Scene_2` only (default)**; 2 = every scene P2 drives — `Scene_1` too, for his word (the
+  closed orbit is the reference: never changed by default). **D-C3** §4.9's patch ships with it; C7's tap guard (the same root, patched
+  downstream) left as is — dead for rays from outside, removed on his word. **D-C4** the support as built (obstacle 4) unless the walks stall.
+* **The audit** (independent, read only, on the first build): no bug in the arithmetic, the wiring or the switch; `Scene_1`, `Scene_0`,
+  `Scene_0bis` unmoved at the default. ⚠ **RISK (taken):** *today's* point is the FACE MAP's, not the matter — a void bridged by the foot's box
+  (`pieceEnters` on the bounding box's two smallest sizes), a place with no face under it (the nearest group's plane, in the air): there P2
+  below today's can be a real contact, and the `max` hid it — on `Scene_2` the next pieces (E03 into the saddles, the pistons' open ends) are
+  that shape; and obstacle (1) was asserted, not shown (its vector hard-coded P2 = today). **D-C1 AMENDED** (the audit's proposal): the floor is
+  the MATTER AT THE GIZMO'S OWN COLUMN — `columnTop` (`src/core/landing_map.ts`): the line along the facet's normal through the place, cut by
+  the same placed hulls P2 reads; `driveLevel(…, floor)` → `max(depth − reach, floor)`, −∞ = as built. On a convex corner it is the facet's
+  plane (the fix unchanged there); over a slot the piece fits it IS the slot's floor (Q10 kept — now a real vector, NS2, with the mutant
+  *"the floor from today's point"* losing the drop); no part on the column: no floor. ⚠ Obstacle (4) restated: the support stays as built
+  because it only RAISES (`levelRaise`, `restRaise` are `max(0, …)` in `footOf`) — a support below the clamped gizmo does nothing. Noted: the
+  lines' key (`driveKey`) gains `|NS` where the switch acts (the lines re-sampled when the slider moves; the key as before where it is off);
+  the readout's HUD cannot tell a held floor from a flat contact (Δ 0) — noted, not changed.
+* **The gates, before the build:** vectors RED first (NS1 – NS3: 3 FAIL on the code before); the walks — no stall at the corners, anomalies ≤
+  the inward baseline's (12 with the seat legs); the view's roll a frame bounded; the contours seen (the lines probe); the replays BIT FOR BIT on
+  `Scene_1`, `Scene_0`, `Scene_0bis` at the defaults; `npm run verify`; an independent audit (read only).
+* **Proposed rule C17** (for `SCENE_WORKFLOW.md` §10.3 — not written there, this packet's bounds): *a level read from a contact ELSEWHERE is
+  never applied below the surface the marker stands on* — every new scene: its close-in walks round every convex corner whose facets are
+  narrower than the held piece, the gizmo's depth below its facet's plane counted (0). His word owed also on: the 12° step at the tilt's exit
+  and entry (the square camera's 6° a frame after the switch's hold frame — the tilt's own, as built, not this packet's).
+* **As built** (`baaca9b6`, not deployed): `columnTop` and `driveLevel(…, floor)` (`src/core/landing_map.ts`); `noSinkHere`, the floor in
+  `driveGizmoLanding` (absent where the switch is off — the answer as built), `|NS` in `driveKey` (`landing_drive.ts`); `placedOf` exported
+  (`landing_readout.ts`); `landingNoSink` (`gestureConfig.ts`; its slider in THE ORBIT'S SURFACE); §4.9's `proxyMesh` with its vector.
+  `tests/landing_no_sink.test.ts`, 11 vectors: RED on the code before (6 FAIL — `columnTop` absent; NS1 shows the as-built level 77.8 mm inside)
+  and on the mutant *the floor ignored* (2 FAIL).
+* **The gates, after** (seed 1, port 5192):
+  * **The walks**, the whole itinerary (the seat legs too): **the corners CROSSED** — `close.side.dx` stalls 43 / 60 → **7 / 60** (254 mm, onto
+    `(−0.5, 0, 0.87)`), `.dx.back` 54 / 90 → **11 / 90** (480 mm), `.dy.down` 28 / 30 → 4 / 30; every leg before the seat the same table as with
+    P2 off (`landingScene2` 0). ⚠ **Anomalies 18 against the inward baseline's 12 — the count NOT met**: the 6 over it are no stall but VIEWS
+    met now the close-in gizmo leaves the top, EACH THE SAME WITH P2 OFF: the tilt's exit and entry — a 12° step (`close.to.side`,
+    `seat.to.top`) and the blend between a side's square pose and the tilted top's rolling the picture off the vertical, 25° at a corner
+    (`close.side.up`, yaw 45.9°) and 71° (`seat.to.top`, read looking 72° down, where the roll off the vertical is nearly undefined), coming
+    back at 2 – 5° a frame (⇢ 2026-12-04 his word *"still open: capture in the md files for future improvement"*: QUEUED **`RND11`** →
+    [`RND11.md`](../../00_CORE/queue_notes/RND11.md)); and `far.top.dx2`, the far leg on the plinth's BOTTOM (F-N2), 40 / 40 at the pole's limit. **The view's roll ≤ 5°
+    a frame** in every close-in and seat leg.
+  * **The contours**: the lines 2 mm OUTSIDE — the top's at 59.66 mm over the drawn 57.66, the side's at x −260 against the wall's −257.9;
+    the red line 260 px at the top's pole (219 on the inward normal), the green seen in k1 – k3 (195, 40, 128 px; k4 – k5 the far drag's
+    bottom pole). ⚠ The lines probe (scratch, not in the repo) dragged UP from the top's pole — the inward top's way off: run DOWN (`DY −25`).
+  * **The replays** at the defaults: `Scene_1`, `Scene_0`, `Scene_0bis` **BIT FOR BIT** (2794 / 2794 each) — `Scene_0bis` against a baseline
+    recorded twice (the first run's browser profile deleted under it by another worktree's clean-up: 3.4e-8 from frame 3; the second, and the
+    build, identical).
+  * `npm run verify`: 219 files, **2710** vectors.
+* **His word owed**: D-C1 – D-C4 (the floor at the column; `landingNoSink` 1 = `Scene_2` only, 2 for `Scene_1`); the tilt's blends at the
+  plinth's sides and corners (25°, 71°, the 12° step: the tilt as built, its geometry new here — a study of its own); C17 into
+  `SCENE_WORKFLOW.md`; C7's guard; the HUD's Δ 0 at a held floor. Rule 5: his look on the device closes it.
+
+### 4.13 E03 redrawn by the rules (the next piece's drawing — G3's recipe, D-G9 – D-G11)
+
+The E03 packet (worktree `../e03_redraw`, branch `1.0.163c-E03_redraw`, from `02fd5b4f`). ✅ **DECIDED (`0fd72767`), BUILT AND GATED
+(`03327dac`, 2026-12-04 — as built at this section's end)**; ⏳ F-E3-1 for his word — not merged, not deployed. The numbers below come from
+prototypes measured in a SCRATCH copy of the build script (never the repo's), before this section was written.
+
+* **The findings before** (the file at `02fd5b4f`; `PARTS=E01,E03 check_part_solids.ts`, then `check_scene.ts --parts=E01,E02,E03`) — 17
+  findings on E03: **R1** 98.9 % of its outer surface uncovered (its proxy the nose disc and the virtual `UFM_E03_rest`, nothing else); **R2** its
+  proxy NOT CLOSED (the disc's 26 mm rim), the nose disc over its render's end ±86°; **B1h** 9 samples of its pieces' end not under the disc;
+  **C-R2** 13 of its 14 pieces sticking OUT 3.1 – 5.6 mm (each 8-gon cylinder runs SR/2 past a knee the render ROUNDS — 10.5 mm centre-line
+  radius); one resting candidate, the nose disc (216 mm²). The reach (5 WARN): at its seat **4 × 1.21 mm INSIDE E02's saddles** (the 8-gon
+  journals, their corners 9.1 mm out, in the hexagonal notch G3 drew for them, D-G11); its plunge 25.1 mm against 27.1 mm needed (the flywheel's
+  8-gon with a CORNER down, 2.1 mm under its render).
+* **The root cause** — one: E03 was drawn before the rules, its pieces and its proxy from TWO outlines (the cylinders on the corner polyline, the
+  render on the filleted one), its proxy a seat's disc.
+* **The study** (four prototypes, each a `--glb` iteration and the part checks on E03): the bar is a tube 16.8 mm across whose S-shaped arms are
+  two 90° knees of 10.5 mm meeting with no straight between.
+
+  | prototype | the bar's hexagon (circumradius) | the knees' polyline | C-R2 | R2 on the end faces | the reach at the seat |
+  |---|---|---|---|---|---|
+  | 1 | the saddle's own (9.1 mm); the flywheel straddling its render | 45° steps, k 0.947 | 17 pieces 1.5 – 1.8 mm out | the flywheel's and the nose's corners over their render's rim: ±75 – 116° | — |
+  | 2 | 9.1 mm; the flywheel inscribed | k 0.97 | 18 pieces 1.6 – 1.9 mm out | the nose ±83° | — |
+  | 3 | 8.4 mm (on the render's circle) | k 0.97 | **0** | the nose ±80° (its corners over the 16-gon's rim by ≤ 0.16 mm) | — |
+  | 4 ✅ | **8.2 mm** (inside the 16-gon at every angle) | **k 0.985** | **0** | **none** | **0 WARN** (5 before): no overlap; the plunge 25.1 ≥ 24.1 mm |
+
+**The decisions** (my defaults — his review owed; each says what changes if he decides otherwise):
+
+| # | the decision | why, measured | if he decides otherwise |
+|---|---|---|---|
+| D-E3-1 | ⭐ **ONE OUTLINE (R6, R5)** — the bar a CHAIN of hexagon prisms on a polyline of its centre line: the journals and pins straight; each S-arm three segments 45° / 90° / 45°, the polyline STRADDLING the knees' arcs (each 45° chord at k·R from its knee's centre, `CRANK_KNEE_K` 0.985: the arc inside it by 0.2 mm, its corners outside the arc by 0.8); each segment ONE convex piece (the hull of its two mitred rings: 12 vertices, 20 triangles), consecutive pieces SHARING their mitre ring (the hexagon carried through each throw's plane: no gap, no step) — 25 pieces for the bar, 1 for the flywheel | the cylinders run past the knees were the 3.1 – 5.6 mm (C-R2); the 45° step is the fewest that keeps the pieces within τc of a 10.5 mm knee (one 90° mitre: 7 mm out) | — |
+| D-E3-2 | the bar's hexagon **a face up (R4, Q2), circumradius 8.2 mm** (`CRANK_HEX_R` 0.05857) — E02's notch's orientation: at the seat the journal's bottom and its two lower faces PARALLEL to the saddle's floor and walls, face to face, 0.78 mm from them (within the contact skin, 1.14 mm in the world: *touching*) | prototypes 1 – 4: the saddle's own 9.1 mm puts the pieces 1.6 – 1.9 mm out at the knees; 8.4 mm leaves the nose's corners over the render's 16-gon rim (R2) | 9.1 mm (the seat flush), C-R2 at the knees and the nose's R2 for his word |
+| D-E3-3 | the **flywheel a 12-gon prism** (30° steps, B6's least), a face up, **INSCRIBED** in its render's 32-gon (`CRANK_FLY_K` 0.960: corners 24.9 mm, faces 24.1 — the render ≤ 1.0 mm outside); its proxy 12 rim faces, the front, the back round the bar's hexagon (six convex sectors, one node) | R4's hexagon at r 25 mm: inscribed, the render 3.4 mm out (C-R2); circumscribed, its facets span ±34° (R2). ⛔ A polygon end face's corner over a ROUND rim: R2's cast from beyond the rim met the bar 50 – 170 mm along the axis (prototype 1) | — |
+| D-E3-4 | the **proxy = the pieces' union surface, ONE NODE A FACE (R7)**: the bar's 150 side faces `UFM_E03_<segment>_<k>` (`j0` – `j3` the journals; `tN_up1` – `up3`, `tN_pin`, `tN_dn1` – `dn3` throw N), `UFM_E03_nose` (the pulley's seat: the bar's end ring), the flywheel's 14 (`UFM_E03_fly_…`); each built facing out (`facing`); closed (the bar's faces start on the flywheel's back face) | R1, R1b, R2 closed, B1 (on the pieces, out, complete) all pass (prototype 4) | — |
+| D-E3-5 | **kept**: the virtual `UFM_E03_rest` and `MC_E03_saddles` at the flywheel's bottom (`CRANK_REST_Y` — the plan's §6.1; E02's ghost plunges the crank 25.1 mm onto it), `MC_E03_nose`, `MC_E03_pin_*` — E02's nodes untouched. The resting candidate (decision 5): the flywheel's front face (1 861 mm², the only face ≥ ¼ on the hull) | — | — |
+| D-E3-6 | the **render untouched** (his look: the 16-sided bent tube, its knees, the 32-gon flywheel) | — | F-E3-1's option (3) |
+
+* ⏳ **F-E3-1 — THE BAR BELOW THE RULES' SCALE (his word owed; the checks NOT narrowed)**: prototype 4 passes B1, R1, R1b, R2 closed, R7,
+  C-R2 and the reach, and FAILS on ≈ 400 faces in ONE class — a bar 16.8 mm across bent through knees of 10.5 mm:
+  * **R3 (150)**: a hexagon on it has faces 3.1 – 8.2 mm across (w 10); a hexagon whose faces reach w stands 1.6 mm off and spans ±36° (R2);
+    R5's 4-gon (faces 11.9 mm) spans ±45° (R2) and cannot sit in E02's hexagonal saddle;
+  * **R4 (136)**: at a 45° mitre the four faces leaning to the throw's side (30° from its binormal) turn acos(0.75 + 0.25·cos 45°) = 22° — B6's
+    30° needs a mitre of 62° or more, which leaves the pieces 2.3 – 7 mm outside a 10.5 mm knee (C-R2): 96; the faces of an inclined segment at
+    35 – 48.6° of elevation (within 15° of 45°): 40;
+  * **R2 (111)**: the render's 16-sided tube under a hexagon face reads its facets at 31 – 47° (30° plus half its 22.5° step, more where a
+    straight meets a knee); two pin faces parallel to one of its facets, 1.14 mm inside it (the flush 0.25).
+
+  Options: **(1)** R5 and Q1 as decided (*"a thin feature's faces under w: … flagged"*) read in the checks — a THIN FEATURE's facets (a prism
+  narrower than 2w) INFORMATION in R3, R4 and R2's span, as a riser is (the gizmo rolls round a 17 mm bar, never travels it); **(2)** the bar
+  drawn ≥ 20 mm across (E02's saddles, the rods' big ends E07 – E12, the pulley E17 change with it); **(3)** the render's tube 12 or 24 sides
+  aligned with the hexagon (R2 on the straights only); **(4)** an exemption on E03. ⭐ My recommendation: **(1)**. ⚠ Until his word, the gate on
+  a slice holding E03 exits 1 on F-E3-1 alone.
+* **Information**: P2's cost with E03 held (`landing_engine_cost.ts`, stage 3) — the cast (LIVE): a turn frame 0.226 → 0.318 ms, a query 21.9 →
+  40.6 µs (its pieces 14 → 26); the sums (not LIVE) 61 → 138 ms.
+* **Proposed for the registers** (the lead consolidates): a DRAWING rule — *a bent bar: one outline, a chain of hexagon prisms on a polyline
+  straddling each knee (45° steps), consecutive pieces sharing their mitre ring; a polygon END face never over a round render's rim (its corners
+  inside the render's polygon)*; a CONSTRUCTION rule — *a journal's prism in its saddle's own orientation (face to face, within the skin)*.
+* ✅ **As built and gated (`03327dac`)** — `build_engine.py`: `CRANK_KNEE_K`, `CRANK_HEX_R`, `CRANK_FLY_K`, `crank_chain`, `build_crankshaft`'s
+  pieces and proxy (the render, `UFM_E03_rest` and the seats unchanged).
+  * The `--glb` iteration from the repo's script: E03's findings IDENTICAL to prototype 4's.
+  * The full build (step 10): E03 27 → 203 nodes (26 `UCX_`, 166 `UFM_`, 8 seats). **Every other node IDENTICAL** to `02fd5b4f`'s file — 310,
+    compared by content (transforms, extras, each accessor's bytes, the materials resolved). The Glass alpha 0.55, the contact sidecar
+    byte-identical; `animation_golden.json` (CRLF only) and the preview (its pixels identical) restored.
+  * **The gate on the slice E01, E02: PASS** (the build's, and `check_scene.ts --parts=E01,E02`: exit 0). On E01, E02, E03: exit 1, F-E3-1's
+    397 alone — the reach PASS, 0 WARN (5 before); stage 3's places unchanged (9); C2 stage 3: 416 sums, 39 314 half-spaces (182 × Scene_1's;
+    224 and 56.5 × before).
+  * Real-file vectors re-pinned, each RED on the old file (6 FAIL):
+    * `collision_cover` (− C-R2 E03 × 13) and `proxy_cover` (− R1, R2 E03);
+    * `part_checks` (− B1h E03; the last stage E03 e359/g5 — its nose GLUED by E17, one arm face by E12's big end; **E02 e26/g2: its
+      virtual −x notch cap no longer GLUED** — the old pieces, 3 – 5.6 mm out, filled the 4 mm cell in front of it);
+    * `proxy_rules` (E03's findings all on the bar: R2 111, R3 150, R4 136; none on the nose or the flywheel);
+    * `model_catalog` (26 pieces, 166 faces); `landing_cast`'s titles (the stages' piece counts).
+  * The boot layout's time is unchanged (0.56 – 0.98 s a seed, old file and new). `npm run verify`: 217 files, 2696 vectors pass.
+  * Not run: the game on a device (his look); the other agents' spawn of E03 after the case's seat (§4.11) reads this file.
+
 ## 5. The rules that bind `GM13`
 
 * Docs before build; root cause before patch; one owner per thing — no smoothing or undo layer over the logic; a failed build: question the spec
