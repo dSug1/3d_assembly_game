@@ -58,8 +58,8 @@ describe("⭐⭐ V2 — P2 on `Scene_2` (D-G5)", () => {
   });
 });
 
-// ⭐ (2026-12-04, §4.11 D-NP8) the slice holds E03, NOT YET redrawn (§4.13): its findings PINNED as they stand — the redraw turns them red, then re-pinned
-// to none; E01 and E02 keep none
+// ⭐ (2026-12-04, §4.11 D-NP8) the slice holds E03: its findings PINNED as they stand; ⭐ (2026-12-04, the merge of §4.13) RE-PINNED on E03 redrawn — B1,
+// R1 / R2 (cover) and C-R2 gone (red against the file before), the face rules on the thin bent bar left for his word (F-E3-1, §4.13); E01 and E02 keep none
 const E03_KNOWN = (fs: readonly string[]) => fs.filter((x) => x.includes(" E03 "));
 const notE03 = (fs: readonly string[]) => fs.filter((x) => !x.includes(" E03 "));
 describe("⭐⭐⭐ V3 — the slice's parts redrawn by the rules (G3: D-G10, D-G11) — the scene's own `.glb`", () => {
@@ -72,13 +72,19 @@ describe("⭐⭐⭐ V3 — the slice's parts redrawn by the rules (G3: D-G10, D-
   it("B1: on their pieces, facing out, complete — no finding (E03's pinned: §4.13)", () => {
     const fs = checkSolids(parts).map((f) => `${f.check} ${f.part} ${f.node}`);
     expect(notE03(fs)).toEqual([]);
-    expect(E03_KNOWN(fs)).toEqual(["B1h E03 UFM_*"]);
+    expect(E03_KNOWN(fs)).toEqual([]);
   }, 60_000);
   it("one face a node, at least w across, neighbours 30° apart, on its real face (R7, R3, R4, R2 — its bevels absorbed since F-G1): no finding", () => {
     // ⭐ (2026-12-02, F-G3 — §4.4, his word "(a) for the corners") the plinth's four top CORNERS pass: the rim fillet's turn read under the sample
     const fs = checkProxyFaces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`);
     expect(notE03(fs)).toEqual([]);
-    expect(E03_KNOWN(fs)).toEqual(["R2 E03 UFM_E03_nose"]);
+    // ⏳ F-E3-1 (§4.13, his word owed): the thin bent bar's faces — counted by rule (the options: read as information as R5 decides, a thicker bar, …)
+    const byRule: Record<string, number> = {};
+    for (const f of E03_KNOWN(fs)) {
+      const r = f.slice(0, f.indexOf(" "));
+      byRule[r] = (byRule[r] ?? 0) + 1;
+    }
+    expect(byRule).toEqual({ R2: 111, R3: 150, R4: 96 });
   }, 60_000);
   it("the plinth's proxy CLOSED (its top, its bottom, its twelve sides); the case's a node a face, its top and its notches' mouths CAPS", () => {
     const names = (id: string) => parts.find((p) => p.id === id)!.proxy.map((m) => m.name).sort();
@@ -88,14 +94,14 @@ describe("⭐⭐⭐ V3 — the slice's parts redrawn by the rules (G3: D-G10, D-
   it("covered, closed, its hollows and its notches' channel capped — its caps meeting where two mouths meet (R1, R2, R1b — F-G2): no finding", () => {
     const fs = checkProxyCover(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`);
     expect(notE03(fs)).toEqual([]);
-    expect(E03_KNOWN(fs)).toEqual(["R1 E03 the outer surface", "R2 E03 its proxy"]);
+    expect(E03_KNOWN(fs)).toEqual([]);
   }, 120_000);
   it("the pieces true to the render both ways (C-R2): no finding; a resting candidate each (decision 5) — the case's bottom the largest", () => {
     const fs = checkCollisionPieces(parts).filter((f) => !f.info).map((f) => `${f.rule} ${f.part} ${f.node}`);
     expect(notE03(fs)).toEqual([]);
-    expect(E03_KNOWN(fs)).toEqual(Array.from({ length: 13 }, (_, i) => `C-R2 E03 UCX_E03_${String(i).padStart(2, "0")}`));
+    expect(E03_KNOWN(fs)).toEqual([]);
     expect(restingCandidates(parts.find((p) => p.id === "E02")!)[0]?.name).toBe("UFM_E02_bottom");
     expect(restingCandidates(parts.find((p) => p.id === "E01")!).length).toBe(2);
-    expect(restingCandidates(parts.find((p) => p.id === "E03")!).map((c) => c.name)).toEqual(["UFM_E03_nose"]); // ⚠ the 2.2 cm² nose alone (§4.11)
+    expect(restingCandidates(parts.find((p) => p.id === "E03")!).map((c) => c.name)).toEqual(["UFM_E03_fly_front"]); // ⭐ the flywheel's front, 1 861 mm² (§4.13 D-E3-5; before: the 2.2 cm² nose, §4.11 F-NP1)
   }, 120_000);
 });
