@@ -384,6 +384,18 @@ His four-part method as one study (branch `1.0.163a-Close_in_restudy`, from `02f
   **`landingNoSink`**: 0 = as built (`02fd5b4f`); **1 = `Scene_2` only (default)**; 2 = every scene P2 drives — `Scene_1` too, for his word (the
   closed orbit is the reference: never changed by default). **D-C3** §4.9's patch ships with it; C7's tap guard (the same root, patched
   downstream) left as is — dead for rays from outside, removed on his word. **D-C4** the support as built (obstacle 4) unless the walks stall.
+* **The audit** (independent, read only, on the first build): no bug in the arithmetic, the wiring or the switch; `Scene_1`, `Scene_0`,
+  `Scene_0bis` unmoved at the default. ⚠ **RISK (taken):** *today's* point is the FACE MAP's, not the matter — a void bridged by the foot's box
+  (`pieceEnters` on the bounding box's two smallest sizes), a place with no face under it (the nearest group's plane, in the air): there P2
+  below today's can be a real contact, and the `max` hid it — on `Scene_2` the next pieces (E03 into the saddles, the pistons' open ends) are
+  that shape; and obstacle (1) was asserted, not shown (its vector hard-coded P2 = today). **D-C1 AMENDED** (the audit's proposal): the floor is
+  the MATTER AT THE GIZMO'S OWN COLUMN — `columnTop` (`src/core/landing_map.ts`): the line along the facet's normal through the place, cut by
+  the same placed hulls P2 reads; `driveLevel(…, floor)` → `max(depth − reach, floor)`, −∞ = as built. On a convex corner it is the facet's
+  plane (the fix unchanged there); over a slot the piece fits it IS the slot's floor (Q10 kept — now a real vector, NS2, with the mutant
+  *"the floor from today's point"* losing the drop); no part on the column: no floor. ⚠ Obstacle (4) restated: the support stays as built
+  because it only RAISES (`levelRaise`, `restRaise` are `max(0, …)` in `footOf`) — a support below the clamped gizmo does nothing. Noted: the
+  lines' key (`driveKey`) gains `|NS` where the switch acts (the lines re-sampled when the slider moves; the key as before where it is off);
+  the readout's HUD cannot tell a held floor from a flat contact (Δ 0) — noted, not changed.
 * **The gates, before the build:** vectors RED first (NS1 – NS3: 3 FAIL on the code before); the walks — no stall at the corners, anomalies ≤
   the inward baseline's (12 with the seat legs); the view's roll a frame bounded; the contours seen (the lines probe); the replays BIT FOR BIT on
   `Scene_1`, `Scene_0`, `Scene_0bis` at the defaults; `npm run verify`; an independent audit (read only).
