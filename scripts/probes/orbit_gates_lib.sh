@@ -3,14 +3,15 @@
 #   PROBES — this folder (the probes run from here, whatever the code served)
 #   REPO   — the folder whose code the dev server serves (default: this repository; set it to replay another checkout)
 #   OUT    — where the batch writes (the dev server's log, the replays' recordings); default <the OS temp folder>/orbit_gates_out. Never the repo.
-#   PORT   — 5191 (one dev server at a time: a batch refuses to start if the port already answers)
+#   PORT   — 5191 by default (one dev server a port: a batch refuses to start if the port already answers); ⭐ (2026-12-04) set it to run
+#            batches from two worktrees at once (each its own port)
 # Git Bash on Windows: `pwd -W` gives C:/… paths that node and git both read.
 winpwd() { (cd "$1" && (pwd -W 2>/dev/null || pwd)); }
 PROBES="$(winpwd "$(dirname "${BASH_SOURCE[0]}")")"
 REPO="${REPO:-$(winpwd "$PROBES/../..")}"
 if [ -z "${OUT:-}" ]; then OUT="$(node -p "require('os').tmpdir()" | tr '\\' '/')/orbit_gates_out"; fi
 mkdir -p "$OUT"
-PORT=5191
+PORT="${PORT:-5191}"
 SERVER_LOG=""
 SERVER=""
 

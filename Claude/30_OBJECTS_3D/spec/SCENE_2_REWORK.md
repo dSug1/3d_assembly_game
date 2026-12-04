@@ -343,6 +343,18 @@ the earlier blocks) — none of tonight's.
   before the gesture, so not R5's; noted.
 * → `SCENE_WORKFLOW.md` §10.3 **C16**; `PIECE_TURN.md` §11.
 
+### 4.11 His word of 2026-12-04 — the next piece after the seat (his words: *"when the case is seated, do not finish the level but spawn the next piece to be seated"*)
+
+⏳ Written by the next-piece packet (worktree `../next_piece`, branch `1.0.163b-Next_piece`): the facts, the decisions, as built, the gates.
+
+### 4.12 His word of 2026-12-04 — the close-in re-study with the outward normal (§4.9's parked fix; his words: *"do the close-in re-study"*)
+
+⏳ Written by the close-in packet (worktree `../close_in_restudy`, branch `1.0.163a-Close_in_restudy`): the measure, the root cause, the design, the gates.
+
+### 4.13 E03 redrawn by the rules (the next piece's drawing — G3's recipe, D-G9 – D-G11)
+
+⏳ Written by the E03 packet (worktree `../e03_redraw`, branch `1.0.163c-E03_redraw`): the findings before, the drawing decisions, as built, the checks.
+
 ## 5. The rules that bind `GM13`
 
 * Docs before build; root cause before patch; one owner per thing — no smoothing or undo layer over the logic; a failed build: question the spec
