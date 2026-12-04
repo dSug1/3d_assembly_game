@@ -169,9 +169,10 @@ try {
     };
     const far = (x0) => (x0 < (R0[0] + R0[2]) / 2 ? R0[2] - 60 : R0[0] + 60);
     const onTop = (v) => v.n && v.n[1] < -0.99;
-    // FACE=<topology face id>: that face made the resting face first, as a tap on it makes it (`restOnTappedFace` — the face tap's own path)
+    // FACE=<topology face id>: that face made the resting face first, as a tap on it makes it (`selectRestingFace` — the face tap's own call; ⛔
+    // `restOnTappedFace` alone records the face and turns nothing)
     if (process.env.FACE) {
-      await ev(`import("/src/render/green_box_wiring.ts").then((g) => g.restOnTappedFace(window.__st, ${JSON.stringify(process.env.FACE)}))`);
+      await ev(`import("/src/render/pointer_wiring.ts").then((g) => g.selectRestingFace(window.__st, ${JSON.stringify(process.env.FACE)}))`);
       for (let k = 0; k < 15; k++) { await step(4); await watch("face"); }
       const r = JSON.parse(await ev(`(() => { const p = window.__st.orbitPieces[0]; return JSON.stringify(p && p.restingFace ? p.restingFace.normal.map((x) => +x.toFixed(2)) : null); })()`));
       console.log(`  FACE ${process.env.FACE} made the resting face: its normal ${JSON.stringify(r)}; E03 ${JSON.stringify((await ev(VIEW)).gap)}`);

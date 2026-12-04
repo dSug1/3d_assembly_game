@@ -345,7 +345,7 @@ the earlier blocks) — none of tonight's.
 
 ### 4.11 His word of 2026-12-04 — the next piece after the seat (his words: *"when the case is seated, do not finish the level but spawn the next piece to be seated"*)
 
-⏳ **DECIDED 2026-12-04 (the lead's defaults, D-NP1 – D-NP9 below), then built and gated** — the next-piece packet (worktree `../next_piece`,
+✅ **DECIDED, BUILT AND GATED 2026-12-04** (the lead's defaults, D-NP1 – D-NP9; `bd1ff735`) — ⏳ his look (rule 5), his word on F-NP1 – F-NP3 · the next-piece packet (worktree `../next_piece`,
 branch `1.0.163b-Next_piece`, from `1.0.163-` at `02fd5b4f`).
 
 **The facts (read in the code and the `.glb` before the build):**
@@ -366,7 +366,8 @@ branch `1.0.163b-Next_piece`, from `1.0.163-` at `02fd5b4f`).
   front); 14 collision pieces (8-sided cylinders: journals, pins, arms, the nose, the flywheel), its body 392 × 57 × 55 mm, its goal centre
   (3, 165, 0) mm; its lowest point (`CRANK_REST_Y`, 138.9 mm) **25 mm below the case's split** (E02's top cap, 163.9 mm). Its face proxy is TWO
   open faces: `UFM_E03_rest` (a 172.5 cm² quad on that lowest plane — wound so that its normal reads UP at the goal, where the build's comment says
-  *"facing down"*; the topology keeps an open proxy's winding as authored, `core/mesh_topology.ts`) and `UFM_E03_nose` (a 2.2 cm² disc, −x). Its
+  *"facing down"*) and `UFM_E03_nose` (a 2.2 cm² disc, wound −x, outward). ⇢ Measured in the game (the probe below): the topology (`core/mesh_topology.ts`,
+  its signed-volume test) turns the open proxy AS A WHOLE — it reads the rest quad DOWN `(0, −1, 0)` (as meant) and the nose `(1, 0, 0)`, INWARD. Its
   seat: `MC_E03_saddles` on `MC_E02_crank`; the case's ghost `UFM_E02_GHOST_crank` lies at the split with its PLUNGE (down, 0.179 u = 25 mm) —
   ⛔ the game reads no ghost (drawn on the debug layers only), and the orbited piece's goal margin is 10 mm (`orbitGoalMm`).
 * **The slice's one home** (`scene2_parts.json`, D-G7) is read by the game, by the gate (`check_scene.ts`, `build_engine.py` step 10) and by the
@@ -385,6 +386,49 @@ branch `1.0.163b-Next_piece`, from `1.0.163-` at `02fd5b4f`).
 | D-NP7 | **no switch in `gestureConfig`: the slice is the switch** — `["E01", "E02"]` plays exactly today's flow (after E02 no part is left: the level ends) | the change lives in `ModelPlay`, built for `Scene_2` alone (the one scene with a model): `Scene_1`, `Scene_0`, `Scene_0bis` cannot reach it — the replays bit for bit prove it |
 | D-NP8 | **the gate and the vectors with E03 sliced, before §4.13 lands**: V3 keeps E01 / E02 at no finding and PINS E03's findings as they stand (§4.13's redraw turns them red → re-pinned to none); ⛔ no `.glb` build on this branch — `build_engine.py`'s gate on the slice reads E03 and exits 1 until §4.13 lands | the checks read what the game reads (D-G7); the truth shown, not narrowed |
 | D-NP9 | **E03's seat: measured, NOT built** — the plunge stays deferred (§3 decision 3, D-G3); a FINDING with a proposal below | his word on the plunge |
+
+**As built (`bd1ff735`)**: `core/model_bodies.ts` — `nextHeldPart` (D-NP2's one rule), `holdDue` + `HoldFacts` (D-NP3), engine-free;
+`render/model_bodies_wiring.ts` — `holdOwed` (`"boot"` → `null`; `"seat"` set by `seated()` when `!done`) in place of `bootHeld`, `bootPart()` →
+`nextPart()`, `pick(…, how)` `"tap"` | `"boot"` | `"next"` (the switch unless `"boot"`, the episode only for `"tap"`); `content/scene2_parts.json`
+`["E01", "E02", "E03"]`. Nothing else: the level end, the seat, the switches and the outlines as they were.
+
+**The gates:**
+
+* **Vectors** — `tests/scene2_next_piece.test.ts` (11: the slice, `nextHeldPart` with its controls — the anchor, none left with today's slice —,
+  `holdDue` each fact, the wiring), G0b's D-S1 / D-S6 (`scene2_simplified`), V1 / V3 (`scene2_rework_g`, D-NP8: E03's findings pinned — B1h, R2 on
+  the nose, R1 + R2 cover, C-R2 on 13 of its 14 pieces; its one resting candidate the 2.2 cm² nose) and `scene_2` re-pinned: **22 RED against
+  `54f74f4c`**. `npm run verify`: **218 files, 2707 vectors** pass.
+* **The probe** `scripts/probes/s2_next_piece.mjs` (+ `.sh`; seed 1; the clock started as a first press makes it; the case set on its goal as
+  `s2_seat_view.mjs` does) — **on the code before: 2 FAIL** (the level ENDED at the seat, f6; nothing held) → **after: all pass**: the case seated at f6
+  (2 / 3), the level not ended, **E03 held at f42 — 600 ms after the seat** (the seat's switch over), the view's roll **0.11°** at that moment
+  (elevation 41.3°, upright — C14), **0 episodes** charged (0 → 0), the clock going on, the camera still once both switches are over (0.0000 mm in 3
+  frames) on the piece orbit's own view (elevation 86.8°; its up the picture's, across the view looking down — as at boot: 87.2°); the camera's
+  largest step 83.9 mm a frame in the seat's switch, 96.4 in the pick's (41° → 87° of elevation, the pick's switch as a tap's has always made it).
+* **The replays BIT FOR BIT** (`replay_batch.sh` + `replay_cmp.mjs`, baselines recorded on `54f74f4c` before any code change): `Scene_1`, `Scene_0`,
+  `Scene_0bis` — **2794 / 2794 frames identical**, every field 0.
+
+**Found — his word owed (E03's seat: ⛔ the plunge not built, D-NP9):**
+
+* **F-NP1 — E03 comes held on its NOSE.** The hold rests a part on *"the face most down as it lay"* (D-S6): E03 lies tumbled on its heap
+  (−629, 20, −251 mm), its proxy two faces only — the 2.2 cm² nose disc was nearer down than the rest quad: the crankshaft hangs STANDING ON ITS
+  END over the case, 126.7° off its goal (the HUD: *"rests on f0"*). ⭐ Proposed: (a) §4.13's redraw — a closed proxy whose resting candidate is the
+  quad on its lowest plane (today its one candidate is the nose); (b) the hold after a seat rests the part on the face that lies DOWN AT ITS GOAL
+  (its seat's face — the yaw then the player's only turn) — it changes the pick's rule (D-S6): his word.
+* **F-NP2 — the orbit over the STACK (the case on the plinth) stalls.** With E02 seated the face map holds E01 + E02 (its box to 163.9 mm) but ONE
+  top facet, at the plinth's plane (e 57.7 mm): the gizmo's point reads **64.7 mm — inside the case** — while its foot reads the case's top
+  (163.9 mm); the drag stays there (the gizmo never left (0, 65, 0) through the probe's legs), and the approach in stops at **0.45** under the
+  automatic tilt (*"the face holding the top pole is a side"*): E03 came no nearer than **96 mm above its goal**. `Scene_2` never orbited a stack
+  before (G0b: the plinth alone under the case). ⇢ For the close-in re-study (§4.12) / the face map — not touched here (the orbit is closed).
+* **F-NP3 — the plunge, by construction.** Even level, aligned and resting on its rest quad over its goal, E03 rests ON the case's top cap — the split
+  (163.9 mm) — where its goal puts that plane 25 mm lower (138.9 mm, `CRANK_REST_Y`): **25 mm > the orbited piece's 10 mm margin** — today's rules
+  cannot capture it whatever the orbit does. (The probe's `FACE=f1`, the face tap's own call, set the rest quad — read `(0, −1, 0)` — but the piece
+  stayed 120° off its goal; not read further.) ⭐ Proposed — the plunge as §3 decision 3 and `ORBIT_SURFACE.md` §2.5 describe it: E02's ghost
+  (`UFM_E02_GHOST_crank`, at the mouth, read only while E03 is held) a place for the gizmo; E03 resting on it, aligned within the margins, offered
+  to a guarded move down the ghost's axis by its depth (25 mm) onto `MC_E02_crank` — then the goal capture as for any part. Its order: F-NP1 and
+  F-NP2 first (the part on its seat's face, the gizmo on the case's top), B1 against the drawn meshes (row 3).
+* ⚠ **The probes' leftover check**: the replay batch's standard prefixes (`base_def`, `new_def`) are shared by every worktree — a leftover-profile
+  check must match its OWN runs (2026-12-04: a live replay profile of another worktree was taken for a leftover of this one's; its unlocked files
+  removed — that run may need repeating).
 
 ⇢ **For the lead** (the docs this packet does not edit): `SCENE_WORKFLOW.md` §10.3 — a rule *"after a seat, the next part by step is taken held
 (one owner, the flow's hold; no episode; the seat's switch then the pick's); the level ends after the slice's last part"*, its check: every scene's
