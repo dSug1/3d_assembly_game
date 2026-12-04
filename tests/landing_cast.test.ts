@@ -152,14 +152,14 @@ const order = [...catalog.parts.filter((p) => p.frozen), ...catalog.parts.filter
 const stage = (s: number) => ({ placed: order.slice(0, s).flatMap((id) => piecesAt.get(id)!), held: own.get(order[s]!)! });
 
 describe("⭐⭐⭐ V2 — the cross-engine agreement on `Scene_2`'s stages (the part placed next held as held): kinds, parts identical; depths within TOUCH", () => {
-  it("stage 3 (16 × 14) and stage 9 (61 × 2): 8 directions × 100 queries, F through the stack, and TURNED", () => {
+  it("stage 3 (16 × 26 — E03 redrawn, §4.13) and stage 9 (73 × 2): 8 directions × 100 queries, F through the stack, and TURNED", () => {
     for (const s of [2, 8]) {
       const { placed, held } = stage(s);
       expectSame(agreement(placed, held, FRAMES, 100, [false]), TOUCH_M);
       expectSame(agreement(placed, held.map((p) => p.map(rot)), FRAMES, 100, [true], castHeldHulls(held)), TOUCH_M);
     }
   });
-  it("stage 13 (69 × 15) and stage 16 (115 × 16): the top, a side, a slant × 120 queries, F through the stack and near the landing", () => {
+  it("stage 13 (81 × 15) and stage 16 (127 × 16): the top, a side, a slant × 120 queries, F through the stack and near the landing", () => {
     for (const s of [12, 15]) {
       const { placed, held } = stage(s);
       const frames = [TOP, FRAMES[2]!, FRAMES[7]!];
