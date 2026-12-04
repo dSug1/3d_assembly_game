@@ -24,7 +24,7 @@ mkdirSync(profTmp, { recursive: true });
 const QUIET = ["--disable-component-update", "--disable-background-networking", "--no-first-run", "--no-default-browser-check", "--disable-default-apps", "--disable-extensions", "--disable-sync", "--disable-breakpad", "--metrics-recording-only"];
 const chrome = spawn(process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--disable-gpu", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", `--remote-debugging-port=${port}`, "--window-size=1200,800", `--user-data-dir=${prof}`, ...QUIET, "about:blank"], { stdio: "ignore", env: { ...process.env, TEMP: profTmp, TMP: profTmp } });
 const kill = () => { if (process.platform === "win32" && chrome.pid !== undefined) spawnSync("taskkill", ["/PID", String(chrome.pid), "/T", "/F"], { stdio: "ignore" }); else chrome.kill(); };
-const MS = 12 * 60_000;
+const MS = (+(process.env.WATCHDOG_MIN ?? 0) || 12) * 60_000; // ⭐ (2026-12-04) WATCHDOG_MIN: a loaded machine (two worktrees' batches at once) needs more
 const watchdog = setTimeout(() => { console.error("WATCHDOG"); kill(); try { rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(2); }, MS);
 watchdog.unref();
 guardProbe({ chromePid: chrome.pid, prof, ms: MS + 30_000 });
@@ -155,8 +155,11 @@ try {
     for (let k = 0; k < 3; k++) { await orbit("diag.dydown", 0, 5, 70); console.log("  after dy DOWN", k, JSON.stringify(await yaw())); }
     throw new Error("DIAG done");
   }
-  // ── the legs: a player's itinerary (drags of ~120 px; the gizmo's normal points INTO its face: the top n_y −1, a side n_y 0, the bottom +1) ──
-  const onTop = (s) => s.n && s.n[1] < -0.99, onSide = (s) => s.n && Math.abs(s.n[1]) < 0.1;
+  // ── the legs: a player's itinerary (drags of ~120 px) ──
+  // ⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.12) the top read by the BOOT's normal (the boot holds the gizmo at the top's pole) — ⛔ by the sign of n_y
+  // (the normal read INWARD before §4.9's fix: the top n_y −1): with the outward normal `onTop` met the BOTTOM — every close-in leg ran under the floor
+  const TOP = s0.n && s0.n[1] > 0 ? 1 : -1;
+  const onTop = (s) => s.n && TOP * s.n[1] > 0.99, onSide = (s) => s.n && Math.abs(s.n[1]) < 0.1;
   let e = await empty();
   // far out, from the boot (the top's pole): a dx there, off the pole, round the top, down onto a side, along it round the corners, back up
   await orbit("far.top.dx", 4, 0, 30);
@@ -193,6 +196,8 @@ try {
   for (const [k, o] of [["c", [0, 0]], ["l", [-25, 0]], ["r", [25, 0]], ["u", [0, -25]]]) { const s = await S(); await tap(`close.tap.${k}`, s.piece[0] + o[0], s.piece[1] + o[1]); }
   { const s = await S(); await ev(`window.__leg = "close.doubletap"`); const [x, y] = [s.piece[0] + 20, s.piece[1]];
     await mouse("mousePressed", x, y, 1); await step(3); await mouse("mouseReleased", x, y, 0); await step(6); await mouse("mousePressed", x, y, 1, 2); await step(3); await mouse("mouseReleased", x, y, 0, 2); await step(90); }
+  // ⭐ (2026-12-04) SKIPSEAT=1: the walks without the seat and the way out (the close-in study's runs)
+  if (!process.env.SKIPSEAT) {
   // a seat tried: the gizmo onto the top's middle (dy up into the pole), the approach all the way in
   for (let i = 0; i < 4; i++) { if (await orbit("seat.to.top", 0, -3, 60, false, (s) => onTop(s) && Math.hypot(s.g[0], s.g[2]) < 0.06)) break; }
   if (process.env.STOPSEAT) throw new Error("STOPSEAT");
@@ -202,6 +207,7 @@ try {
   console.log(`  seat tried: placed ${before.seated} → ${s9.seated}; ${s9.v}`);
   // out again, far
   for (let i = 0; i < 6 && (await S()).auto; i++) { e = await empty(); await drag("far.approach.out", e[0], inDy < 0 ? R0[1] + 40 : R0[3] - 20, 0, -inDy * 5, 140, true, (s) => !s.auto); }
+  }
   // ── the analysis ──
   const R = await ev("window.__rec");
   const V = await ev("window.__verdicts");

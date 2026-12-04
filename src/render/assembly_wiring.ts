@@ -1235,7 +1235,7 @@ function driveGizmo(st: SceneState, here: MapGizmo | null): MapGizmo | null {
   if (d === null) return here;
   const level = (q: Vec3): number => q[0] * n[0] + q[1] * n[1] + q[2] * n[2];
   const today = level(here.hit.point);
-  const to = driveLevel(d.landing, d.reach, level(sf), today);
+  const to = driveLevel(d.landing, d.reach, level(sf), today, d.floor); // ⭐⭐⭐ (2026-12-04, §4.12 D-C1) never below the matter at its column (`noSinkHere`)
   if (to === today) return here;
   const k = to - level(sf);
   const p: Vec3 = [sf[0] + n[0] * k, sf[1] + n[1] * k, sf[2] + n[2] * k];

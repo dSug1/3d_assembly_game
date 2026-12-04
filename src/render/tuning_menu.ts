@@ -380,6 +380,8 @@ export function installTuningMenu(st: SceneState): void {
             tunable(st, "P2 engine (0 = the sums, before; 1 = the cast)", "landingEngine", 0, 1, 1),
             // ⭐⭐⭐ (2026-12-01, GM13 G5 — `SCENE_2_REWORK.md` §4.2 D-G5) P2 on `Scene_2`: its parts as their collision pieces
             tunable(st, "P2 on Scene_2 (0 = Scene_1 alone, 393f27d; 1 = Scene_2 too, its collision pieces)", "landingScene2", 0, 1, 1),
+            // ⭐⭐⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.12 D-C2) P2 never sinks the gizmo below the matter at its column (a narrow facet's neighbour contact)
+            tunable(st, "P2 never sinks the gizmo (0 = as built, 02fd5b4f; 1 = on Scene_2; 2 = Scene_1 too)", "landingNoSink", 0, 2, 1),
             // ⭐⭐⭐ (2026-11-24, `ORBIT_SURFACE_L1.md` §10 — S11) L1's caps: the fillers between placed parts in the face map
             tunable(st, "L1 caps (0 = none, before; 1 = the fillers)", "surfaceL1", 0, 1, 1),
           ],

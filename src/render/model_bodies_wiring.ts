@@ -105,6 +105,26 @@ const SYM: Readonly<Record<string, GoalSymmetry>> = { yawHalfTurn: "yawHalfTurns
  * ⭐⭐⭐ THE PARTS BECOME BODIES — once, when the boot has settled (`model_import.ts`). Returns `false` (nothing done) for a scene whose parts are not all
  * readable as bodies.
  */
+/**
+ * ⭐⭐⭐ (2026-12-03, his question on `Scene_2`: *"why I cannot always see the green and red contours?"* — `SCENE_2_REWORK.md` §4.9, `SCENE_WORKFLOW.md`
+ * §10.3 C15) A BODY'S PROXY AS AN ENGINE MESH, ITS TRIANGLES IN THE ENGINE'S WINDING. The core keeps a proxy wound outward by its own rule
+ * (`cross(b − a, c − a)` out — `bodyFrame` swaps the glTF mirror's order back); the engine reads a picked triangle's normal the other way round
+ * (`PickingInfo.getNormal` crosses `(a − b) × (c − b)`: Babylon's own boxes are wound so — `core/mesh_topology.ts`), so each triangle is handed over
+ * REVERSED. ⛔ As the core's: every cast on a `.glb` part read the INWARD normal — the section lines lifted 2 mm INTO the part (hidden by its own
+ * surface, seen only grazing), the gizmo's normal down on the plinth's top, the tap's face the opposite (C7 had turned it to the camera there only).
+ * The topology reads either winding (its signed volume): unchanged.
+ */
+export function proxyMesh(id: string, faces: BodyFrame["faces"], scene: import("@babylonjs/core/scene").Scene): Mesh {
+  const m = new Mesh(id, scene);
+  const vd = new VertexData();
+  vd.positions = faces.positions.flatMap((p) => [p[0], p[1], p[2]]);
+  const idx: number[] = [];
+  for (let k = 0; k + 2 < faces.indices.length; k += 3) idx.push(faces.indices[k]!, faces.indices[k + 2]!, faces.indices[k + 1]!);
+  vd.indices = idx;
+  vd.applyToMesh(m);
+  return m;
+}
+
 export function makeModelBodies(st: SceneState, host: ModelPlayHost): boolean {
   const ids = host.catalog.parts.map((p) => p.id).filter((id) => host.frames.has(id));
   if (ids.length === 0) return false;
@@ -115,11 +135,7 @@ export function makeModelBodies(st: SceneState, host: ModelPlayHost): boolean {
     const f = host.frames.get(id)!;
     const at = host.anchors.includes(id) ? f.goal : host.starts.get(id) ?? f.goal;
     const pose = bodyPoseOf(f, at, host.unitM);
-    const m = new Mesh(id, st.scene);
-    const vd = new VertexData();
-    vd.positions = f.faces.positions.flatMap((p) => [p[0], p[1], p[2]]);
-    vd.indices = [...f.faces.indices];
-    vd.applyToMesh(m);
+    const m = proxyMesh(id, f.faces, st.scene);
     m.position.set(pose.position[0], pose.position[1], pose.position[2]);
     m.rotationQuaternion = new Quaternion(pose.orientation[1], pose.orientation[2], pose.orientation[3], pose.orientation[0]);
     m.isVisible = false;

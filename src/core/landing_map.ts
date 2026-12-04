@@ -386,11 +386,49 @@ export function landingFor(h: HeldSums, frame: LandingAxes): PreparedLanding & {
  * ⭐⭐⭐ (2026-11-23, S4 — `ORBIT_SURFACE_DRIVE.md` §3.1, D1 – D2) THE GIZMO'S LEVEL along the facet's normal when P2 drives it, from the landing read
  * from where the piece is: `land` → its depth LESS the piece's `reach` (`heldReach`: the gizmo marks the CONTACT — the piece hangs from it by its lift);
  * `nothing` → the facet's `plane` (nothing to land on); `inside` (a wall beside the piece at its level) or `uncovered` → `today`'s level, as built.
+ * ⭐⭐⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.12, D-C1) `floor`: a landing never BELOW it — the matter at the gizmo's own column (`columnTop`). On a convex
+ * part P2's level is the facet's plane only where the contact lies on the facet; where the held piece overhangs a facet narrower than itself its contact
+ * is on a NEIGHBOUR, deeper, and that level along this facet's normal drew the gizmo inside the part (13 → 49 mm on `Scene_2`'s 27 mm corner facets, the
+ * orbit pinned). A wall (above it), a slot the piece fits (its floor IS the column's matter), a flat face: unchanged. −∞ (the default): as built.
  */
-export function driveLevel(l: Landing, reach: number, plane: number, today: number): number {
-  if (l.kind === "land") return l.depth - reach;
+export function driveLevel(l: Landing, reach: number, plane: number, today: number, floor = -Infinity): number {
+  if (l.kind === "land") return Math.max(l.depth - reach, floor);
   if (l.kind === "nothing") return plane;
   return today;
+}
+
+/** each placed hull's supports on its own face normals (σ(m) per normal), made once per hull — `columnTop`'s half-spaces */
+const SIGMAS = new WeakMap<Poly, Float64Array>();
+const sigmasOf = (poly: Poly): Float64Array => {
+  let s = SIGMAS.get(poly);
+  if (s === undefined) SIGMAS.set(poly, (s = Float64Array.from(poly.normals, (m) => support(poly.pts, m))));
+  return s;
+};
+
+/**
+ * ⭐⭐⭐ (2026-12-04, `SCENE_2_REWORK.md` §4.12, D-C1) THE MATTER AT A COLUMN: the line through `p` along `n`, cut by every placed hull (the half-spaces of
+ * its face normals) — the highest level (n·x) of matter on it, the first met by a ray along −n from outside; `null`: no part on the line. The same hulls
+ * P2 reads (`preparePlaced`). Pure; a few dots per face.
+ */
+export function columnTop(pp: PlacedPolys, p: Vec3, n: Vec3): number | null {
+  const EPS = 1e-9;
+  const np = dot(n, p);
+  let top: number | null = null;
+  for (const { poly } of pp.P) {
+    const sg = sigmasOf(poly);
+    let lo = -Infinity;
+    let hi = Infinity;
+    for (let i = 0; i < poly.normals.length && lo <= hi + EPS; i++) {
+      const m = poly.normals[i]!;
+      const a = dot(m, n);
+      const room = sg[i]! - dot(m, p);
+      if (a > EPS) hi = Math.min(hi, room / a);
+      else if (a < -EPS) lo = Math.max(lo, room / a);
+      else if (room < -EPS) hi = -Infinity;
+    }
+    if (lo <= hi + EPS && hi < Infinity && (top === null || np + hi > top)) top = np + hi;
+  }
+  return top;
 }
 
 /** ⭐ (S4, §3.3) the piece's support read on P2: a part and its level; none; or today's rule (`today`: the piece at its level inside a part). */
