@@ -52,6 +52,8 @@ import type { SceneState } from "./scene_state";
 /** ⭐ The quads held after a snap, then faded (ms) — §4.3. ⭐ (§9.3) a held press's wait its own: `PRESS_SHOWS_QUADS_MS` (200 ms, his word). */
 const HOLD_MS = 300;
 const FADE_MS = 250;
+/** ⭐⭐ (2026-12-03, C16) the camera's held pose blended back to the picture's once the gesture is over (ms) — `SCENE_2_REWORK.md` §4.10. */
+export const PICTURE_HOLD_TAU_MS = 120;
 /** ⭐ The step back's way in starts this long after the last turn (ms) — §4.5. */
 const BACK_AFTER_MS = 300;
 /** ⭐ The drawn turn eased toward the finger's (ms) — D-P4. */
@@ -128,6 +130,10 @@ export interface PieceTurnState {
   emptyTaps: TapHistory | null;
   /** the piece's bounding sphere (its own frame) and the point shape that tests it */
   sphere: { readonly key: string; readonly c: Vec3; readonly r: number; readonly shapes: CollisionShapeSource; readonly bounds: ReturnType<typeof boundsFromShapes> } | null;
+  /** ⭐⭐ (2026-12-03, `SCENE_2_REWORK.md` §4.10, C16) the camera's pose held through a gesture (`pictureHold`): taken at its start, `w` its share */
+  picHold: { readonly id: string; readonly pose: CameraPose; w: number } | null;
+  /** the camera's pose written in the last frame drawn (the hold's start: continuous) */
+  picLast: CameraPose | null;
 }
 
 export function newPieceTurnState(): PieceTurnState {
@@ -149,6 +155,8 @@ export function newPieceTurnState(): PieceTurnState {
     history: new TurnHistory<UndoSnap>(32),
     emptyTaps: null,
     sphere: null,
+    picHold: null,
+    picLast: null,
   };
 }
 
@@ -310,6 +318,8 @@ function beginTurn(st: SceneState, now: number, restore: Restore): boolean {
   pt.u = lineOut(st, pt.held);
   pt.lift = 0;
   pt.phase = "OUT";
+  // ⭐⭐ (2026-12-03, C16) the camera holds the pose it was drawn with last — a gesture during the blend back from where the blend had come
+  if (st.cfg.zoneCameraHold === 1 && pt.picLast !== null && st.greenBox !== null) pt.picHold = { id: st.greenBox.name, pose: pt.picLast, w: 1 };
   pt.outStarted = now;
   pt.pendingRestore = restore;
   return true;
@@ -355,6 +365,43 @@ export function pieceTurnPre(st: SceneState): void {
     return;
   }
   if (pt.phase === "OUT" || pt.phase === "TURNING") pt.offset = currentOffset(st);
+}
+
+/** ⭐ A camera pose as written: its eye, the point it looks at, its up (world). */
+export interface CameraPose {
+  readonly eye: Vec3;
+  readonly look: Vec3;
+  readonly up: Vec3;
+}
+
+/**
+ * ⭐⭐⭐ (2026-12-03, his report: *"during the piece roll, the isometric view changes"* — `SCENE_2_REWORK.md` §4.10, `SCENE_WORKFLOW.md` §10.3 C16,
+ * §11) THE CAMERA THROUGH THE ZONE'S GESTURE — R5, *the camera stays*. The picture hangs the camera behind the ring's place and looks at the gizmo's
+ * foot: both read the piece's lift at its pose NOW (`liftOf`), and a turn or a roll of a long piece changes it (the case: 108 mm) while the zone holds
+ * the drawn piece still — the camera slid along its line, its target with the foot. One owner a phase: through the gesture (OUT, TURNING) the zone's —
+ * the pose drawn in the last frame before it (`picHold`, taken at `beginTurn`: a gesture during the blend back from where the blend had come); once
+ * over (BACK, then IDLE) blended back to the picture's pose `pic` at the share `w` (τ `PICTURE_HOLD_TAU_MS`), released under 1e-4. No hold: `pic`
+ * itself (the code as before, bit for bit). ⭐ Behind `zoneCameraHold` (1; 0 = `7bb92c85`): the seeded replays turn the piece in the zone too.
+ */
+export function pictureHold(st: SceneState, eye: Vec3, look: Vec3, up: Vec3, dtMs: number): CameraPose {
+  const pt = st.pieceTurn;
+  const h = pt.picHold;
+  let out: CameraPose = { eye, look, up };
+  if (h !== null) {
+    if (st.cfg.zoneCameraHold !== 1 || st.greenBox === null || h.id !== st.greenBox.name) pt.picHold = null;
+    else {
+      if (pt.phase !== "OUT" && pt.phase !== "TURNING") h.w *= Math.exp(-Math.max(0, dtMs) / PICTURE_HOLD_TAU_MS);
+      if (pt.phase === "IDLE" && h.w < 1e-4) pt.picHold = null;
+      else if (h.w >= 1) out = h.pose; // ⭐ through the gesture: the pose itself, exactly
+      else {
+        const w = h.w;
+        const mix = (a: Vec3, b: Vec3): Vec3 => [a[0] + w * (b[0] - a[0]), a[1] + w * (b[1] - a[1]), a[2] + w * (b[2] - a[2])];
+        out = { eye: mix(eye, h.pose.eye), look: mix(look, h.pose.look), up: normalize(mix(up, h.pose.up)) ?? up };
+      }
+    }
+  }
+  pt.picLast = out;
+  return out;
 }
 
 /** ⭐ The turn waits while the piece steps out (`restAlignFrame`). */

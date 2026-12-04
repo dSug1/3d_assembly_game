@@ -56,7 +56,7 @@ import { FIRST_ITERATION_MAX_QUERIES, STUCK_FRESH } from "../input/piece_orbit_s
 import { ringHoldStep } from "../input/ring_hold";
 import type { OrientDirection } from "../core/orientation_set";
 import { headingAbout, ringDistanceRange } from "../input/piece_orbit";
-import { pieceTurnFree, pieceTurnPlace, pieceTurnPost, pieceTurnPre, pieceTurnWaits, resetPieceTurn } from "./piece_turn_wiring";
+import { pictureHold, pieceTurnFree, pieceTurnPlace, pieceTurnPost, pieceTurnPre, pieceTurnWaits, resetPieceTurn } from "./piece_turn_wiring";
 
 /** ⭐ The green. */
 const GREEN = new Color3(0.12, 0.62, 0.2);
@@ -1103,6 +1103,9 @@ export function greenBoxFrame(st: SceneState, dtSec: number): void {
     lookAt = [zp.look[0], zp.look[1], zp.look[2]];
     upIn = zp.up;
   }
+  // ⭐⭐⭐ (2026-12-03, his report: *"during the piece roll, the isometric view changes"* — `SCENE_2_REWORK.md` §4.10, C16; `PIECE_TURN.md` R5) through
+  // the piece zone's gesture the camera keeps the pose it was drawn with when the gesture began, blended back to the picture's once it is over
+  ({ eye: camAt, look: lookAt, up: upIn } = pictureHold(st, camAt, lookAt, upIn, dtSec * 1000));
   const up = upSquareToView(upIn, [lookAt[0] - camAt[0], lookAt[1] - camAt[1], lookAt[2] - camAt[2]]);
   // ⛔ (2026-11-04, the audit) a non-finite camera is THROWN, never written: a NaN blanked the glass with nothing to say why — thrown, `guardDraw` names it
   if (!finiteCamera(camAt, lookAt, up)) throw new Error("camera not finite");

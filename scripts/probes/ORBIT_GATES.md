@@ -641,3 +641,20 @@ it lifts: `node scripts/probes/s2_pace.mjs a_rec.json b_rec.json`.
 `DIAG=bottom|trap` — one test each (the bottom pole left; the drag's calls traced). ⚠ Learnt building it: a press must start ≥ 250 px from the piece
 on the glass (else the piece zone TURNS it) and INSIDE THE CANVAS (1182 × 704 in the 1200 × 800 window — a press below it lands on `<html>`: nothing,
 read as a stall); its start chosen by the drag's direction (room to move); `OUT` is the server helper's folder — the recording goes to `REC`.
+
+## ⭐ (2026-12-03) `Scene_2`'s view after the seat — `s2_seat_view.mjs` (`Claude/30_OBJECTS_3D/spec/SCENE_2_REWORK.md` §4.8)
+
+`SHOTS=<dir> bash scripts/probes/s2_seat_view.sh` — about a minute, DETERMINISTIC (the virtual clock; `SEED`, default 1). The case held from boot is set
+on its goal (2 mm above it, out of the piece orbit as a capture makes it — else the orbit rewrites its pose every frame; the goal's orientation is the
+word `identity` in the scene's data): the capture, the commit, the seat, the level's end; then the camera's switch to the scene orbit read every 4
+frames — the view's ROLL (the camera's up on the glass against the world's vertical on the glass). FAIL: not seated, or a roll over 1° once the switch
+is over (C14). `DIAG=1` prints the pose, the goal and the pulls after the teleport.
+
+## ⭐ (2026-12-03) `Scene_2`'s camera through the piece zone's gestures — `s2_zone_view.mjs` (`Claude/30_OBJECTS_3D/spec/SCENE_2_REWORK.md` §4.10)
+
+`SHOTS=<dir> bash scripts/probes/s2_zone_view.sh` — about a minute, DETERMINISTIC (the virtual clock; `SEED` 1, `PRE` −40 px, `DXPX` 480 px). The
+case held from boot, an oblique view (a drag on empty space), then a ROLL (A + drag in the zone) and a TURN (a drag in the zone), each over 48 frames;
+the camera read every frame. FAIL: the camera moved over 1 mm while a gesture ran (OUT, TURNING — `PIECE_TURN.md` R5, C16), measured from the last
+frame before it (the press before the commit reported apart); reported: the camera's distance after it, the largest step a frame (the blend back).
+`DIAG=1` every frame; `DIAG=2` + the gizmo, the look point, the orbit's centre and angles. ⚠ Learnt: measure from the commit, not from the press —
+the A key's press moved the camera 8.8 mm before the gesture; and read the TARGET too — the turn's drift was the gizmo's foot, not the distance.

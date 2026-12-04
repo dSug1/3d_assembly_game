@@ -14,7 +14,7 @@ record. **A status changes in BOTH places or neither.**
 
 ---
 
-## ⭐⭐⭐ YOU ARE HERE (2026-12-02, branch `1.0.161-`, the main folder — `1.0.160-` renamed `1.0.160-Rework_of_scene_2`)
+## ⭐⭐⭐ YOU ARE HERE (2026-12-03, branch `1.0.162-`, the main folder — `1.0.161-` renamed `1.0.161-Fixed_orbit_bugs_scene2`)
 
 ⭐⭐⭐ **NOW: `IN14`, THE PIECE ZONE** (his word; LIVE main `393f27d`, his look 2026-11-26: *"Looks good on device"*; D-P1 – D-P25 accepted as built) — the held piece turned by a drag on it, the step back to turn, the roll, the face tap, the undo → [`PIECE_TURN.md`](../10_INPUT_TOUCH/spec/PIECE_TURN.md). Then `GM13` (⭐ G0 – G5, F-G1 – F-G3 built, merged 2026-12-02), `RND6`. The 2026-11-22 lines moved → [`history/2026-11-25_queue_status_moved.md`](history/2026-11-25_queue_status_moved.md).
 ⭐ The lines of 2026-11-22 (the merge, D-H20; the orbit closed; D-H23 + D-H24) moved → [`history/2026-11-22_queue_orbit_closed_moved.md`](history/2026-11-22_queue_orbit_closed_moved.md), [`history/2026-11-22_queue_evening_moved.md`](history/2026-11-22_queue_evening_moved.md).
@@ -295,6 +295,7 @@ Design of record: [`../10_INPUT_TOUCH/spec/SPEC_INPUT_SYSTEM_R5.md`](../10_INPUT
 | RND7 | ⭐ The orbit's surface — where the gizmo travels (the landing map, the entry sets, the reach check) | RND | feature | ✅ `Scene_1` phase CLOSED 2026-11-25 (his word): S2 – S15 LIVE; the rest with `GM13`, step B → `RND8` → `queue_notes/RND7.md` | RND5 |
 | RND8 | ⛔ The surface study's findings handed over: F17, the mouth's lip, C22, C41, step B (the orbit's; the last three only if a scene shows one), the drop into a slot in contact range (the contact's) | RND | defect | open since 2026-11-16 (`ORBIT_SURFACE.md` §2.2 P1, P5); none decided — the orbit is closed: his word → `queue_notes/RND8.md` | RND7 |
 | RND9 | The close-in pace by the place: the close-in gain from the LOCAL lever (F-N1: a small facet takes a large face's angles) | RND | feature | ⏳ QUEUED 2026-12-03 (his word: *"capture … for future improvement build"*): behind a switch, 0 = LIVE, `Scene_1` bit for bit → `queue_notes/RND9.md` | RND5 |
+| RND10 | The approach's gap queries outside the frame's ledger (`F5`): `approachMove` — its coast in the frame, the finger's per event — up to 9 a call, never charged to the 24 | RND | defect | ⏳ QUEUED 2026-12-03 (his word: *"record … for future fix"*): a code read, not measured; nothing built → `queue_notes/RND10.md` | RND5 |
 
 ## Phase DEP — build and deployment
 
@@ -339,5 +340,5 @@ Design of record: [`../10_INPUT_TOUCH/spec/SPEC_INPUT_SYSTEM_R5.md`](../10_INPUT
 | GM10 | ⭐ Pick a part (a tap; its step available, outlined; cycle) and put it down (a double tap; a free spot near, the least turn) | GAME | feature | 🔧 **BUILT 2026-11-14**, headless → [`queue_notes/GM10.md`](queue_notes/GM10.md) | CL1 |
 | GM11 | ⭐ The scene orbit ↔ the piece orbit: by the clock at a pick, inputs held until ready; the idle blend while held | GAME | feature | 🔧 **BUILT 2026-11-14**, headless → [`queue_notes/GM11.md`](queue_notes/GM11.md) | GM10 |
 | GM12 | ⭐ After a snap: the face map rebuilt, the centre to the next part's support, the outlines back; the level end to the scene orbit | GAME | feature | 🔧 **BUILT 2026-11-14**, the lower case seated headless; ⛔ the crank on: the PLUNGE owed → [`queue_notes/GM12.md`](queue_notes/GM12.md) | GM11 |
-| GM13 | `Scene_2`'s parts redrawn by the proxy and collision rules (the surface ledger's rows 14 – 20) | GAME | content | ⏳ G0 – G5 BUILT 2026-12-01 night, F-G1 – F-G3 2026-12-02, his `Scene_2` bugs 2026-12-03 night, LIVE `0f6cb82` (`SCENE_2_REWORK.md` §4.3 – §4.7); his look owed → [`queue_notes/GM13.md`](queue_notes/GM13.md) | RND7 |
+| GM13 | `Scene_2`'s parts redrawn by the proxy and collision rules (the surface ledger's rows 14 – 20) | GAME | content | ⏳ G0 – G5 BUILT 2026-12-01 night, F-G1 – F-G3 2026-12-02, his `Scene_2` bugs 2026-12-03 night, LIVE `749cdd7`; the seat's view (C14), the zone's camera (C16) built, the contours' fix (C15) parked (`SCENE_2_REWORK.md` §4.3 – §4.10); his look owed → [`queue_notes/GM13.md`](queue_notes/GM13.md) | RND7 |
 | GM14 | ⭐ A level DERIVED from an assembled model: the object modelled whole (its joints tagged), a script finds the seat pairs and an order by disassembly, applies the rules, scatters the parts, writes the scene, runs the one command | GAME | infra | ⏳ **QUEUED 2026-12-01** (his word): to be done during the game pipeline build (`SCENE_WORKFLOW.md` §11); nothing built; questions for his word first → [`queue_notes/GM14.md`](queue_notes/GM14.md) | GM13 |
