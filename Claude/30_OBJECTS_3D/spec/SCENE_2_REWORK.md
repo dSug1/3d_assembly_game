@@ -349,7 +349,48 @@ the earlier blocks) — none of tonight's.
 
 ### 4.12 His word of 2026-12-04 — the close-in re-study with the outward normal (§4.9's parked fix; his words: *"do the close-in re-study"*)
 
-⏳ Written by the close-in packet (worktree `../close_in_restudy`, branch `1.0.163a-Close_in_restudy`): the measure, the root cause, the design, the gates.
+His four-part method as one study (branch `1.0.163a-Close_in_restudy`, from `02fd5b4f`), §4.9's patch applied (`proxyMesh`, its vector).
+
+* **The probe first — its own inward assumption.** `s2_walks.mjs` found the top by the SIGN of its normal (`n_y < −0.99`: the top read `(0, −1, 0)`
+  inward): with the outward normal `onTop` met the BOTTOM — §4.9's *"19 against 12"* counted close-in legs run under the floor. Fixed: the top
+  read by the boot's normal (the boot holds the gizmo at the top's pole). Like for like (seed 1; the seat legs skipped — `SKIPSEAT`, their
+  900 + 840 frames outran the watchdog on the loaded PC; `WATCHDOG_MIN`): inward **10** → outward **16**, the 10 the same and **6 new, all close
+  in on the sides**: `close.side.dx` stalled 43 / 60 frames, `.dx.back` 54 / 90, `.dy.down` 28 / 30, `close.side.up` 20 / 36, and a 12° view
+  step at the tilt's exit (`close.to.side`) and entry (`close.side.up`).
+* **Measured** (the face map: the plinth's 12 vertical facets — the sides at 258 / 269.5 mm, each rounded corner two **27 mm** facets at 30° and
+  60° — under the held case, ≈ 360 mm long): along a side the yaw runs to the side's end and STOPS at the corner's column — 105.0° (`dx`), and on
+  the opposite side exactly 225.0°, the boundary between corner facets 4 and 11. There the gizmo stood **13 → 49 mm INSIDE** corner facet 4's
+  plane (e.g. `(−202.3, 52.5, −231.7)` mm: n·g 291 against the plane's 339.8), and the solver's reset held the orbit (9 resets in
+  `greenBoxFrame`; 4 more by `tiltClampStep` at the facet's change — the square camera's turn, by design). **A / B**, `landingScene2` 0 (no P2
+  on `Scene_2`): the corner crossed — `close.side.dx` 7 / 60 stalls and 254 mm, onto `(−0.5, 0, 0.87)`; `.dx.back` 11 / 90, 480 mm.
+* **The root cause — the ORBIT's rule, not the drawing.** P2 puts the gizmo at the held piece's first contact along the FACET's normal, less its
+  reach (`ORBIT_SURFACE_DRIVE.md` §3.1, D1 — `driveLevel`). On a convex part that level equals the facet's plane only where the contact lies ON
+  the facet. Where the piece overhangs a facet narrower than itself — the case 360 mm over a 27 mm corner — its first contact along that normal is
+  on a NEIGHBOUR face, deeper; put along THIS facet's normal it draws the gizmo inside the part, the piece hung from it (its lift) pulled in
+  toward the neighbour, and the solver refuses the next step. Offline (`tests/landing_no_sink.test.ts`, NS1: a 28 mm chamfer under a 360 mm box)
+  P2's level lies **77.8 mm** inside the chamfer's plane. ⛔ Not the drawing: a fillet narrower than the piece set onto it is every product's
+  drawing — no authoring rule can forbid it. Unseen before: `Scene_1`'s parts are boxes on axis facets, the green piece held square — along an
+  axis its lowest face covers the place, the contact on the facet or above it (a wall), never below; P2 came to `Scene_2` with G5 (D-G5),
+  measured on the inward normal, the close-in gizmo never off the top.
+* **Obstacles and fallbacks.** (1) A slot the piece FITS (Q10): today's gizmo already reads its floor — P2 equal there. (2) A wall (⑤): P2
+  above today's — kept. (3) A bridged void (today's = the facet's plane) that P2 says the piece fits: P2's drop held at the plane — none on
+  `Scene_2`; on `Scene_1` the reason the rule stays off there (with its heptagon's and frusta's slanted facets) until his word. (4) The support
+  (§3.3) reads the same contact, but a support below the plane is a DROP, granted only by the solver's gap (`supportFrame`) — left as built,
+  the walks to tell. (5) The piece hung from the surface clears its true contact by the sink — never closer: no new collision.
+* **Prior art.** The drop cutter's cutter location — the highest of every contact, the tool never below a surface it stands over (the max of
+  P2's level and today's surface point); a surface marker (a picking point) never below the surface it marks.
+* **Decided (my defaults — his word owed):** **D-C1** P2 NEVER SINKS THE GIZMO: `land` below today's point → today's point (`max`), one owner
+  — `driveLevel` (`src/core`, its argument `noSink`), where decided in one place (`noSinkHere`, `landing_drive.ts`). **D-C2** behind
+  **`landingNoSink`**: 0 = as built (`02fd5b4f`); **1 = `Scene_2` only (default)**; 2 = every scene P2 drives — `Scene_1` too, for his word (the
+  closed orbit is the reference: never changed by default). **D-C3** §4.9's patch ships with it; C7's tap guard (the same root, patched
+  downstream) left as is — dead for rays from outside, removed on his word. **D-C4** the support as built (obstacle 4) unless the walks stall.
+* **The gates, before the build:** vectors RED first (NS1 – NS3: 3 FAIL on the code before); the walks — no stall at the corners, anomalies ≤
+  the inward baseline's (12 with the seat legs); the view's roll a frame bounded; the contours seen (the lines probe); the replays BIT FOR BIT on
+  `Scene_1`, `Scene_0`, `Scene_0bis` at the defaults; `npm run verify`; an independent audit (read only).
+* **Proposed rule C17** (for `SCENE_WORKFLOW.md` §10.3 — not written there, this packet's bounds): *a level read from a contact ELSEWHERE is
+  never applied below the surface the marker stands on* — every new scene: its close-in walks round every convex corner whose facets are
+  narrower than the held piece, the gizmo's depth below its facet's plane counted (0). His word owed also on: the 12° step at the tilt's exit
+  and entry (the square camera's 6° a frame after the switch's hold frame — the tilt's own, as built, not this packet's).
 
 ### 4.13 E03 redrawn by the rules (the next piece's drawing — G3's recipe, D-G9 – D-G11)
 
