@@ -353,8 +353,9 @@ the earlier blocks) — none of tonight's.
 
 ### 4.13 E03 redrawn by the rules (the next piece's drawing — G3's recipe, D-G9 – D-G11)
 
-The E03 packet (worktree `../e03_redraw`, branch `1.0.163c-E03_redraw`, from `02fd5b4f`). ⏳ **DECIDED, then built** — the numbers below come
-from prototypes measured in a SCRATCH copy of the build script (never the repo's), before this section was written.
+The E03 packet (worktree `../e03_redraw`, branch `1.0.163c-E03_redraw`, from `02fd5b4f`). ✅ **DECIDED (`0fd72767`), BUILT AND GATED
+(`03327dac`, 2026-12-04 — as built at this section's end)**; ⏳ F-E3-1 for his word — not merged, not deployed. The numbers below come from
+prototypes measured in a SCRATCH copy of the build script (never the repo's), before this section was written.
 
 * **The findings before** (the file at `02fd5b4f`; `PARTS=E01,E03 check_part_solids.ts`, then `check_scene.ts --parts=E01,E02,E03`) — 17
   findings on E03: **R1** 98.9 % of its outer surface uncovered (its proxy the nose disc and the virtual `UFM_E03_rest`, nothing else); **R2** its
@@ -406,6 +407,23 @@ from prototypes measured in a SCRATCH copy of the build script (never the repo's
 * **Proposed for the registers** (the lead consolidates): a DRAWING rule — *a bent bar: one outline, a chain of hexagon prisms on a polyline
   straddling each knee (45° steps), consecutive pieces sharing their mitre ring; a polygon END face never over a round render's rim (its corners
   inside the render's polygon)*; a CONSTRUCTION rule — *a journal's prism in its saddle's own orientation (face to face, within the skin)*.
+* ✅ **As built and gated (`03327dac`)** — `build_engine.py`: `CRANK_KNEE_K`, `CRANK_HEX_R`, `CRANK_FLY_K`, `crank_chain`, `build_crankshaft`'s
+  pieces and proxy (the render, `UFM_E03_rest` and the seats unchanged).
+  * The `--glb` iteration from the repo's script: E03's findings IDENTICAL to prototype 4's.
+  * The full build (step 10): E03 27 → 203 nodes (26 `UCX_`, 166 `UFM_`, 8 seats). **Every other node IDENTICAL** to `02fd5b4f`'s file — 310,
+    compared by content (transforms, extras, each accessor's bytes, the materials resolved). The Glass alpha 0.55, the contact sidecar
+    byte-identical; `animation_golden.json` (CRLF only) and the preview (its pixels identical) restored.
+  * **The gate on the slice E01, E02: PASS** (the build's, and `check_scene.ts --parts=E01,E02`: exit 0). On E01, E02, E03: exit 1, F-E3-1's
+    397 alone — the reach PASS, 0 WARN (5 before); stage 3's places unchanged (9); C2 stage 3: 416 sums, 39 314 half-spaces (182 × Scene_1's;
+    224 and 56.5 × before).
+  * Real-file vectors re-pinned, each RED on the old file (6 FAIL):
+    * `collision_cover` (− C-R2 E03 × 13) and `proxy_cover` (− R1, R2 E03);
+    * `part_checks` (− B1h E03; the last stage E03 e359/g5 — its nose GLUED by E17, one arm face by E12's big end; **E02 e26/g2: its
+      virtual −x notch cap no longer GLUED** — the old pieces, 3 – 5.6 mm out, filled the 4 mm cell in front of it);
+    * `proxy_rules` (E03's findings all on the bar: R2 111, R3 150, R4 136; none on the nose or the flywheel);
+    * `model_catalog` (26 pieces, 166 faces); `landing_cast`'s titles (the stages' piece counts).
+  * The boot layout's time is unchanged (0.56 – 0.98 s a seed, old file and new). `npm run verify`: 217 files, 2696 vectors pass.
+  * Not run: the game on a device (his look); the other agents' spawn of E03 after the case's seat (§4.11) reads this file.
 
 ## 5. The rules that bind `GM13`
 
