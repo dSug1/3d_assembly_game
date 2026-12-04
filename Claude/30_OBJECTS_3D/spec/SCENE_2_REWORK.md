@@ -403,6 +403,30 @@ His four-part method as one study (branch `1.0.163a-Close_in_restudy`, from `02f
   never applied below the surface the marker stands on* — every new scene: its close-in walks round every convex corner whose facets are
   narrower than the held piece, the gizmo's depth below its facet's plane counted (0). His word owed also on: the 12° step at the tilt's exit
   and entry (the square camera's 6° a frame after the switch's hold frame — the tilt's own, as built, not this packet's).
+* **As built** (`baaca9b6`, not deployed): `columnTop` and `driveLevel(…, floor)` (`src/core/landing_map.ts`); `noSinkHere`, the floor in
+  `driveGizmoLanding` (absent where the switch is off — the answer as built), `|NS` in `driveKey` (`landing_drive.ts`); `placedOf` exported
+  (`landing_readout.ts`); `landingNoSink` (`gestureConfig.ts`; its slider in THE ORBIT'S SURFACE); §4.9's `proxyMesh` with its vector.
+  `tests/landing_no_sink.test.ts`, 11 vectors: RED on the code before (6 FAIL — `columnTop` absent; NS1 shows the as-built level 77.8 mm inside)
+  and on the mutant *the floor ignored* (2 FAIL).
+* **The gates, after** (seed 1, port 5192):
+  * **The walks**, the whole itinerary (the seat legs too): **the corners CROSSED** — `close.side.dx` stalls 43 / 60 → **7 / 60** (254 mm, onto
+    `(−0.5, 0, 0.87)`), `.dx.back` 54 / 90 → **11 / 90** (480 mm), `.dy.down` 28 / 30 → 4 / 30; every leg before the seat the same table as with
+    P2 off (`landingScene2` 0). ⚠ **Anomalies 18 against the inward baseline's 12 — the count NOT met**: the 6 over it are no stall but VIEWS
+    met now the close-in gizmo leaves the top, EACH THE SAME WITH P2 OFF: the tilt's exit and entry — a 12° step (`close.to.side`,
+    `seat.to.top`) and the blend between a side's square pose and the tilted top's rolling the picture off the vertical, 25° at a corner
+    (`close.side.up`, yaw 45.9°) and 71° (`seat.to.top`, read looking 72° down, where the roll off the vertical is nearly undefined), coming
+    back at 2 – 5° a frame; and `far.top.dx2`, the far leg on the plinth's BOTTOM (F-N2), 40 / 40 at the pole's limit. **The view's roll ≤ 5°
+    a frame** in every close-in and seat leg.
+  * **The contours**: the lines 2 mm OUTSIDE — the top's at 59.66 mm over the drawn 57.66, the side's at x −260 against the wall's −257.9;
+    the red line 260 px at the top's pole (219 on the inward normal), the green seen in k1 – k3 (195, 40, 128 px; k4 – k5 the far drag's
+    bottom pole). ⚠ The lines probe (scratch, not in the repo) dragged UP from the top's pole — the inward top's way off: run DOWN (`DY −25`).
+  * **The replays** at the defaults: `Scene_1`, `Scene_0`, `Scene_0bis` **BIT FOR BIT** (2794 / 2794 each) — `Scene_0bis` against a baseline
+    recorded twice (the first run's browser profile deleted under it by another worktree's clean-up: 3.4e-8 from frame 3; the second, and the
+    build, identical).
+  * `npm run verify`: 219 files, **2710** vectors.
+* **His word owed**: D-C1 – D-C4 (the floor at the column; `landingNoSink` 1 = `Scene_2` only, 2 for `Scene_1`); the tilt's blends at the
+  plinth's sides and corners (25°, 71°, the 12° step: the tilt as built, its geometry new here — a study of its own); C17 into
+  `SCENE_WORKFLOW.md`; C7's guard; the HUD's Δ 0 at a held floor. Rule 5: his look on the device closes it.
 
 ### 4.13 E03 redrawn by the rules (the next piece's drawing — G3's recipe, D-G9 – D-G11)
 
