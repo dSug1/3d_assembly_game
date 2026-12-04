@@ -105,8 +105,8 @@ export interface LandingReadoutState {
 const PLACED = new WeakMap<object, PlacedPolys>();
 const HELD = new WeakMap<PlacedPolys, { readonly key: string; readonly sums: HeldSums }>();
 type PlacedParts = { readonly parts: readonly (readonly Vec3[])[]; readonly ids: readonly string[] };
-/** the placed parts' hulls, once per placed set (its arrays' identity) — both engines' (S14: the cast reads the same hulls) */
-function placedOf(parts: PlacedParts): PlacedPolys {
+/** the placed parts' hulls, once per placed set (its arrays' identity) — both engines' (S14: the cast reads the same hulls); ⭐ (2026-12-04, §4.12) and the column's matter (`landing_drive.ts`) */
+export function placedOf(parts: PlacedParts): PlacedPolys {
   let pp = PLACED.get(parts.parts);
   if (pp === undefined) {
     pp = preparePlaced(parts.parts.map((points, k) => ({ id: parts.ids[k]!, points })));
