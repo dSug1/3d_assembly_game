@@ -353,7 +353,59 @@ the earlier blocks) — none of tonight's.
 
 ### 4.13 E03 redrawn by the rules (the next piece's drawing — G3's recipe, D-G9 – D-G11)
 
-⏳ Written by the E03 packet (worktree `../e03_redraw`, branch `1.0.163c-E03_redraw`): the findings before, the drawing decisions, as built, the checks.
+The E03 packet (worktree `../e03_redraw`, branch `1.0.163c-E03_redraw`, from `02fd5b4f`). ⏳ **DECIDED, then built** — the numbers below come
+from prototypes measured in a SCRATCH copy of the build script (never the repo's), before this section was written.
+
+* **The findings before** (the file at `02fd5b4f`; `PARTS=E01,E03 check_part_solids.ts`, then `check_scene.ts --parts=E01,E02,E03`) — 17
+  findings on E03: **R1** 98.9 % of its outer surface uncovered (its proxy the nose disc and the virtual `UFM_E03_rest`, nothing else); **R2** its
+  proxy NOT CLOSED (the disc's 26 mm rim), the nose disc over its render's end ±86°; **B1h** 9 samples of its pieces' end not under the disc;
+  **C-R2** 13 of its 14 pieces sticking OUT 3.1 – 5.6 mm (each 8-gon cylinder runs SR/2 past a knee the render ROUNDS — 10.5 mm centre-line
+  radius); one resting candidate, the nose disc (216 mm²). The reach (5 WARN): at its seat **4 × 1.21 mm INSIDE E02's saddles** (the 8-gon
+  journals, their corners 9.1 mm out, in the hexagonal notch G3 drew for them, D-G11); its plunge 25.1 mm against 27.1 mm needed (the flywheel's
+  8-gon with a CORNER down, 2.1 mm under its render).
+* **The root cause** — one: E03 was drawn before the rules, its pieces and its proxy from TWO outlines (the cylinders on the corner polyline, the
+  render on the filleted one), its proxy a seat's disc.
+* **The study** (four prototypes, each a `--glb` iteration and the part checks on E03): the bar is a tube 16.8 mm across whose S-shaped arms are
+  two 90° knees of 10.5 mm meeting with no straight between.
+
+  | prototype | the bar's hexagon (circumradius) | the knees' polyline | C-R2 | R2 on the end faces | the reach at the seat |
+  |---|---|---|---|---|---|
+  | 1 | the saddle's own (9.1 mm); the flywheel straddling its render | 45° steps, k 0.947 | 17 pieces 1.5 – 1.8 mm out | the flywheel's and the nose's corners over their render's rim: ±75 – 116° | — |
+  | 2 | 9.1 mm; the flywheel inscribed | k 0.97 | 18 pieces 1.6 – 1.9 mm out | the nose ±83° | — |
+  | 3 | 8.4 mm (on the render's circle) | k 0.97 | **0** | the nose ±80° (its corners over the 16-gon's rim by ≤ 0.16 mm) | — |
+  | 4 ✅ | **8.2 mm** (inside the 16-gon at every angle) | **k 0.985** | **0** | **none** | **0 WARN** (5 before): no overlap; the plunge 25.1 ≥ 24.1 mm |
+
+**The decisions** (my defaults — his review owed; each says what changes if he decides otherwise):
+
+| # | the decision | why, measured | if he decides otherwise |
+|---|---|---|---|
+| D-E3-1 | ⭐ **ONE OUTLINE (R6, R5)** — the bar a CHAIN of hexagon prisms on a polyline of its centre line: the journals and pins straight; each S-arm three segments 45° / 90° / 45°, the polyline STRADDLING the knees' arcs (each 45° chord at k·R from its knee's centre, `CRANK_KNEE_K` 0.985: the arc inside it by 0.2 mm, its corners outside the arc by 0.8); each segment ONE convex piece (the hull of its two mitred rings: 12 vertices, 20 triangles), consecutive pieces SHARING their mitre ring (the hexagon carried through each throw's plane: no gap, no step) — 25 pieces for the bar, 1 for the flywheel | the cylinders run past the knees were the 3.1 – 5.6 mm (C-R2); the 45° step is the fewest that keeps the pieces within τc of a 10.5 mm knee (one 90° mitre: 7 mm out) | — |
+| D-E3-2 | the bar's hexagon **a face up (R4, Q2), circumradius 8.2 mm** (`CRANK_HEX_R` 0.05857) — E02's notch's orientation: at the seat the journal's bottom and its two lower faces PARALLEL to the saddle's floor and walls, face to face, 0.78 mm from them (within the contact skin, 1.14 mm in the world: *touching*) | prototypes 1 – 4: the saddle's own 9.1 mm puts the pieces 1.6 – 1.9 mm out at the knees; 8.4 mm leaves the nose's corners over the render's 16-gon rim (R2) | 9.1 mm (the seat flush), C-R2 at the knees and the nose's R2 for his word |
+| D-E3-3 | the **flywheel a 12-gon prism** (30° steps, B6's least), a face up, **INSCRIBED** in its render's 32-gon (`CRANK_FLY_K` 0.960: corners 24.9 mm, faces 24.1 — the render ≤ 1.0 mm outside); its proxy 12 rim faces, the front, the back round the bar's hexagon (six convex sectors, one node) | R4's hexagon at r 25 mm: inscribed, the render 3.4 mm out (C-R2); circumscribed, its facets span ±34° (R2). ⛔ A polygon end face's corner over a ROUND rim: R2's cast from beyond the rim met the bar 50 – 170 mm along the axis (prototype 1) | — |
+| D-E3-4 | the **proxy = the pieces' union surface, ONE NODE A FACE (R7)**: the bar's 150 side faces `UFM_E03_<segment>_<k>` (`j0` – `j3` the journals; `tN_up1` – `up3`, `tN_pin`, `tN_dn1` – `dn3` throw N), `UFM_E03_nose` (the pulley's seat: the bar's end ring), the flywheel's 14 (`UFM_E03_fly_…`); each built facing out (`facing`); closed (the bar's faces start on the flywheel's back face) | R1, R1b, R2 closed, B1 (on the pieces, out, complete) all pass (prototype 4) | — |
+| D-E3-5 | **kept**: the virtual `UFM_E03_rest` and `MC_E03_saddles` at the flywheel's bottom (`CRANK_REST_Y` — the plan's §6.1; E02's ghost plunges the crank 25.1 mm onto it), `MC_E03_nose`, `MC_E03_pin_*` — E02's nodes untouched. The resting candidate (decision 5): the flywheel's front face (1 861 mm², the only face ≥ ¼ on the hull) | — | — |
+| D-E3-6 | the **render untouched** (his look: the 16-sided bent tube, its knees, the 32-gon flywheel) | — | F-E3-1's option (3) |
+
+* ⏳ **F-E3-1 — THE BAR BELOW THE RULES' SCALE (his word owed; the checks NOT narrowed)**: prototype 4 passes B1, R1, R1b, R2 closed, R7,
+  C-R2 and the reach, and FAILS on ≈ 400 faces in ONE class — a bar 16.8 mm across bent through knees of 10.5 mm:
+  * **R3 (150)**: a hexagon on it has faces 3.1 – 8.2 mm across (w 10); a hexagon whose faces reach w stands 1.6 mm off and spans ±36° (R2);
+    R5's 4-gon (faces 11.9 mm) spans ±45° (R2) and cannot sit in E02's hexagonal saddle;
+  * **R4 (136)**: at a 45° mitre the four faces leaning to the throw's side (30° from its binormal) turn acos(0.75 + 0.25·cos 45°) = 22° — B6's
+    30° needs a mitre of 62° or more, which leaves the pieces 2.3 – 7 mm outside a 10.5 mm knee (C-R2): 96; the faces of an inclined segment at
+    35 – 48.6° of elevation (within 15° of 45°): 40;
+  * **R2 (111)**: the render's 16-sided tube under a hexagon face reads its facets at 31 – 47° (30° plus half its 22.5° step, more where a
+    straight meets a knee); two pin faces parallel to one of its facets, 1.14 mm inside it (the flush 0.25).
+
+  Options: **(1)** R5 and Q1 as decided (*"a thin feature's faces under w: … flagged"*) read in the checks — a THIN FEATURE's facets (a prism
+  narrower than 2w) INFORMATION in R3, R4 and R2's span, as a riser is (the gizmo rolls round a 17 mm bar, never travels it); **(2)** the bar
+  drawn ≥ 20 mm across (E02's saddles, the rods' big ends E07 – E12, the pulley E17 change with it); **(3)** the render's tube 12 or 24 sides
+  aligned with the hexagon (R2 on the straights only); **(4)** an exemption on E03. ⭐ My recommendation: **(1)**. ⚠ Until his word, the gate on
+  a slice holding E03 exits 1 on F-E3-1 alone.
+* **Information**: P2's cost with E03 held (`landing_engine_cost.ts`, stage 3) — the cast (LIVE): a turn frame 0.226 → 0.318 ms, a query 21.9 →
+  40.6 µs (its pieces 14 → 26); the sums (not LIVE) 61 → 138 ms.
+* **Proposed for the registers** (the lead consolidates): a DRAWING rule — *a bent bar: one outline, a chain of hexagon prisms on a polyline
+  straddling each knee (45° steps), consecutive pieces sharing their mitre ring; a polygon END face never over a round render's rim (its corners
+  inside the render's polygon)*; a CONSTRUCTION rule — *a journal's prism in its saddle's own orientation (face to face, within the skin)*.
 
 ## 5. The rules that bind `GM13`
 
